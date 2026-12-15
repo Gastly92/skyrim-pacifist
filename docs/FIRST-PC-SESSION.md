@@ -162,14 +162,14 @@ changing kill stats, or publishing a Creations test build in this spike.
   reads zero, explain the discrepancy or confirm it is vanilla behavior
   before claiming the patch changed kill attribution.
 - **First release:** On PC, use the actual mod to confirm that a credited
-  kill fails the run, a non-credited defeat does not, and that loading
+  kill fails the Pacifist Mode run, a non-credited defeat does not, and that loading
   before or after failure restores the correct state. Test optional crime
   rules and lockpicking behavior if shipped. Reproduce the successful
   Alduin trial without a Health boost or any shortcut that skips the quest
   setup. Start from a zero-kill pre-setup baseline, complete the finale and
   return to Skyrim with zero credited kills. On a real Xbox with the
   packaged build, verify installation, activation, failure and reload,
-  and the same zero-kill finale. **On both PC and Xbox, verify the run
+  and the same zero-kill finale. **On both PC and Xbox, verify Pacifist Mode
   stays Active throughout the finale and after Tsun returns you to Skyrim.**
   Record the run state before the fight, after defeat, and after the return.
   A reset or deactivation is a failed check even if the kill counters are
