@@ -6,8 +6,14 @@ Allow a player to finish Skyrim's main quest without the game recording a kill
 against them, without exploits, console commands, or lowering the tracked
 counters. The Dragonborn can still help through movement, healing, crowd
 control, and quest-required shouts. In v1, another actor can still defeat a foe
-if Skyrim does not credit the kill to the player. This is a challenge mode
-and a main-quest compatibility patch, not new content.
+if Skyrim does not credit the kill to the player. The mod adds **Pacifist Mode** and a main-quest compatibility patch,
+not new content.
+
+The maintainer has already verified the vanilla main-quest route before
+Alduin without a credited kill, and reports that other pacifist players have
+also done it. Use that as the baseline for untouched quests. It does not
+establish that the mod works; the first release verifies changed behavior
+and the Alduin finish rather than requiring a replay of unmodified quests.
 
 ## v1 targets
 
@@ -36,7 +42,7 @@ and [QueryStat](https://papyrus.bellcube.dev/skyrimse/script/game/function/query
 Compile against the game's vanilla script sources, not a Starfield API or an
 SKSE-extended source folder.
 
-## v1: challenge rules
+## v1: Pacifist Mode rules
 
 - Ship an ESP and original Papyrus scripts, starting on PC Skyrim Special Edition.
   Record the exact game runtime, official masters and load order used for testing.
@@ -140,10 +146,11 @@ SKSE-extended source folder.
    skip, hidden player-attributed kill, or decrement of the game's stats.
    If the normal sequence can't be preserved with zero credited kills,
    report the blocker before claiming full support.
-5. Audit the rest of the main quest on the same basis. Start with Dragon
-   Rising, Alduin's Bane, Skuldafn, and any death-gated objectives encountered
-   on a fresh run. Don't promise every optional faction quest, DLC, or modded
-   questline in v1.
+5. Prefer an Alduin-only encounter patch if it works. Review the changed
+   records for effects on earlier quests. Spot-check each earlier quest or
+   shared record that is affected, with Pacifist Mode on and off where
+   relevant. Unmodified quests do not need another end-to-end playthrough.
+   Don't promise optional faction quests, DLC, or modded questlines in v1.
 
 ## Proposed PRs and release gates
 
@@ -152,17 +159,21 @@ SKSE-extended source folder.
    crafting. Run the three Alduin trials above from a shared baseline that
    predates encounter setup. Record exact source/record names, quest outcomes,
    General Stats, and the corresponding logged counters.
-2. **Challenge controller:** Implement baseline, latch, reload handling and
+2. **Pacifist Mode controller:** Implement baseline, latch, reload handling and
    core failure UI. Add optional crime and stat rules only where verified.
    Test positive and negative attribution, duplicate event/poll delivery,
    unrelated stat changes, existing saves, and loading before/after failure.
 3. **Main-quest compatibility:** Keep changes in reviewable, quest-specific
    commits. Test ordinary, protected and essential actors, protected aliases,
-   and non-pacifist progression with the challenge off. Test the supported
+   and non-pacifist progression with Pacifist Mode off. Test the supported
    load order and document conflicts rather than silently overwriting them.
-4. **Release:** Complete a clean main-quest run, including returning from
-   Sovngarde, with every monitored kill counter remaining zero. Segment
-   saves are useful for debugging but don't replace the end-to-end run.
+4. **Release:** Validate the tracker, a zero-kill Dragonslayer finish from
+   a suitable pre-setup baseline, and any earlier behavior the patch changes.
+   Confirm the finale and return to Skyrim without a Health boost or skipped
+   setup, on PC and Xbox. Distinguish the known vanilla route from what was
+   tested with the mod enabled. An end-to-end mod-enabled playthrough is
+   optional additional evidence, not a first-release gate. Follow the
+   [walkthrough and validation checklist](FIRST-PC-SESSION.md#6-what-counts-as-a-pass).
    Document rules, unsupported cases, installation and safe rollback to a
    pre-mod save. Build and package the Xbox plugin and compiled Papyrus scripts
    with the PC [Creation Kit](https://store.steampowered.com/app/1946180/), then
