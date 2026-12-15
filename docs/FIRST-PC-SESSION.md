@@ -5,6 +5,15 @@ first session is read-only: get the editor working and identify what to test.
 You don't need to install an Xbox build, set up SKSE, or replay the campaign
 to finish this session.
 
+## Verification scope for the first release
+
+The maintainer has already completed the pre-Alduin main-quest route without
+a credited kill in vanilla, and reports other pacifist players have done it
+too. Treat that as evidence about vanilla, not as a test of the mod. The
+first release does **not** require replaying unmodified quests end to end.
+Test the tracker, the Alduin fix, and any earlier quest the mod actually
+changes. Prefer an Alduin-only encounter patch if it works.
+
 ## 1. Open the Creation Kit
 
 1. On the Windows PC, confirm Skyrim Special Edition launches. If you have the
@@ -60,19 +69,23 @@ investigation later. No game changes should exist yet.
   Sovngarde, or even one just before entering it, may already be too late.
   Label a copy as the shared baseline and keep any late pre-fight save only
   for quick iteration. Never overwrite the baseline or your normal save.
-- If you don't have an early save, still finish the editor inspection. Don't
-  replay the campaign just to open these records. Create a new disposable
-  test playthrough when the test plugin and baseline requirements are known.
+- If you don't have an early save, still finish the editor inspection. Once
+  you know where setup starts, use a compatible, clean pre-setup save if one
+  is available, or prepare a disposable test fixture. Record its source,
+  game version, load order and starting stats. Reject it for the Alduin
+  comparison if it skips the setup we need to test. A fresh playthrough is
+  a fallback for obtaining a usable baseline, not a required test of all
+  earlier quests.
 - Use the same game version and load order for every trial except the
   experiment plugin, keeping separate saves for each trial.
 
 ## 4. Speed up a disposable PC run without changing damage
 
 You don't need a save for sections 1–2. When you move on to gameplay, start a
-separate PC test character if you don't have a suitable save. Use ordinary
-quest progression to reach the shared baseline. A debug setup that jumps
-into a later quest can help isolate a bug, but cannot validate that skipped
-quest setup. Never skip into the fight for the comparison below.
+separate PC test character if you need one, or use a suitable pre-setup
+save as described above. A debug jump can help isolate a bug, but cannot
+validate any setup it skipped. Never skip into the fight for the comparison
+below.
 
 1. To get through the earlier quests faster, use the in-game difficulty
    setting if you want. For the comparison, choose and record one difficulty
@@ -148,14 +161,19 @@ changing kill stats, or publishing a Creations test build in this spike.
   the in-game display. Compare the player-finisher control too; if it also
   reads zero, explain the discrepancy or confirm it is vanilla behavior
   before claiming the patch changed kill attribution.
-- **Release:** Reproduce the successful route with no Health boost or
-  debug shortcuts, using the actual mod and a clean zero-kill playthrough
-  on PC. Confirm the challenge actually fails and stays failed on reload
-  when the player earns a credited kill on a separate test save. Validate
-  optional crime rules if shipped, including the lockpicking allowance, on
-  separate saves. Repeat install, run-state, and finale checks on a real Xbox
-  with the packaged build, as listed in the [implementation plan](PLAN.md).
-  Save screenshots and test notes; only claim the coverage actually tested.
+- **First release:** On PC, use the actual mod to confirm that a credited
+  kill fails the run, a non-credited defeat does not, and that loading
+  before or after failure restores the correct state. Test optional crime
+  rules and lockpicking behavior if shipped. Reproduce the successful
+  Alduin trial without a Health boost or any shortcut that skips the quest
+  setup. Start from a zero-kill pre-setup baseline, complete the finale and
+  return to Skyrim with zero credited kills. On a real Xbox with the
+  packaged build, verify installation, activation, failure and reload,
+  and the same zero-kill finale. If an earlier quest or shared record is
+  changed, test its affected behavior too; don't replay unrelated quests.
+  Keep screenshots and test notes and distinguish prior vanilla evidence
+  from mod-enabled results. A fresh end-to-end mod-enabled run is optional
+  unless we want to claim we've performed one.
 
 ### Copyable notes
 
