@@ -9,6 +9,16 @@ control, and quest-required shouts. In v1, another actor can still defeat a foe
 if Skyrim does not credit the kill to the player. This is a challenge mode
 and a main-quest compatibility patch, not new content.
 
+## v1 targets
+
+PC Skyrim Special Edition with the Anniversary Edition content installed is
+our development and reference test setup. **Xbox is also a v1 release target**,
+so build the core against vanilla Papyrus from the start. Record the actual PC
+runtime, storefront, Creation Kit version, and Xbox model/game version at test
+time. Don't make paid Anniversary Creations required masters unless a feature
+explicitly needs one; test that the Anniversary loadout works. PlayStation is
+not a v1 commitment.
+
 ## What's feasible
 
 | Question | Finding |
@@ -30,7 +40,8 @@ SKSE-extended source folder.
 
 - Ship an ESP and original Papyrus scripts, starting on PC Skyrim Special Edition.
   Record the exact game runtime, official masters and load order used for testing.
-  Prefer no SKSE dependency so console ports remain possible, not promised.
+  No SKSE, SkyUI/MCM, or native DLLs in the core. Use vanilla in-game settings
+  and messages so the same challenge rules work on Xbox.
 - Keep one save-local run state: Inactive, Active, or Failed. For the
   zero-kill campaign, require a clean starting save with zero monitored kill
   counts. Persist the baseline and enabled rules; never rebaseline on load
@@ -75,8 +86,9 @@ SKSE-extended source folder.
   not a swing counter. True no-use enforcement needs a separate tested input
   or actor-action signal; an
   [SKSE actor-action hook](https://papyrus.bellcube.dev/skyrimse/script/form/function/registerforactoraction/)
-  is a PC-only option, not required for v1 core. Don't describe partial
-  detection as full coverage.
+  is PC-only and out of scope for the shared v1 build. Defer a rule that needs
+  it rather than ship unequal behavior. Don't describe partial detection as
+  full coverage.
 - **Crafting and foraging:** Some crafting counters emit events; read counters
   like Ingredients Harvested or Potions Mixed when they don't. Test exact
   coverage on the supported build. A restriction that blocks a required
@@ -133,8 +145,15 @@ SKSE-extended source folder.
    Sovngarde, with every monitored kill counter remaining zero. Segment
    saves are useful for debugging but don't replace the end-to-end run.
    Document rules, unsupported cases, installation and safe rollback to a
-   pre-mod save. Publish a free PC release first; test Xbox or PlayStation
-   separately before claiming support.
+   pre-mod save. Build and package the Xbox plugin and compiled Papyrus scripts
+   with the PC [Creation Kit](https://store.steampowered.com/app/1946180/), then
+   use [Bethesda Creations](https://creations.bethesda.net/skyrim) for Xbox
+   distribution. Verify the available test visibility at upload time; if using
+   a public work-in-progress listing, get maintainer approval before publishing.
+   On the actual Xbox, verify installation, activation, kill failure and reload,
+   the optional crime toggle, and Dragonslayer through the return to Skyrim.
+   On PC, Nexus Mods is an optional second distribution channel. PC progress can
+   be released ahead of Xbox, but don't call v1 complete until Xbox passes.
 
 ## v2: expand the play style
 
