@@ -66,7 +66,43 @@ investigation later. No game changes should exist yet.
 - Use the same game version and load order for every trial except the
   experiment plugin, keeping separate saves for each trial.
 
-## 4. First experiment, after the read-only pass
+## 4. Speed up a disposable PC run without changing damage
+
+You don't need a save for sections 1–2. When you move on to gameplay, start a
+separate PC test character if you don't have a suitable save. Use ordinary
+quest progression to reach the shared baseline. A debug setup that jumps
+into a later quest can help isolate a bug, but cannot validate that skipped
+quest setup. Never skip into the fight for the comparison below.
+
+1. To get through the earlier quests faster, use the in-game difficulty
+   setting if you want. For the comparison, choose and record one difficulty
+   **before** making the shared baseline. Don't change it between trials.
+2. If you keep dying, use ordinary armor, blocking, or healing first. For a
+   quicker debug setup, open the PC console with `~` (key varies by keyboard)
+   and run `player.modav health 200` **once** on the disposable character.
+   This adds 200 max Health without leveling the character or directly
+   changing outgoing damage. Check the Health total in the Skills menu
+   before and after, then heal if needed. Use the smallest boost that lets
+   you stay in the fight. Don't run the command again on a reload; it adds
+   to the existing value.
+3. Save a new copy with the chosen Health and difficulty **before** the
+   earliest relevant quest starts. Use copies of that same baseline for
+   all three trials. Record character level, max Health, difficulty,
+   equipped gear and any active effects. Use the same ordinary gear and
+   avoid damage-changing buffs. The difference between the two hero-only
+   trials should be the protection patch, not the test character.
+4. Don't use god mode, one-hit weapons, level or damage changes, instant-kill
+   commands, actor edits other than the protection-only patch, or forced quest
+   stages. In hero-only trials, don't contribute damage, including through
+   summons, damaging shouts, or followers you brought yourself. Use the
+   required quest mechanics and let the three Sovngarde heroes fight.
+   In the player-finisher control, use an ordinary weapon for the final hit.
+
+A boosted run can verify whether a change is worth pursuing. It does **not**
+count as proof of a clean campaign or an Xbox test. Keep the boosted and
+unboosted saves clearly labeled. The released mod won't grant this boost.
+
+## 5. First experiment, after the read-only pass
 
 This is the next implementation step, not something to do on the first
 editor visit. Build a **report-only** vanilla Papyrus monitor for the
@@ -90,10 +126,43 @@ vanilla player finishes also show zero, reconcile the UI, log and known-kill
 control before interpreting the patched result. No forcing quest stages,
 changing kill stats, or publishing a Creations test build in this spike.
 
+## 6. What counts as a pass
+
+- **Monitor:** On a throwaway save, record the in-game General Stats and
+  queried counters before and after one ordinary kill you perform. Confirm
+  the expected increase, then load the pre-kill save and confirm it is gone.
+  Also observe a defeat by an unrelated NPC and confirm the monitor agrees
+  with the game in that case. Run these controls outside the shared Alduin
+  baseline. If the screen and logger disagree, fix the measurement before
+  interpreting any zero.
+- **Comparable trials:** For each trial, capture the same checkpoints:
+  before encounter initialization, after setup/before combat, immediately
+  after defeat, and after Tsun returns you to Skyrim. Give stats time to settle
+  before the final reading. If the heroes stall or the quest won't progress,
+  record the last stage, active aliases, remaining health, and what happened.
+  Do not treat a stall, crash, or missing reading as a zero-kill success.
+- **Alduin route:** In the protection-only trial, see one of the three heroes
+  land the final blow without player damage. The normal finale must play,
+  the quest must complete, and the return to Skyrim must work. All monitored
+  player kill counters must stay at their starting values and agree with
+  the in-game display. Compare the player-finisher control too; if it also
+  reads zero, explain the discrepancy or confirm it is vanilla behavior
+  before claiming the patch changed kill attribution.
+- **Release:** Reproduce the successful route with no Health boost or
+  debug shortcuts, using the actual mod and a clean zero-kill playthrough
+  on PC. Confirm the challenge actually fails and stays failed on reload
+  when the player earns a credited kill on a separate test save. Validate
+  optional crime rules if shipped, including the lockpicking allowance, on
+  separate saves. Repeat install, run-state, and finale checks on a real Xbox
+  with the packaged build, as listed in the [implementation plan](PLAN.md).
+  Save screenshots and test notes; only claim the coverage actually tested.
+
 ### Copyable notes
 
     Storefront / Skyrim version / Creation Kit version:
     Enabled mods and Creations:
+    Character level / max Health / difficulty / gear / boosts:
+    Boosted debug run or clean validation:
     Shared baseline save (location and active quest):
     MQ304 Alduin-related alias and setup:
     MQ305 Alduin reference / base actor:
