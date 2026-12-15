@@ -6,8 +6,8 @@ Allow a player to finish Skyrim's main quest without the game recording a kill
 against them, without exploits, console commands, or lowering the tracked
 counters. The Dragonborn can still help through movement, healing, crowd
 control, and quest-required shouts. In v1, another actor can still defeat a foe
-if Skyrim does not credit the kill to the player. This is a challenge mode
-and a main-quest compatibility patch, not new content.
+if Skyrim does not credit the kill to the player. The mod adds **Pacifist Mode** and a main-quest compatibility patch,
+not new content.
 
 The maintainer has already verified the vanilla main-quest route before
 Alduin without a credited kill, and reports that other pacifist players have
@@ -42,7 +42,7 @@ and [QueryStat](https://papyrus.bellcube.dev/skyrimse/script/game/function/query
 Compile against the game's vanilla script sources, not a Starfield API or an
 SKSE-extended source folder.
 
-## v1: challenge rules
+## v1: Pacifist Mode rules
 
 - Ship an ESP and original Papyrus scripts, starting on PC Skyrim Special Edition.
   Record the exact game runtime, official masters and load order used for testing.
@@ -148,7 +148,7 @@ SKSE-extended source folder.
    report the blocker before claiming full support.
 5. Prefer an Alduin-only encounter patch if it works. Review the changed
    records for effects on earlier quests. Spot-check each earlier quest or
-   shared record that is affected, with challenge mode on and off where
+   shared record that is affected, with Pacifist Mode on and off where
    relevant. Unmodified quests do not need another end-to-end playthrough.
    Don't promise optional faction quests, DLC, or modded questlines in v1.
 
@@ -159,13 +159,13 @@ SKSE-extended source folder.
    crafting. Run the three Alduin trials above from a shared baseline that
    predates encounter setup. Record exact source/record names, quest outcomes,
    General Stats, and the corresponding logged counters.
-2. **Challenge controller:** Implement baseline, latch, reload handling and
+2. **Pacifist Mode controller:** Implement baseline, latch, reload handling and
    core failure UI. Add optional crime and stat rules only where verified.
    Test positive and negative attribution, duplicate event/poll delivery,
    unrelated stat changes, existing saves, and loading before/after failure.
 3. **Main-quest compatibility:** Keep changes in reviewable, quest-specific
    commits. Test ordinary, protected and essential actors, protected aliases,
-   and non-pacifist progression with the challenge off. Test the supported
+   and non-pacifist progression with Pacifist Mode off. Test the supported
    load order and document conflicts rather than silently overwriting them.
 4. **Release:** Validate the tracker, a zero-kill Dragonslayer finish from
    a suitable pre-setup baseline, and any earlier behavior the patch changes.
