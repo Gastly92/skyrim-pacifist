@@ -169,7 +169,11 @@ changing kill stats, or publishing a Creations test build in this spike.
   setup. Start from a zero-kill pre-setup baseline, complete the finale and
   return to Skyrim with zero credited kills. On a real Xbox with the
   packaged build, verify installation, activation, failure and reload,
-  and the same zero-kill finale. If an earlier quest or shared record is
+  and the same zero-kill finale. **On both PC and Xbox, verify the run
+  stays Active throughout the finale and after Tsun returns you to Skyrim.**
+  Record the run state before the fight, after defeat, and after the return.
+  A reset or deactivation is a failed check even if the kill counters are
+  still zero. If an earlier quest or shared record is
   changed, test its affected behavior too; don't replay unrelated quests.
   Keep screenshots and test notes and distinguish prior vanilla evidence
   from mod-enabled results. A fresh end-to-end mod-enabled run is optional
