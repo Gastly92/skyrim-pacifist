@@ -1,0 +1,182 @@
+# Skyrim Pacifist: feasibility and implementation plan
+
+## Goal
+
+Allow a player to finish Skyrim's main quest without the game recording a kill
+against them, without exploits, console commands, or lowering the tracked
+counters. The Dragonborn can still help through movement, healing, crowd
+control, and quest-required shouts. In v1, another actor can still defeat a foe
+if Skyrim does not credit the kill to the player. This is a challenge mode
+and a main-quest compatibility patch, not new content.
+
+## v1 targets
+
+PC Skyrim Special Edition with the Anniversary Edition content installed is
+our development and reference test setup. **Xbox is also a v1 release target**,
+so build the core against vanilla Papyrus from the start. Record the actual PC
+runtime, storefront, Creation Kit version, and Xbox model/game version at test
+time. Don't make paid Anniversary Creations required masters unless a feature
+explicitly needs one; test that the Anniversary loadout works. PlayStation is
+not a v1 commitment.
+
+## What's feasible
+
+| Question | Finding |
+| --- | --- |
+| Can we remove Protected without removing Essential? | Yes, for actor bases. Vanilla Papyrus has `ActorBase.SetProtected(false)`; a plugin can also clear the base flag. An active quest alias can override the base flag. A scripted immunity can be independent of both. |
+| Can we react to tracked stats as events? | Only some. Skyrim SE's vanilla `RegisterForTrackedStatsEvent()` takes no arguments. Its `OnTrackedStatsEvent(name, value)` covers counters such as locks picked, pockets picked, some crafting, and hold bounties. The documented list does not include the main kill counters. |
+| Can we fail on a recorded kill anyway? | Yes, by reading `Game.QueryStat` and detecting an increase. Vanilla Papyrus polling is near-immediate in normal play, not synchronous or guaranteed within a fixed interval. Verify latency on the target runtime before calling it instant. |
+| Does that prove a pacifist Alduin finish? | No. The observed vanilla player-finisher rule could come from an actor flag, an alias, or scripted encounter logic. Inspect and play-test `MQ305` before promising a full main-quest run. |
+
+References: Skyrim SE script declarations and Creation Kit notes for
+[SetProtected](https://papyrus.bellcube.dev/skyrimse/script/actorbase/function/setprotected/),
+[RegisterForTrackedStatsEvent](https://papyrus.bellcube.dev/skyrimse/script/form/function/registerfortrackedstatsevent/),
+[OnTrackedStatsEvent](https://papyrus.bellcube.dev/skyrimse/script/form/event/ontrackedstatsevent/),
+and [QueryStat](https://papyrus.bellcube.dev/skyrimse/script/game/function/querystat/).
+Compile against the game's vanilla script sources, not a Starfield API or an
+SKSE-extended source folder.
+
+## v1: challenge rules
+
+- Ship an ESP and original Papyrus scripts, starting on PC Skyrim Special Edition.
+  Record the exact game runtime, official masters and load order used for testing.
+  No SKSE, SkyUI/MCM, or native DLLs in the core. Use vanilla in-game settings
+  and messages so the same challenge rules work on Xbox.
+- Keep one save-local run state: Inactive, Active, or Failed. For the
+  zero-kill campaign, require a clean starting save with zero monitored kill
+  counts. Persist the baseline and enabled rules; never rebaseline on load
+  or let an active run silently reset when settings change.
+- Use `Game.QueryStat` for People, Animals, Creatures, Undead, Daedra and
+  Automatons Killed. Verify which counter(s) dragons and quest bosses
+  actually increment; deliberately test overlapping counters such as Bunnies
+  Slaughtered and Murders without failing twice. Dragon Souls Collected is
+  not a reliable proxy for a credited kill.
+- A start-enabled controller quest and player alias can initialize the rules
+  and reconcile on [OnPlayerLoadGame](https://papyrus.bellcube.dev/skyrimse/script/actor/event/onplayerloadgame/).
+  Use one
+  [single-update loop](https://papyrus.bellcube.dev/skyrimse/script/form/function/registerforsingleupdate/)
+  while active (start with 0.5–1 second and measure). Registered events request
+  an early check for supported counters. Reconcile before declaring victory,
+  and check for delayed counter updates in the finale. Test activation on
+  both a fresh game and a supported existing save; first-load alias delivery
+  is not guaranteed.
+- On the first confirmed prohibited increase, latch Failed before showing UI,
+  stop monitoring, and show the offending rule and counter. The run ends and
+  the player can load an earlier save or start over from Skyrim's normal
+  menus. Don't delete or overwrite saves, force-quit, or change a stat.
+  Failed saves should still read Failed on reload. This is enforceable in
+  normal play, not an anti-cheat system.
+- Use attribution as the game reports it. Test player, hired follower,
+  summon, temporary quest ally, trap and scripted defeats separately.
+  A follower kill fails if it increases a monitored player counter; don't
+  assume all follower kills count, or exempt a follower when they do count.
+
+### Optional challenges, off by default
+
+- **Crime:** Track confirmed offense counters such as Assaults, Murders,
+  Items Stolen, Items Pickpocketed, Horses Stolen and Trespasses. Use positive
+  bounty changes as an extra signal, not as the sole definition of crime.
+  Verify witnessed vs. unwitnessed cases, as well as bounty payment, arrest
+  and scripted/quest-driven bounties. A crime Skyrim does not record is out
+  of scope. Allow lockpicking by default: Locks Picked counts lawful picks
+  too. A strict no-lockpicking rule may watch that counter; allowing lockpicking
+  does not exempt independent trespass, theft, or bounty changes.
+- **Weapons:** Separate attacks from equipping, and decide whether unarmed
+  attacks, utility shouts, or defensive actions qualify. Favorite Weapon is
+  not a swing counter. True no-use enforcement needs a separate tested input
+  or actor-action signal; an
+  [SKSE actor-action hook](https://papyrus.bellcube.dev/skyrimse/script/form/function/registerforactoraction/)
+  is PC-only and out of scope for the shared v1 build. Defer a rule that needs
+  it rather than ship unequal behavior. Don't describe partial detection as
+  full coverage.
+- **Crafting and foraging:** Some crafting counters emit events; read counters
+  like Ingredients Harvested or Potions Mixed when they don't. Test exact
+  coverage on the supported build. A restriction that blocks a required
+  quest action is a distinct challenge, not part of the full-campaign promise.
+
+## v1: make the main quest completable
+
+1. Inventory the main-quest blockers in the Creation Kit or
+   [xEdit](https://tes5edit.github.io/docs/). For each, record the actor base
+   and encounter reference, every active relevant quest alias, and any
+   scripts or conditions that prevent defeat or gate progression.
+2. Start with narrow record overrides for confirmed blockers: clear
+   **Protected** where it takes effect, preserve **Essential** on the base and
+   aliases, and preserve unrelated invulnerability. Check reuse of the actor
+   base and load-order conflicts. A runtime call is useful for a controlled
+   spike, but isn't per-reference and doesn't beat an alias override. Don't
+   ship a blanket clear of every Protected NPC: it can let enemies kill quest
+   actors before their scenes and objectives run. Broader normalization can
+   be a later opt-in only after compatibility testing.
+3. Prioritize **Dragonslayer (`MQ305`)**. Inspect both Sovngarde (`MQ304`) and
+   Dragonslayer for the earliest affected alias fill or setup fragment. Start
+   each trial from a copy of the same save made **before the earliest affected
+   quest or encounter initializes**, or from a fresh game if needed. Use the
+   same runtime and load order except for the protection-only patch. Log quest
+   stages, loaded actor references, filled aliases and effective protection
+   in both variants. Use a late pre-fight save for quick iteration only,
+   not to rule out a record or alias change.
+   - **Vanilla, heroes only:** Check whether Gormlaith, Hakon or Felldir can
+     finish the encounter without the player delivering the final blow.
+   - **Vanilla, player finisher:** In a separate trial, finish Alduin as the
+     player. This tests attribution even if the heroes stall in vanilla.
+   - **Protection-only patch, heroes only:** Check who lands the finishing
+     blow and whether the existing finale runs through the return to Skyrim.
+   - Use a report-only monitor for these trials so the failure UI cannot
+     interrupt measurement. Compare the in-game General Stats with logged
+     `Game.QueryStat` values at baseline, after defeat, and after returning
+     to Skyrim. If the player finish also shows zero, reconcile whether
+     that's actual behavior on the target build or a monitoring gap before
+     drawing conclusions. Independently confirm the monitor with an ordinary
+     kill known to be credited to the player on a disposable save.
+   - Before changing scripts, inspect the encounter's actor flags, aliases,
+     source scripts and stage fragments for a player-only damage gate,
+     defeat transition or forced kill credit. A walkthrough is not proof of
+     what enforces the gate.
+4. If changing protection alone fails, patch the smallest encounter-specific
+   condition so an eligible hero can trigger the existing finale. Preserve
+   the mist and Dragonrend mechanics, scripted death sequence, objective
+   completion, Tsun's dialogue and return to Skyrim. No forced quest-stage
+   skip, hidden player-attributed kill, or decrement of the game's stats.
+   If the normal sequence can't be preserved with zero credited kills,
+   report the blocker before claiming full support.
+5. Audit the rest of the main quest on the same basis. Start with Dragon
+   Rising, Alduin's Bane, Skuldafn, and any death-gated objectives encountered
+   on a fresh run. Don't promise every optional faction quest, DLC, or modded
+   questline in v1.
+
+## Proposed PRs and release gates
+
+1. **Feasibility spike:** On Windows, compile vanilla scripts; log tracked
+   events and queried deltas during representative kills, crimes and
+   crafting. Run the three Alduin trials above from a shared baseline that
+   predates encounter setup. Record exact source/record names, quest outcomes,
+   General Stats, and the corresponding logged counters.
+2. **Challenge controller:** Implement baseline, latch, reload handling and
+   core failure UI. Add optional crime and stat rules only where verified.
+   Test positive and negative attribution, duplicate event/poll delivery,
+   unrelated stat changes, existing saves, and loading before/after failure.
+3. **Main-quest compatibility:** Keep changes in reviewable, quest-specific
+   commits. Test ordinary, protected and essential actors, protected aliases,
+   and non-pacifist progression with the challenge off. Test the supported
+   load order and document conflicts rather than silently overwriting them.
+4. **Release:** Complete a clean main-quest run, including returning from
+   Sovngarde, with every monitored kill counter remaining zero. Segment
+   saves are useful for debugging but don't replace the end-to-end run.
+   Document rules, unsupported cases, installation and safe rollback to a
+   pre-mod save. Build and package the Xbox plugin and compiled Papyrus scripts
+   with the PC [Creation Kit](https://store.steampowered.com/app/1946180/), then
+   use [Bethesda Creations](https://creations.bethesda.net/skyrim) for Xbox
+   distribution. Verify the available test visibility at upload time; if using
+   a public work-in-progress listing, get maintainer approval before publishing.
+   On the actual Xbox, verify installation, activation, kill failure and reload,
+   the optional crime toggle, and Dragonslayer through the return to Skyrim.
+   On PC, Nexus Mods is an optional second distribution channel. PC progress can
+   be released ahead of Xbox, but don't call v1 complete until Xbox passes.
+
+## v2: expand the play style
+
+After v1 proves the route, consider nonlethal weapons and skills (restraint,
+disarm, stagger, distraction or surrender), plus items and quest alternatives
+that reward pacifist choices. For v1, prefer the smallest changes that make
+existing quests work and let Skyrim's own counters judge the run.
