@@ -108,12 +108,31 @@ SKSE-extended source folder.
    ship a blanket clear of every Protected NPC: it can let enemies kill quest
    actors before their scenes and objectives run. Broader normalization can
    be a later opt-in only after compatibility testing.
-3. Prioritize **Dragonslayer (`MQ305`)**. Compare a vanilla control with a patch
-   that changes only effective protection. Record whether Gormlaith, Hakon
-   or Felldir can land the actual finishing blow, and what the player's stats
-   do. Inspect the encounter's actor flags, aliases, source scripts and stage
-   fragments for a player-only damage gate, a defeat transition and any
-   forced kill credit. A narrative or walkthrough is not proof of the gate.
+3. Prioritize **Dragonslayer (`MQ305`)**. Inspect both Sovngarde (`MQ304`) and
+   Dragonslayer for the earliest affected alias fill or setup fragment. Start
+   each trial from a copy of the same save made **before the earliest affected
+   quest or encounter initializes**, or from a fresh game if needed. Use the
+   same runtime and load order except for the protection-only patch. Log quest
+   stages, loaded actor references, filled aliases and effective protection
+   in both variants. Use a late pre-fight save for quick iteration only,
+   not to rule out a record or alias change.
+   - **Vanilla, heroes only:** Check whether Gormlaith, Hakon or Felldir can
+     finish the encounter without the player delivering the final blow.
+   - **Vanilla, player finisher:** In a separate trial, finish Alduin as the
+     player. This tests attribution even if the heroes stall in vanilla.
+   - **Protection-only patch, heroes only:** Check who lands the finishing
+     blow and whether the existing finale runs through the return to Skyrim.
+   - Use a report-only monitor for these trials so the failure UI cannot
+     interrupt measurement. Compare the in-game General Stats with logged
+     `Game.QueryStat` values at baseline, after defeat, and after returning
+     to Skyrim. If the player finish also shows zero, reconcile whether
+     that's actual behavior on the target build or a monitoring gap before
+     drawing conclusions. Independently confirm the monitor with an ordinary
+     kill known to be credited to the player on a disposable save.
+   - Before changing scripts, inspect the encounter's actor flags, aliases,
+     source scripts and stage fragments for a player-only damage gate,
+     defeat transition or forced kill credit. A walkthrough is not proof of
+     what enforces the gate.
 4. If changing protection alone fails, patch the smallest encounter-specific
    condition so an eligible hero can trigger the existing finale. Preserve
    the mist and Dragonrend mechanics, scripted death sequence, objective
@@ -130,9 +149,9 @@ SKSE-extended source folder.
 
 1. **Feasibility spike:** On Windows, compile vanilla scripts; log tracked
    events and queried deltas during representative kills, crimes and
-   crafting. Run the Alduin control and minimal patch experiment on a
-   disposable pre-fight save. Record exact source/record names, quest
-   outcomes, and before/after stats.
+   crafting. Run the three Alduin trials above from a shared baseline that
+   predates encounter setup. Record exact source/record names, quest outcomes,
+   General Stats, and the corresponding logged counters.
 2. **Challenge controller:** Implement baseline, latch, reload handling and
    core failure UI. Add optional crime and stat rules only where verified.
    Test positive and negative attribution, duplicate event/poll delivery,
