@@ -62,6 +62,32 @@ notes for the Alduin reference and alias, plus the PC game version and
 storefront. A screenshot of the alias settings alone is enough to pick up the
 investigation later. No game changes should exist yet.
 
+## PC inspection results (2026-12-17)
+
+Read-only inspection of `Skyrim.esm` in the Special Edition Creation Kit.
+No plugin was saved and no gameplay was run.
+
+- `MQ304` (`Alduin1`) and `MQ305` (`Alduin`) both point to
+  `MQ304AlduinREF` (`0004E9BD`), whose base actor is `MQ304Alduin`
+  (`0004E9BC`). Neither alias has Protected or Essential checked.
+- The encounter actor shows Invulnerable checked and Protected unchecked.
+  Its `AlduinBase` template shows Essential checked and Protected
+  unchecked. Leave both actor records and the shared template unchanged.
+- **`MQ305` stage 120 enables Protected at fight setup.** The fragment
+  calls `SetEssential(false)`, `SetProtected(true)`, and
+  `SetNoBleedoutRecovery(true)` on or through the encounter actor.
+- **Alduin's death triggers the outro.** The `MQ305` Alduin alias has
+  `defaultsetstagealiasscript` configured with `TriggerType = 1`
+  (`OnDeath`), `stage = 190`, and the default prerequisite value.
+  Stage 190 starts the outro and marks Alduin's reference destroyed.
+  `MQ304AlduinScript` is attached to the earlier alias; its source and
+  the heroes' combat logic were not inspected.
+
+**Next:** Build and verify the report-only counter probe on a throwaway save.
+Then compare the three finale trials below. Our hypothesis is that once
+Protected is off, a normal lethal hit from a hero can fire `OnDeath`
+without anyone needing to attack during bleedout. That is not yet a test result.
+
 ## 3. Prepare a safe test save
 
 - Keep a separate, unmodified manual save from before the **earliest** quest
@@ -117,11 +143,13 @@ unboosted saves clearly labeled. The released mod won't grant this boost.
 
 ## 5. First experiment, after the read-only pass
 
-This is the next implementation step, not something to do on the first
-editor visit. Build a **report-only** vanilla Papyrus monitor for the
-[documented kill counters](https://papyrus.bellcube.dev/skyrimse/script/game/function/querystat/)
-and confirm it can detect a known player-credited kill on a disposable save.
-Verify the monitor without changing counters or triggering a game-over screen.
+Build a **report-only** vanilla Papyrus monitor in a separate test plugin
+(e.g. `PacifistStatProbe.esp`). Read and log the
+[documented kill counters](https://papyrus.bellcube.dev/skyrimse/script/game/function/querystat/).
+On a throwaway save, confirm a known player-credited kill changes the log
+and the in-game stats, and that reloading the pre-kill save restores the
+earlier reading. Do not change counters or trigger a game-over screen.
+This probe does not require a Sovngarde save.
 
 Then run these trials from separate copies of the shared baseline:
 
@@ -129,7 +157,7 @@ Then run these trials from separate copies of the shared baseline:
 | --- | --- |
 | Vanilla encounter, heroes only | Can the heroes finish Alduin if the player only helps with quest mechanics and doesn't deal a finishing blow? Record if the fight stalls. |
 | Vanilla encounter, player finisher | Complete the fight as the player. Compare the General Stats screen and logged counters to see what Skyrim actually credits. |
-| Protection-only patch, heroes only | Clear only the effective Protected flag in a disposable test plugin. Preserve Essential and all encounter scripts. See whether a hero finishes the fight, the quest completes, and Tsun can return the player to Skyrim. |
+| Protection-only patch, heroes only | In a disposable local patch, change only `SetProtected(true)` to `SetProtected(false)` in the `MQ305` stage 120 fragment. Keep the existing `SetEssential(false)`, bleedout recovery setting, hero AI, and stage 190 unchanged. Check whether a hero finishes the fight, the quest completes, and Tsun can return the player to Skyrim. |
 
 “Vanilla encounter” can include the report-only monitor, but no encounter
 overrides. Keep General Stats screenshots and matching logged counters at
