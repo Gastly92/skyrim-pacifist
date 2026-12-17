@@ -83,10 +83,55 @@ No plugin was saved and no gameplay was run.
   `MQ304AlduinScript` is attached to the earlier alias; its source and
   the heroes' combat logic were not inspected.
 
-**Next:** Build and verify the report-only counter probe on a throwaway save.
-Then compare the three finale trials below. Our hypothesis is that once
-Protected is off, a normal lethal hit from a hero can fire `OnDeath`
-without anyone needing to attack during bleedout. That is not yet a test result.
+## PC gameplay results (2026-12-17)
+
+**The protection-only change let the heroes finish Alduin without adding a
+player kill, and the normal outro and Tsun's return to Skyrim still worked.**
+
+- **Counter probe:** On a disposable Riverwood test character, two
+  player-killed wolves raised Animals Killed from 0 to 2 in both the
+  Papyrus popup and General Stats. Reloading the pre-kill save restored 0
+  in the popup. The probe was report-only; it did not enforce Pacifist Mode.
+- **Shared finale baseline:** Both runs loaded the same manual save at
+  Skuldafn's open portal, before entering Sovngarde. It was prepared on
+  Windows Steam Skyrim Special Edition from save 16 of the
+  [Vanilla Saves collection](https://www.nexusmods.com/skyrimspecialedition/mods/123158?tab=files),
+  then progressed through Skuldafn. It was a disposable level-1 fixture
+  with ordinary steel gear, added healing potions, +400 Health, and +300
+  Stamina. The exact game/Creation Kit build and difficulty were not
+  independently recorded. The baseline already had credited kills.
+- **Vanilla encounter:** The heroes dealt all damage up to bleedout; the
+  player used Dragonrend but did not attack Alduin until the finisher.
+  The heroes brought him to bleedout without changing any player kill
+  counter. The player then landed the finishing blow.
+- **Patched encounter:** The only intentional encounter change was replacing
+  `SetProtected(true)` with `SetProtected(false)` in the `MQ305` stage 120
+  fragment. The heroes defeated Alduin without bleedout or a player attack.
+  The outro played and Tsun returned the player to Skyrim.
+
+| Checkpoint | People | Animals | Creatures | Undead | Daedra | Automatons |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Pre-portal, both runs | 1 | 6 | 2 | 27 | 0 | 0 |
+| Vanilla: bleedout, before player finisher | 1 | 6 | 2 | 27 | 0 | 0 |
+| Vanilla: after player finisher | 1 | 6 | 3 | 27 | 0 | 0 |
+| Vanilla: returned to Skyrim | 1 | 6 | 3 | 27 | 0 | 0 |
+| Patched: after hero-only defeat | 1 | 6 | 2 | 27 | 0 | 0 |
+| Patched: returned to Skyrim | 1 | 6 | 2 | 27 | 0 | 0 |
+
+The finale readings above are from screenshots of the probe popup. This
+demonstrates **zero additional credited kills in the patched PC segment**,
+not a zero-kill campaign, a packaged release, Xbox behavior, or persistence
+of Pacifist Mode itself. An unboosted zero-kill baseline and the release
+checks below are still pending.
+
+For a local repeat, back up any existing loose `.psc` or `.pex` for
+`QF_MQ305_00046EF2`, and finish the vanilla controls before compiling the
+patch. In this Creation Kit session, **File → Save** in the separate
+Papyrus editor was needed for the probe fragment to compile. To restore
+the tested vanilla setup, quit the game, disable the experiment ESP if
+present, and move the experiment's loose `Data/Scripts/QF_MQ305_00046EF2.pex`
+out of `Data`; disabling the ESP alone does not remove the loose script.
+Restore any original files you backed up and reload the untouched baseline.
 
 ## 3. Prepare a safe test save
 
