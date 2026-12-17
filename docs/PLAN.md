@@ -32,7 +32,7 @@ not a v1 commitment.
 | Can we remove Protected without removing Essential? | Yes, for actor bases. Vanilla Papyrus has `ActorBase.SetProtected(false)`; a plugin can also clear the base flag. An active quest alias can override the base flag. A scripted immunity can be independent of both. |
 | Can we react to tracked stats as events? | Only some. Skyrim SE's vanilla `RegisterForTrackedStatsEvent()` takes no arguments. Its `OnTrackedStatsEvent(name, value)` covers counters such as locks picked, pockets picked, some crafting, and hold bounties. The documented list does not include the main kill counters. |
 | Can we fail on a recorded kill anyway? | Yes, by reading `Game.QueryStat` and detecting an increase. Vanilla Papyrus polling is near-immediate in normal play, not synchronous or guaranteed within a fixed interval. Verify latency on the target runtime before calling it instant. |
-| Does that prove a pacifist Alduin finish? | No. The observed vanilla player-finisher rule could come from an actor flag, an alias, or scripted encounter logic. Inspect and play-test `MQ305` before promising a full main-quest run. |
+| Does that prove a pacifist Alduin finish? | No. The [PC inspection](FIRST-PC-SESSION.md#pc-inspection-results-2026-12-17) found that `MQ305` stage 120 enables Protected and Alduin's `OnDeath` triggers the outro at stage 190. The one-line protection change still needs a gameplay test to confirm kill attribution and quest progression. |
 
 References: Skyrim SE script declarations and Creation Kit notes for
 [SetProtected](https://papyrus.bellcube.dev/skyrimse/script/actorbase/function/setprotected/),
