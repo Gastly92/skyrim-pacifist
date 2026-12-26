@@ -45,6 +45,20 @@ and changed from a phone.
   show the failure box. Later kills do nothing more. The box shows all six
   counters as read at failure; with a zero baseline, every non-zero line is
   an offending counter.
+- **Smiting:** When the failure is found during play, closing the failure
+  box kills the player (`SmiteOnFailure`, on by default). Skyrim then
+  reloads the latest save by itself, as after any death. If that save was
+  Active and clean, the run simply continues from there. The mod does not
+  choose, write or delete a save. Whether `Kill()` works on the player in
+  every situation (for example while a scene makes the player essential) is
+  untested.
+- **No smiting on load:** If the failure is found while loading a save (the
+  kill was recorded just before the save was written), the run becomes
+  Failed and the box is shown, but the player is not killed. Otherwise the
+  game would reload that same save after the death and repeat it without
+  end. A save that is already Failed never smites either.
+- **Quest log:** `PacifistModeQuest` has no name, stages, objectives or log
+  entries, so it should not appear in the journal. Untested.
 - **Reload:** The player alias's `OnPlayerLoadGame` asks the controller to
   reconcile. Active: compare against the stored baseline at once, then
   restart the loop. Failed: stop the loop and show a short reminder.
@@ -133,7 +147,7 @@ Message text. The counter block is the same in the four messages that use it:
 - `PacifistModeStatusActiveMsg`:
   `Pacifist Mode is active.` then the counter block.
 - `PacifistModeFailedMsg`:
-  `Pacifist Mode failed. A kill was recorded. Counters when the run failed:`
+  `Pacifist Mode failed. A kill was recorded, and the gods have passed judgement. Counters when the run failed:`
   then the counter block, then
   `Load an earlier save or start a new game to try again.`
 - `PacifistModeFailedReminderMsg`:
@@ -145,8 +159,9 @@ on one line separated by commas. The order must stay the same.
 ### 5. Quest and player alias
 
 1. Object Window → **Character → Quest** → right-click → **New**.
-2. ID `PacifistModeQuest`. Check **Start Game Enabled**. Leave **Run Once**
-   checked. Click **OK**, then open the quest again. The other tabs do not
+2. ID `PacifistModeQuest`. Leave **Quest Name** empty and add no stages,
+   objectives or log entries, so it stays out of the journal. Check
+   **Start Game Enabled**. Leave **Run Once** checked. Click **OK**, then open the quest again. The other tabs do not
    work properly until the quest has been created once.
 3. **Quest Aliases** tab → right-click → **New Reference Alias**.
    - Alias Name: `PlayerAlias`.
@@ -192,6 +207,7 @@ record IDs equal the property names. Then check each one:
 | `PacifistModeFailedMsg` | same-named message |
 | `PacifistModeFailedReminderMsg` | same-named message |
 | `PollInterval` | leave at the default, `1.0` |
+| `SmiteOnFailure` | leave at the default, `True` |
 
 Save the plugin and close the Creation Kit.
 

@@ -35,7 +35,9 @@ is fine, if General Stats shows zero in all six counters.
 - [ ] A3. Using the power shows the inactive message with six zeros and the
       buttons **Begin Pacifist Mode** and **Cancel**.
 - [ ] A4. **Cancel** closes it. Using the power again shows the same message.
-- [ ] A5. Make a manual save here. Call it **Save 0 (Inactive, clean)**.
+- [ ] A5. The journal's quest list has no entry for the mod, here and
+      after activation in C.
+- [ ] A6. Make a manual save here. Call it **Save 0 (Inactive, clean)**.
 
 ## B. Activation refused on a character with kills
 
@@ -79,24 +81,44 @@ and let them kill it.
 
 From **Save A**. Kill one animal yourself with an ordinary weapon.
 
-- [ ] E1. The failure message appears. Estimate the delay after the death
-      and write it down:
-- [ ] E2. The failure message shows Animals Killed 1 and zero elsewhere, and
-      General Stats agrees.
+- [ ] E1. The failure message appears. Estimate the delay after the
+      animal's death and write it down:
+- [ ] E2. The failure message shows Animals Killed 1 and zero elsewhere.
 - [ ] E3. The message appeared once.
-- [ ] E4. Using the power shows the same failure message. It does not offer
+- [ ] E4. On closing the message, the character dies. If it does not die,
+      record that and what happened instead.
+- [ ] E5. The game reloads a save by itself, as after any death. Write
+      which save it loaded and what the power shows there. Expected: the
+      state that save was written with (Active and six zeros if it was
+      Save A or a later clean autosave).
+- [ ] E6. No kill counter in General Stats changed because of the
+      character's own death.
+
+### E2. Making a Failed save
+
+A Failed save can no longer be made by hand after a normal failure, because
+the character dies. Make one for sections F and H like this:
+
+- [ ] E7. Open `PacifistModeQuest` in the Creation Kit, set the controller's
+      `SmiteOnFailure` property to `False`, save the plugin. Load **Save A**
+      (if the state still smites, the saved property value won; note it and
+      use I1 instead). Kill an animal: the failure message appears and the
+      character lives.
+- [ ] E8. Using the power shows the same failure message. It does not offer
       to begin again.
-- [ ] E5. Make a manual save. Call it **Save B (Failed)**.
+- [ ] E9. Make a manual save. Call it **Save B (Failed)**. Do F1 and F2
+      now, then set `SmiteOnFailure` back to `True` and save the plugin.
 
 ## F. Duplicates and further kills
 
-- [ ] F1. Still in the Failed game from E: kill a second animal. No new
+- [ ] F1. Still in the Failed game from E9: kill a second animal. No new
       failure message appears. Wait ten seconds to be sure.
 - [ ] F2. The power still shows the original failure counters (Animals
       Killed 1), while General Stats now shows 2. This is expected: the
       message shows the counters at the moment of failure.
 - [ ] F3. Load **Save A**. Kill two enemies as close together as you can
-      (for example two wolves from one pack). Exactly one failure message.
+      (for example two wolves from one pack). Exactly one failure message
+      and one death.
 - [ ] F4. Load **Save A**. Kill a rabbit. Exactly one failure message, even
       though the game may also raise Bunnies Slaughtered. Write what General
       Stats shows for both counters:
@@ -109,7 +131,7 @@ From **Save A**. Kill one animal yourself with an ordinary weapon.
 
 ## G. Reload before failure
 
-- [ ] G1. From the Failed game, load **Save A**. No failure reminder. The
+- [ ] G1. After a failure and death, load **Save A**. No failure reminder. The
       power shows active with six zeros. General Stats shows six zeros.
 - [ ] G2. Wait a minute. Still active.
 - [ ] G3. Kill an animal. The run fails again. This shows monitoring
@@ -122,8 +144,9 @@ From **Save A**. Kill one animal yourself with an ordinary weapon.
 
 - [ ] H1. Load **Save B**. The reminder "this run has failed" appears as a
       notification in the corner.
-- [ ] H2. The power shows the failure message with the counters from E2.
-- [ ] H3. Kill something. No new failure message.
+- [ ] H2. The power shows the failure message with the counters from E7.
+      The character is not killed, on load or on using the power.
+- [ ] H3. Kill something. No new failure message and no death.
 - [ ] H4. Quit to desktop. Start the game and load **Save B**. H1 and H2
       hold again.
 - [ ] H5. Save the Failed game to a new slot, load that new save. It is
@@ -137,6 +160,8 @@ This one is hard to hit; record it as not reproduced if you cannot.
       the save is written before the failure message appears. Load that
       quicksave. Either it already reads Failed, or it fails within a couple
       of seconds of loading. It must not stay active with a non-zero counter.
+- [ ] I2. In that case the character is **not** killed after loading, and
+      there is no repeating death-and-reload loop.
 
 ## J. Nothing was altered
 
@@ -145,6 +170,7 @@ This one is hard to hit; record it as not reproduced if you cannot.
 - [ ] J2. Saves 0, A and B and every other save are still present and load.
       The mod created no saves of its own.
 - [ ] J3. The game was never closed or sent to the main menu by the mod.
+      The only reloads were Skyrim's own after a death.
 
 ## Results
 

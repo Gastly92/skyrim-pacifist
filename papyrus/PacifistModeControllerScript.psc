@@ -35,6 +35,10 @@ Message Property PacifistModeFailedReminderMsg Auto
 Float Property PollInterval = 1.0 Auto
 {Seconds between counter checks while Active.}
 
+Bool Property SmiteOnFailure = True Auto
+{Kill the player when a kill is detected during play. Never applied when the
+failure is found while loading a save.}
+
 ; ---------------------------------------------------------------------------
 ; Run states
 ; ---------------------------------------------------------------------------
@@ -94,7 +98,7 @@ Event OnUpdate()
 	If RunState != RUN_ACTIVE
 		Return
 	EndIf
-	CheckCounters()
+	CheckCounters(True)
 	If RunState == RUN_ACTIVE
 		RegisterForSingleUpdate(PollInterval)
 	EndIf
@@ -107,8 +111,10 @@ Function HandleGameLoaded()
 	If RunState == RUN_ACTIVE
 		; Reconcile against the stored baseline. The baseline is never
 		; replaced here, so a kill recorded just before the save was written
-		; still fails the run after loading.
-		CheckCounters()
+		; still fails the run after loading. No smiting here: the game
+		; reloads the newest save after a death, and that would be this same
+		; save again, forever.
+		CheckCounters(False)
 		If RunState == RUN_ACTIVE
 			RegisterForSingleUpdate(PollInterval)
 		EndIf
@@ -133,7 +139,7 @@ Function OpenMenu()
 	Int[] now
 	If RunState == RUN_ACTIVE
 		; May latch Failed and show the failure box itself.
-		CheckCounters()
+		CheckCounters(True)
 		If RunState == RUN_ACTIVE
 			now = ReadCounters()
 			PacifistModeStatusActiveMsg.Show(now[0] as Float, now[1] as Float, now[2] as Float, now[3] as Float, now[4] as Float, now[5] as Float)
@@ -192,7 +198,7 @@ EndFunction
 ; Detection: Active -> Failed on the first increase over the baseline
 ; ---------------------------------------------------------------------------
 
-Function CheckCounters()
+Function CheckCounters(Bool abSmite)
 	If RunState != RUN_ACTIVE
 		Return
 	EndIf
@@ -232,6 +238,14 @@ Function CheckCounters()
 	UnregisterForUpdate()
 	Debug.Trace("PacifistMode: Failed on " + CounterName(offending) + ", counters " + Describe(now))
 	ShowFailed()
+
+	; The box above pauses the game until it is closed. Then the judgement.
+	; Killing the player changes no tracked kill counter and writes no save;
+	; the game's own death handling reloads the latest save.
+	If abSmite && SmiteOnFailure
+		Debug.Trace("PacifistMode: smiting the player")
+		Game.GetPlayer().Kill()
+	EndIf
 EndFunction
 
 Function ShowFailed()
