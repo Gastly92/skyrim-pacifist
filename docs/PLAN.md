@@ -163,6 +163,13 @@ SKSE-extended source folder.
    core failure UI. Add optional crime and stat rules only where verified.
    Test positive and negative attribution, duplicate event/poll delivery,
    unrelated stat changes, existing saves, and loading before/after failure.
+   The core controller's [sources and setup](CONTROLLER.md) and
+   [test checklist](CONTROLLER-TEST.md) are written; compiling and testing
+   them on PC is pending. As built, it is an oath that can be sworn on any
+   save and forsaken, and a recorded kill strikes the player dead rather
+   than permanently failing the run. It records whether the oath began at
+   zero kills. Where that differs from the v1 rules above, the controller
+   document is current.
 3. **Main-quest compatibility:** Keep changes in reviewable, quest-specific
    commits. Test ordinary, protected and essential actors, protected aliases,
    and non-pacifist progression with Pacifist Mode off. Test the supported
