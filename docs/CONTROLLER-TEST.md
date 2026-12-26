@@ -94,7 +94,7 @@ From **Save A**. Kill one animal yourself with an ordinary weapon.
 - [ ] E6. No kill counter in General Stats changed because of the
       character's own death.
 
-### E2. Making a Failed save
+### Making a Failed save for F and H
 
 A Failed save can no longer be made by hand after a normal failure, because
 the character dies. Make one for sections F and H like this:
