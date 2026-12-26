@@ -2,9 +2,9 @@ Scriptname PacifistModeControllerScript extends Quest
 {Pacifist Mode controller. Attach to the start-game-enabled quest PacifistModeQuest.
 
 The player swears an oath of peace with a lesser power. While the oath holds,
-the six kill counters are read with Game.QueryStat; on the first increase the
-oath is broken and the player is struck dead. The oath can be forsaken with
-the same power. Vanilla Papyrus only: no SKSE, no native plugins.
+the six kill counters are read with Game.QueryStat. On the first increase the
+player is judged and must choose: accept the gods' judgement and die, or
+forsake the oath and live. Vanilla Papyrus only: no SKSE, no native plugins.
 
 This script only reads stats. It never changes a stat and never touches saves.}
 
@@ -21,15 +21,12 @@ Message Property PacifistModeMenuInactiveMsg Auto
 Message Property PacifistModeMenuActiveMsg Auto
 {Message box, six %.0f counters (at the oath). Button 0 = keep, 1 = forsake.}
 
-Message Property PacifistModeMenuBrokenMsg Auto
-{Message box, six %.0f counters (when broken). Button 0 = swear anew, 1 = not now.}
+Message Property PacifistModeJudgementMsg Auto
+{Message box, six %.0f kills since the oath. Button 0 = accept judgement
+(die), 1 = forsake the oath (live).}
 
 Float Property PollInterval = 1.0 Auto
-{Seconds between checks while the oath holds or a judgement is pending.}
-
-Bool Property SmiteOnFailure = True Auto
-{Kill the player when a kill is detected during play. Never applied when the
-broken oath is found while loading a save.}
+{Seconds between checks while the oath holds or a death is pending.}
 
 ; ---------------------------------------------------------------------------
 ; Run states
@@ -37,7 +34,7 @@ broken oath is found while loading a save.}
 
 Int Property RUN_INACTIVE = 0 AutoReadOnly   ; no oath
 Int Property RUN_ACTIVE = 1 AutoReadOnly     ; oath holds
-Int Property RUN_BROKEN = 2 AutoReadOnly     ; oath broken by a recorded kill
+Int Property RUN_JUDGED = 2 AutoReadOnly     ; a kill was recorded; awaiting the choice or the death
 
 ; ---------------------------------------------------------------------------
 ; Save-local state. Script variables are stored in each save, so every save
@@ -47,9 +44,11 @@ Int Property RUN_BROKEN = 2 AutoReadOnly     ; oath broken by a recorded kill
 
 Int RunState = 0            ; RUN_INACTIVE
 Int[] Baseline              ; counters when the oath was sworn
-Int[] BreakValues           ; counters as read when the oath broke
+Int[] BreakValues           ; counters as read when the kill was detected
 Bool SwornClean = False     ; every counter was zero when the oath was sworn
-Bool SmitePending = False   ; judged during play, player not dead yet
+Bool DeathChosen = False    ; the player accepted judgement and is not dead yet
+Float LastTickTime = 0.0    ; real time of the last pending-death tick
+Bool Asking = False         ; the judgement choice is on screen
 Bool MenuBusy = False       ; the menu function is running
 
 ; Counter order used by every array in this script:
@@ -68,8 +67,8 @@ Bool Function IsOathActive()
 	Return RunState == RUN_ACTIVE
 EndFunction
 
-Bool Function IsOathBroken()
-	Return RunState == RUN_BROKEN
+Bool Function IsJudged()
+	Return RunState == RUN_JUDGED
 EndFunction
 
 ; True only for an oath that holds and was sworn with all six counters at zero.
@@ -93,12 +92,26 @@ EndEvent
 Event OnUpdate()
 	; The single polling loop. One pending single update at most: registering
 	; again replaces the pending one, it does not add a second.
-	If SmitePending
-		TrySmite()
-	ElseIf RunState == RUN_ACTIVE
-		CheckCounters(True)
+	If RunState == RUN_ACTIVE
+		CheckCounters()
+	ElseIf RunState == RUN_JUDGED && DeathChosen
+		; Real time is not stored in saves and keeps running in menus. A gap
+		; that is negative or far longer than the interval means a save was
+		; probably loaded since the last tick. Then the death is not carried
+		; out; the choice is offered again. This backs up HandleGameLoaded in
+		; case this tick runs before it. A false alarm only costs a repeat
+		; of the question.
+		Float t = Utility.GetCurrentRealTime()
+		Float gap = t - LastTickTime
+		LastTickTime = t
+		If gap < 0.0 || gap > PollInterval + 3.0
+			DeathChosen = False
+			AskJudgement()
+		Else
+			TrySmite()
+		EndIf
 	EndIf
-	If SmitePending || RunState == RUN_ACTIVE
+	If RunState == RUN_ACTIVE || (RunState == RUN_JUDGED && DeathChosen)
 		RegisterForSingleUpdate(PollInterval)
 	EndIf
 EndEvent
@@ -108,21 +121,19 @@ Function HandleGameLoaded()
 	MenuBusy = False
 	GrantPower()
 
-	; A judgement never carries over a load. After a death the game reloads
-	; the newest save; if that save could still kill, it would do so forever.
-	SmitePending = False
-
 	If RunState == RUN_ACTIVE
 		; Reconcile against the stored baseline, which is not replaced here.
-		; A kill recorded just before the save was written breaks the oath
-		; now, without a death.
-		CheckCounters(False)
+		; A kill recorded just before the save was written is judged now.
+		CheckCounters()
 		If RunState == RUN_ACTIVE
 			RegisterForSingleUpdate(PollInterval)
 		EndIf
-	ElseIf RunState == RUN_BROKEN
-		UnregisterForUpdate()
-		Debug.Notification("Pacifist Mode: your oath of peace is broken.")
+	ElseIf RunState == RUN_JUDGED
+		; A chosen death never carries over a load. After a death the game
+		; reloads the newest save; if that save killed without asking, it
+		; would do so forever. Ask again instead.
+		DeathChosen = False
+		AskJudgement()
 	EndIf
 EndFunction
 
@@ -139,8 +150,8 @@ Function OpenMenu()
 	Int[] shown
 	Int choice
 	If RunState == RUN_ACTIVE
-		; May break the oath and show the judgement itself.
-		CheckCounters(True)
+		; May find a kill and ask for the judgement choice itself.
+		CheckCounters()
 		If RunState == RUN_ACTIVE
 			shown = Baseline
 			choice = PacifistModeMenuActiveMsg.Show(shown[0] as Float, shown[1] as Float, shown[2] as Float, shown[3] as Float, shown[4] as Float, shown[5] as Float)
@@ -148,19 +159,10 @@ Function OpenMenu()
 				Forsake()
 			EndIf
 		EndIf
-	ElseIf RunState == RUN_BROKEN
-		If SmitePending
-			Debug.MessageBox("Pacifist Mode\n\nYou broke your oath of peace. The gods' judgement has not reached you yet. It will.")
-		Else
-			shown = BreakValues
-			If !shown || shown.Length != 6
-				shown = ReadCounters()
-			EndIf
-			choice = PacifistModeMenuBrokenMsg.Show(shown[0] as Float, shown[1] as Float, shown[2] as Float, shown[3] as Float, shown[4] as Float, shown[5] as Float)
-			If choice == 0
-				Swear()
-			EndIf
-		EndIf
+	ElseIf RunState == RUN_JUDGED
+		; Also lets a player who accepted death, but cannot die yet, change
+		; their mind.
+		AskJudgement()
 	Else
 		shown = ReadCounters()
 		choice = PacifistModeMenuInactiveMsg.Show(shown[0] as Float, shown[1] as Float, shown[2] as Float, shown[3] as Float, shown[4] as Float, shown[5] as Float)
@@ -181,7 +183,7 @@ Function Swear()
 
 	; From here to the state change there are no calls into other scripts,
 	; so no other thread of this script can run in between.
-	If RunState == RUN_ACTIVE || SmitePending
+	If RunState != RUN_INACTIVE
 		Return
 	EndIf
 
@@ -196,12 +198,13 @@ Function Swear()
 
 	Baseline = now
 	SwornClean = clean
+	DeathChosen = False
 	RunState = RUN_ACTIVE
 
 	RegisterForSingleUpdate(PollInterval)
 	Debug.Trace("PacifistMode: oath sworn, baseline " + Describe(now))
 
-	String text = "Pacifist Mode\n\nYou have sworn an oath of peace. While it holds, the gods will strike you dead if a kill is recorded as yours. Use this power again to forsake the oath."
+	String text = "Pacifist Mode\n\nYou have sworn an oath of peace. While it holds, the gods will judge you if a kill is recorded as yours. Use this power again to forsake the oath."
 	If clean
 		text += "\n\nNo kills are on your record."
 	Else
@@ -210,9 +213,10 @@ Function Swear()
 	Debug.MessageBox(text)
 EndFunction
 
+; Forsaking from the power's menu, while the oath holds.
 Function Forsake()
 	; A kill made under the oath is judged before the oath can be dropped.
-	CheckCounters(True)
+	CheckCounters()
 
 	If RunState != RUN_ACTIVE
 		Return
@@ -225,12 +229,10 @@ Function Forsake()
 EndFunction
 
 ; ---------------------------------------------------------------------------
-; Detection: the oath breaks on the first increase over the baseline
+; Detection: the first increase over the baseline brings judgement
 ; ---------------------------------------------------------------------------
 
-; abLive is True when called during play and False when called while loading
-; a save. Only a live detection can lead to the player's death.
-Function CheckCounters(Bool abLive)
+Function CheckCounters()
 	If RunState != RUN_ACTIVE
 		Return
 	EndIf
@@ -243,16 +245,11 @@ Function CheckCounters(Bool abLive)
 		Return
 	EndIf
 
-	Bool hasBaseline = Baseline && Baseline.Length == 6
 	Bool increased = False
-	Int startValue = 0
 	Int[] delta = new Int[6]
 	Int i = 0
 	While i < 6
-		If hasBaseline
-			startValue = Baseline[i]
-		EndIf
-		delta[i] = now[i] - startValue
+		delta[i] = now[i] - BaselineAt(i)
 		If delta[i] > 0
 			increased = True
 		EndIf
@@ -264,37 +261,66 @@ Function CheckCounters(Bool abLive)
 	EndIf
 
 	; Latch first. Everything after these lines may yield to other threads,
-	; and they will all see RUN_BROKEN and return.
-	Bool smite = abLive && SmiteOnFailure
-	RunState = RUN_BROKEN
+	; and they will all see RUN_JUDGED and return.
+	RunState = RUN_JUDGED
 	BreakValues = now
-	SmitePending = smite
+	DeathChosen = False
 
+	UnregisterForUpdate()
 	String slain = DescribeSlain(delta)
-	Debug.Trace("PacifistMode: oath broken, slain " + slain + ", counters " + Describe(now) + ", live " + abLive)
+	Debug.Trace("PacifistMode: kill detected, slain " + slain + ", counters " + Describe(now))
 
-	If smite
-		Debug.MessageBox("Pacifist Mode\n\nYou swore an oath of peace, and you have slain " + slain + ".\n\nThe gods have judged you. For breaking your oath, they strike you down.")
-		; Does not return until the box is closed: time is paused in menus.
-		Utility.Wait(0.1)
+	Debug.MessageBox("Pacifist Mode\n\nYou swore an oath of peace, and you have slain " + slain + ".\n\nThe gods have judged you an oathbreaker.")
+	; Does not return until the box is closed: time is paused in menus.
+	Utility.Wait(0.1)
+	AskJudgement()
+EndFunction
+
+; The choice: die, or forsake the oath and live. Asked at detection, again
+; from the power, and again after every load while RUN_JUDGED. Death only
+; ever follows an answer given in the current session.
+Function AskJudgement()
+	If Asking || RunState != RUN_JUDGED
+		Return
+	EndIf
+	Asking = True
+
+	Int[] delta = new Int[6]
+	Int i = 0
+	While i < 6
+		If BreakValues && BreakValues.Length == 6
+			delta[i] = BreakValues[i] - BaselineAt(i)
+		EndIf
+		i += 1
+	EndWhile
+
+	Int choice = PacifistModeJudgementMsg.Show(delta[0] as Float, delta[1] as Float, delta[2] as Float, delta[3] as Float, delta[4] as Float, delta[5] as Float)
+	Asking = False
+
+	If RunState != RUN_JUDGED
+		Return
+	EndIf
+
+	If choice == 1
+		DeathChosen = False
+		RunState = RUN_INACTIVE
+		UnregisterForUpdate()
+		Debug.Trace("PacifistMode: oath forsaken after judgement")
+		Debug.MessageBox("Pacifist Mode\n\nYou have forsaken your oath of peace and live on as an oathbreaker. Kills will no longer be judged. You may swear again with this power.")
+	Else
+		DeathChosen = True
+		LastTickTime = Utility.GetCurrentRealTime()
+		Debug.Trace("PacifistMode: judgement accepted")
 		TrySmite()
 		; If the player could not be killed yet, the loop keeps trying.
 		RegisterForSingleUpdate(PollInterval)
-	ElseIf abLive
-		UnregisterForUpdate()
-		Debug.MessageBox("Pacifist Mode\n\nYou swore an oath of peace, and you have slain " + slain + ".\n\nYour oath is broken.")
-	Else
-		UnregisterForUpdate()
-		Debug.MessageBox("Pacifist Mode\n\nYou swore an oath of peace, and before this save was made you had slain " + slain + ".\n\nYour oath is broken. The gods' judgement does not follow you here. Use the Pacifist Mode power if you wish to swear again.")
 	EndIf
 EndFunction
 
-; Kills the player if that is possible right now. SmitePending stays set
-; until the player is seen dead or a save is loaded.
+; Kills the player if that is possible right now.
 Function TrySmite()
 	Actor player = Game.GetPlayer()
 	If player.IsDead()
-		SmitePending = False
 		Return
 	EndIf
 
@@ -308,6 +334,13 @@ Function TrySmite()
 	If !player.IsDead()
 		player.DamageActorValue("Health", 1000000.0)
 	EndIf
+EndFunction
+
+Int Function BaselineAt(Int aiIndex)
+	If Baseline && Baseline.Length == 6
+		Return Baseline[aiIndex]
+	EndIf
+	Return 0
 EndFunction
 
 ; ---------------------------------------------------------------------------

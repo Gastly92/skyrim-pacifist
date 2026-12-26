@@ -33,10 +33,11 @@ records as the player's gets the player struck dead.
 - **Counters:** People, Animals, Creatures, Undead, Daedra and Automatons
   Killed, read with `Game.QueryStat`. The script only reads them.
 - **State:** One value stored in the quest script, so it is saved in each
-  save: Inactive (no oath), Active (oath holds) or Broken. A save always
-  loads with the state it was written with.
+  save: Inactive (no oath), Active (oath holds) or Judged (a kill was
+  recorded and the choice below is unanswered or the death is pending). A
+  save always loads with the state it was written with.
 - **Menu:** The player gets a lesser power, **Pacifist Mode**. It shows the
-  state and offers the choice that fits it: swear, forsake, or swear anew.
+  state and offers the choice that fits it: swear, or keep or forsake.
 - **Swearing:** Allowed on any character, with or without earlier kills. The
   counters at that moment are stored as the baseline and are never replaced
   until the oath is sworn again. The script also remembers whether all six
@@ -47,39 +48,39 @@ records as the player's gets the player struck dead.
   still judged. After forsaking, kills are not judged. Swearing again starts
   from the counters as they are then, so it is no longer a zero-kill run.
 - **Monitoring:** One `RegisterForSingleUpdate` loop on the quest, running
-  only while the oath holds or a judgement is pending. The default interval
+  only while the oath holds or an accepted death is pending. The default interval
   is 1 second (`PollInterval`). Registering again replaces the pending
   update, so loops cannot stack.
-- **Breaking the oath:** On the first counter above its baseline, the script
-  sets Broken and stores the counters before showing anything. Later polls
-  and kills do nothing more. A message box then names the mod and what was
-  slain, for example: *"Pacifist Mode. You swore an oath of peace, and you
-  have slain a person. The gods have judged you. For breaking your oath,
-  they strike you down."* The kind comes from which counter rose (person,
-  animal, creature, undead, daedra, Dwarven automaton), with a number if
-  more than one.
-- **Smiting:** Closing that box kills the player (`SmiteOnFailure`, on by
-  default). Skyrim then reloads the latest save by itself, as after any
-  death. If that save has the oath intact, play continues from there. The
-  mod does not choose, write or delete a save.
-- **If the player cannot die yet:** While the player's actor base is
-  flagged Essential or Invulnerable, the loop waits and tries again every
-  interval, and kills as soon as the flag is gone. During the wait the
-  power only says that judgement is coming; the oath cannot be re-sworn.
-  Only those two base flags are checked. Other kinds of protection (god
-  mode, a quest alias, a scripted scene) are not detected; the kill is
+- **Judgement:** On the first counter above its baseline, the script sets
+  Judged and stores the counters before showing anything. Later polls and
+  kills do nothing more. A first box names the mod and what was slain, for
+  example: *"Pacifist Mode. You swore an oath of peace, and you have slain
+  a person. The gods have judged you an oathbreaker."* The kind comes from
+  which counter rose (person, animal, creature, undead, daedra, Dwarven
+  automaton), with a number if more than one.
+- **The choice:** A second box lists the kills since the oath and offers
+  **Accept the gods' judgement** or **Forsake the oath**.
+  - Accepting kills the player. Skyrim then reloads the latest save by
+    itself, as after any death. If that save has the oath intact, play
+    continues from there. The mod does not choose, write or delete a save.
+  - Forsaking ends the oath. The player lives, the state is Inactive, and
+    kills are no longer judged. The oath can be sworn again, from the
+    counters as they are then.
+- **If the player cannot die yet:** After accepting, while the player's
+  actor base is flagged Essential or Invulnerable, the loop waits and tries
+  again every interval, and kills as soon as the flag is gone. Using the
+  power during the wait asks the choice again, so the player can still
+  forsake. Only those two base flags are checked. Other kinds of protection
+  (god mode, a quest alias, a scripted scene) are not detected; the kill is
   simply attempted again each interval until the player is dead.
-- **No smiting after a load:** A pending judgement is dropped when a save is
-  loaded, and an oath found broken while loading (the kill was recorded
-  just before the save was written) is marked Broken without a death.
-  Otherwise Skyrim would reload that same save after the death and repeat
-  it without end. The cost is a loophole: saving and reloading during a
-  pending judgement escapes the death, though the oath stays Broken.
-  This safeguard depends on the alias's `OnPlayerLoadGame` being delivered;
-  the checklist tests it.
-- **Broken saves:** Stay Broken on reload and show a short reminder. The
-  power shows the counters from when the oath broke and offers to swear
-  anew.
+- **No death without an answer in this session:** Loading a save in the
+  Judged state asks the choice again, whatever was answered before the save
+  was made. A kill recorded just before a save was written is judged on
+  load in the same way. So a save can never kill on its own, and a
+  death-and-reload loop always has a way out: choose to forsake. As a
+  backup in case the load event arrives late, a pending death is also
+  cancelled and re-asked when the real-time gap between two ticks shows a
+  load probably happened.
 - **Quest log:** `PacifistModeQuest` has no name, stages, objectives or log
   entries, so it should not appear in the journal.
 - **Never:** change a stat, delete or write a save, or force-quit.
@@ -94,9 +95,10 @@ Not in this milestone: a victory check, tracked-stat events, crime or weapon
 rules, and the `MQ305` change. **Protected status is not touched here**;
 that belongs to the Alduin compatibility milestone.
 
-This differs from the original plan in two ways the maintainer asked for
+This differs from the original plan in ways the maintainer asked for
 during review: the oath may be sworn with kills already on record, and a
-broken oath kills the player instead of permanently ending the run.
+recorded kill leads to a choice between death and forsaking the oath
+instead of a permanent Failed state.
 
 Detection is by polling, so it is not instant. Measure the delay in the
 checklist before describing it.
@@ -147,7 +149,7 @@ each one with a counter, in the order shown. **The button order matters.**
 | --- | --- | --- |
 | `PacifistModeMenuInactiveMsg` | `Swear the oath` | `Not now` |
 | `PacifistModeMenuActiveMsg` | `Keep the oath` | `Forsake the oath` |
-| `PacifistModeMenuBrokenMsg` | `Swear the oath anew` | `Not now` |
+| `PacifistModeJudgementMsg` | `Accept the gods' judgement` | `Forsake the oath` |
 
 Every message ends with the same counter block:
 
@@ -164,8 +166,8 @@ Text before the block:
   `You have sworn no oath of peace. While the oath holds, the gods will strike you dead if a kill is recorded as yours. Kills on your record now:`
 - `PacifistModeMenuActiveMsg`:
   `Your oath of peace holds. Kills on your record when you swore it:`
-- `PacifistModeMenuBrokenMsg`:
-  `You broke your oath of peace. Your record when it broke:`
+- `PacifistModeJudgementMsg`:
+  `You have broken your oath of peace. Accept the gods' judgement and die, or forsake your oath and live as an oathbreaker. Kills since you swore:`
 
 If the Creation Kit's text box will not take a line break, put the counters
 on one line separated by commas. The order must stay the same.
@@ -218,9 +220,8 @@ record IDs equal the property names. Then check each one:
 | `PacifistModePower` | `PacifistModePower` |
 | `PacifistModeMenuInactiveMsg` | same-named message |
 | `PacifistModeMenuActiveMsg` | same-named message |
-| `PacifistModeMenuBrokenMsg` | same-named message |
+| `PacifistModeJudgementMsg` | same-named message |
 | `PollInterval` | leave at the default, `1.0` |
-| `SmiteOnFailure` | leave at the default, `True` |
 
 Save the plugin and close the Creation Kit.
 
