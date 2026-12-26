@@ -192,6 +192,29 @@ SKSE-extended source folder.
    On PC, Nexus Mods is an optional second distribution channel. PC progress can
    be released ahead of Xbox, but don't call v1 complete until Xbox passes.
 
+## Undecided: a blessing for oath holders
+
+An idea to settle later, not part of the controller PR. Nothing is built.
+
+- While the oath holds, the mod could grant a power, ability or item. A
+  pure oath (zero kills on record when sworn) gets it at full strength. An
+  oath sworn with kills gets less: half, or a step down by kill count.
+- **Open: what the blessing does.** Candidates that support pacifist play:
+  a calming power, damage resistance, faster movement or sneaking, better
+  prices or persuasion. A passive effect is easier to tier than a usable
+  power.
+- Likely shape: a few fixed tiers as separate records, with the script
+  granting the one that matches. Vanilla Papyrus cannot easily rescale a
+  spell at run time, and tiers behave the same on PC and Xbox.
+- Grant on swearing; remove on forsaking or judgement. The tier is fixed
+  at swearing, because kills cannot rise while the oath holds.
+- The controller already keeps what this needs: `GetKillsAtOath()` and
+  `IsZeroKillRun()`. No history of past oaths is required, since the
+  game's counters never decrease.
+- Check that the blessing cannot itself cause a credited kill, and decide
+  whether it should count against a "no outside help" reading of the
+  zero-kill campaign.
+
 ## v2: expand the play style
 
 After v1 proves the route, consider nonlethal weapons and skills (restraint,
