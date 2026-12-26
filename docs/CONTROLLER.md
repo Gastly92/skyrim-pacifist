@@ -27,49 +27,76 @@ and changed from a phone.
 
 ## How it behaves
 
+Pacifist Mode is an oath of peace. While the oath holds, a kill that Skyrim
+records as the player's gets the player struck dead.
+
 - **Counters:** People, Animals, Creatures, Undead, Daedra and Automatons
   Killed, read with `Game.QueryStat`. The script only reads them.
 - **State:** One value stored in the quest script, so it is saved in each
-  save: Inactive, Active or Failed. A save always loads with the state it
-  was written with.
-- **Menu:** The player gets a lesser power, **Pacifist Mode**. Using it shows
-  the state and the six counters. While Inactive it offers to begin.
-- **Activation:** Allowed only when all six counters read zero. Otherwise it
-  is refused, the counters are shown, and the state stays Inactive. The
-  baseline is stored at activation and is never replaced afterwards.
+  save: Inactive (no oath), Active (oath holds) or Broken. A save always
+  loads with the state it was written with.
+- **Menu:** The player gets a lesser power, **Pacifist Mode**. It shows the
+  state and offers the choice that fits it: swear, forsake, or swear anew.
+- **Swearing:** Allowed on any character, with or without earlier kills. The
+  counters at that moment are stored as the baseline and are never replaced
+  until the oath is sworn again. The script also remembers whether all six
+  were zero (`IsZeroKillRun()`), so a later victory check can tell a
+  zero-kill campaign from an oath taken mid-game.
+- **Forsaking:** The power drops an Active oath back to Inactive. The
+  counters are checked once more first, so a kill made under the oath is
+  still judged. After forsaking, kills are not judged. Swearing again starts
+  from the counters as they are then, so it is no longer a zero-kill run.
 - **Monitoring:** One `RegisterForSingleUpdate` loop on the quest, running
-  only while Active. The default interval is 1 second (`PollInterval`).
-  Registering again replaces the pending update, so loops cannot stack.
-- **Failure:** On the first counter above its baseline, the script sets
-  Failed, stores the counters it read, and stops the loop. Only then does it
-  show the failure box. Later kills do nothing more. The box shows all six
-  counters as read at failure; with a zero baseline, every non-zero line is
-  an offending counter.
-- **Smiting:** When the failure is found during play, closing the failure
-  box kills the player (`SmiteOnFailure`, on by default). Skyrim then
-  reloads the latest save by itself, as after any death. If that save was
-  Active and clean, the run simply continues from there. The mod does not
-  choose, write or delete a save. Whether `Kill()` works on the player in
-  every situation (for example while a scene makes the player essential) is
-  untested.
-- **No smiting on load:** If the failure is found while loading a save (the
-  kill was recorded just before the save was written), the run becomes
-  Failed and the box is shown, but the player is not killed. Otherwise the
-  game would reload that same save after the death and repeat it without
-  end. A save that is already Failed never smites either.
+  only while the oath holds or a judgement is pending. The default interval
+  is 1 second (`PollInterval`). Registering again replaces the pending
+  update, so loops cannot stack.
+- **Breaking the oath:** On the first counter above its baseline, the script
+  sets Broken and stores the counters before showing anything. Later polls
+  and kills do nothing more. A message box then names the mod and what was
+  slain, for example: *"Pacifist Mode. You swore an oath of peace, and you
+  have slain a person. The gods have judged you. For breaking your oath,
+  they strike you down."* The kind comes from which counter rose (person,
+  animal, creature, undead, daedra, Dwarven automaton), with a number if
+  more than one.
+- **Smiting:** Closing that box kills the player (`SmiteOnFailure`, on by
+  default). Skyrim then reloads the latest save by itself, as after any
+  death. If that save has the oath intact, play continues from there. The
+  mod does not choose, write or delete a save.
+- **If the player cannot die yet:** While the player's actor base is
+  flagged Essential or Invulnerable, the loop waits and tries again every
+  interval, and kills as soon as the flag is gone. During the wait the
+  power only says that judgement is coming; the oath cannot be re-sworn.
+  Only those two base flags are checked. Other kinds of protection (god
+  mode, a quest alias, a scripted scene) are not detected; the kill is
+  simply attempted again each interval until the player is dead.
+- **No smiting after a load:** A pending judgement is dropped when a save is
+  loaded, and an oath found broken while loading (the kill was recorded
+  just before the save was written) is marked Broken without a death.
+  Otherwise Skyrim would reload that same save after the death and repeat
+  it without end. The cost is a loophole: saving and reloading during a
+  pending judgement escapes the death, though the oath stays Broken.
+  This safeguard depends on the alias's `OnPlayerLoadGame` being delivered;
+  the checklist tests it.
+- **Broken saves:** Stay Broken on reload and show a short reminder. The
+  power shows the counters from when the oath broke and offers to swear
+  anew.
 - **Quest log:** `PacifistModeQuest` has no name, stages, objectives or log
-  entries, so it should not appear in the journal. Untested.
-- **Reload:** The player alias's `OnPlayerLoadGame` asks the controller to
-  reconcile. Active: compare against the stored baseline at once, then
-  restart the loop. Failed: stop the loop and show a short reminder.
-  Inactive: nothing. The pending update is also stored in the save, so the
-  loop should continue after a load even if the alias event is not delivered.
-- **Never:** change a stat, delete or write a save, force-quit, or move from
-  Failed or Active back to Inactive.
+  entries, so it should not appear in the journal.
+- **Never:** change a stat, delete or write a save, or force-quit.
 
-Not in this milestone: a way to abandon an Active run (load an earlier save
-instead), a victory check, tracked-stat events, crime or weapon rules, and
-the `MQ305` change.
+Status and judgement texts are built in the script and shown with
+`Debug.MessageBox` / `Debug.Notification`, which is what lets them name the
+kind of kill without one Message record per kind. Only the three menus
+with buttons are Message records. If the debug boxes turn out not to
+display on Xbox, they will need to become Message records.
+
+Not in this milestone: a victory check, tracked-stat events, crime or weapon
+rules, and the `MQ305` change. **Protected status is not touched here**;
+that belongs to the Alduin compatibility milestone.
+
+This differs from the original plan in two ways the maintainer asked for
+during review: the oath may be sworn with kills already on record, and a
+broken oath kills the player instead of permanently ending the run.
 
 Detection is by polling, so it is not instant. Measure the delay in the
 checklist before describing it.
@@ -111,23 +138,18 @@ Names matter: the scripts refer to the property names below exactly.
 
 ### 4. Messages
 
-Object Window → **Miscellaneous → Message** → right-click → **New**, six
-times. Leave **Owner Quest** empty. `%.0f` is typed literally; the script
-fills each one with a counter, in the order shown.
+Object Window → **Miscellaneous → Message** → right-click → **New**, three
+times. Check **Message Box** on all three, set the title to `Pacifist Mode`,
+and leave **Owner Quest** empty. `%.0f` is typed literally; the script fills
+each one with a counter, in the order shown. **The button order matters.**
 
-| ID | Message Box | Title | Buttons |
-| --- | --- | --- | --- |
-| `PacifistModeMenuInactiveMsg` | checked | Pacifist Mode | `Begin Pacifist Mode` (first), `Cancel` (second) |
-| `PacifistModeNotCleanMsg` | checked | Pacifist Mode | none (default OK) |
-| `PacifistModeStartedMsg` | checked | Pacifist Mode | none |
-| `PacifistModeStatusActiveMsg` | checked | Pacifist Mode | none |
-| `PacifistModeFailedMsg` | checked | Pacifist Mode | none |
-| `PacifistModeFailedReminderMsg` | **unchecked** | (empty) | none |
+| ID | First button | Second button |
+| --- | --- | --- |
+| `PacifistModeMenuInactiveMsg` | `Swear the oath` | `Not now` |
+| `PacifistModeMenuActiveMsg` | `Keep the oath` | `Forsake the oath` |
+| `PacifistModeMenuBrokenMsg` | `Swear the oath anew` | `Not now` |
 
-The button order on the first message matters: `Begin Pacifist Mode` must be
-the first button in the list.
-
-Message text. The counter block is the same in the four messages that use it:
+Every message ends with the same counter block:
 
     People Killed: %.0f
     Animals Killed: %.0f
@@ -136,25 +158,19 @@ Message text. The counter block is the same in the four messages that use it:
     Daedra Killed: %.0f
     Automatons Killed: %.0f
 
+Text before the block:
+
 - `PacifistModeMenuInactiveMsg`:
-  `Pacifist Mode is inactive. It can begin only if every kill counter is zero.`
-  then the counter block.
-- `PacifistModeNotCleanMsg`:
-  `Pacifist Mode cannot begin. This character already has recorded kills.`
-  then the counter block.
-- `PacifistModeStartedMsg`:
-  `Pacifist Mode is now active. The run fails if any kill counter increases.`
-- `PacifistModeStatusActiveMsg`:
-  `Pacifist Mode is active.` then the counter block.
-- `PacifistModeFailedMsg`:
-  `Pacifist Mode failed. A kill was recorded, and the gods have passed judgement. Counters when the run failed:`
-  then the counter block, then
-  `Load an earlier save or start a new game to try again.`
-- `PacifistModeFailedReminderMsg`:
-  `Pacifist Mode: this run has failed.`
+  `You have sworn no oath of peace. While the oath holds, the gods will strike you dead if a kill is recorded as yours. Kills on your record now:`
+- `PacifistModeMenuActiveMsg`:
+  `Your oath of peace holds. Kills on your record when you swore it:`
+- `PacifistModeMenuBrokenMsg`:
+  `You broke your oath of peace. Your record when it broke:`
 
 If the Creation Kit's text box will not take a line break, put the counters
 on one line separated by commas. The order must stay the same.
+
+All other texts are in the controller script and need no records.
 
 ### 5. Quest and player alias
 
@@ -201,11 +217,8 @@ record IDs equal the property names. Then check each one:
 | --- | --- |
 | `PacifistModePower` | `PacifistModePower` |
 | `PacifistModeMenuInactiveMsg` | same-named message |
-| `PacifistModeNotCleanMsg` | same-named message |
-| `PacifistModeStartedMsg` | same-named message |
-| `PacifistModeStatusActiveMsg` | same-named message |
-| `PacifistModeFailedMsg` | same-named message |
-| `PacifistModeFailedReminderMsg` | same-named message |
+| `PacifistModeMenuActiveMsg` | same-named message |
+| `PacifistModeMenuBrokenMsg` | same-named message |
 | `PollInterval` | leave at the default, `1.0` |
 | `SmiteOnFailure` | leave at the default, `True` |
 

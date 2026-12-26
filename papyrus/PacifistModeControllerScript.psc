@@ -1,9 +1,10 @@
 Scriptname PacifistModeControllerScript extends Quest
 {Pacifist Mode controller. Attach to the start-game-enabled quest PacifistModeQuest.
 
-Tracks the six kill counters with Game.QueryStat, keeps one save-local run
-state (Inactive, Active or Failed), and latches Failed on the first increase
-over the baseline. Vanilla Papyrus only: no SKSE, no native plugins.
+The player swears an oath of peace with a lesser power. While the oath holds,
+the six kill counters are read with Game.QueryStat; on the first increase the
+oath is broken and the player is struck dead. The oath can be forsaken with
+the same power. Vanilla Papyrus only: no SKSE, no native plugins.
 
 This script only reads stats. It never changes a stat and never touches saves.}
 
@@ -15,49 +16,41 @@ Spell Property PacifistModePower Auto
 {Lesser power that opens the Pacifist Mode menu. Granted to the player.}
 
 Message Property PacifistModeMenuInactiveMsg Auto
-{Message box. Six %.0f counters. Button 0 = begin, button 1 = cancel.}
+{Message box, six %.0f counters (current). Button 0 = swear, 1 = not now.}
 
-Message Property PacifistModeNotCleanMsg Auto
-{Message box. Six %.0f counters. Shown when activation is refused.}
+Message Property PacifistModeMenuActiveMsg Auto
+{Message box, six %.0f counters (at the oath). Button 0 = keep, 1 = forsake.}
 
-Message Property PacifistModeStartedMsg Auto
-{Message box. Shown once when the run becomes Active.}
-
-Message Property PacifistModeStatusActiveMsg Auto
-{Message box. Six %.0f counters. Status while Active.}
-
-Message Property PacifistModeFailedMsg Auto
-{Message box. Six %.0f counters as read when the run failed.}
-
-Message Property PacifistModeFailedReminderMsg Auto
-{Notification (not a message box). Shown when a Failed save is loaded.}
+Message Property PacifistModeMenuBrokenMsg Auto
+{Message box, six %.0f counters (when broken). Button 0 = swear anew, 1 = not now.}
 
 Float Property PollInterval = 1.0 Auto
-{Seconds between counter checks while Active.}
+{Seconds between checks while the oath holds or a judgement is pending.}
 
 Bool Property SmiteOnFailure = True Auto
 {Kill the player when a kill is detected during play. Never applied when the
-failure is found while loading a save.}
+broken oath is found while loading a save.}
 
 ; ---------------------------------------------------------------------------
 ; Run states
 ; ---------------------------------------------------------------------------
 
-Int Property RUN_INACTIVE = 0 AutoReadOnly
-Int Property RUN_ACTIVE = 1 AutoReadOnly
-Int Property RUN_FAILED = 2 AutoReadOnly
+Int Property RUN_INACTIVE = 0 AutoReadOnly   ; no oath
+Int Property RUN_ACTIVE = 1 AutoReadOnly     ; oath holds
+Int Property RUN_BROKEN = 2 AutoReadOnly     ; oath broken by a recorded kill
 
 ; ---------------------------------------------------------------------------
 ; Save-local state. Script variables are stored in each save, so every save
-; carries the state it had when it was written. Nothing here is rebuilt from
-; the live counters on load.
+; carries the state it had when it was written. The baseline is only ever
+; set by swearing the oath, never on load.
 ; ---------------------------------------------------------------------------
 
-Int RunState = 0        ; RUN_INACTIVE
-Int[] Baseline          ; counters at activation (all zero by rule)
-Int[] FailValues        ; counters as read when the run failed
-Int FailedIndex = -1    ; first counter found above its baseline
-Bool MenuBusy = False   ; a menu from this script is on screen
+Int RunState = 0            ; RUN_INACTIVE
+Int[] Baseline              ; counters when the oath was sworn
+Int[] BreakValues           ; counters as read when the oath broke
+Bool SwornClean = False     ; every counter was zero when the oath was sworn
+Bool SmitePending = False   ; judged during play, player not dead yet
+Bool MenuBusy = False       ; the menu function is running
 
 ; Counter order used by every array in this script:
 ;   0 People Killed      1 Animals Killed     2 Creatures Killed
@@ -71,12 +64,17 @@ Int Function GetRunState()
 	Return RunState
 EndFunction
 
-Bool Function IsRunActive()
+Bool Function IsOathActive()
 	Return RunState == RUN_ACTIVE
 EndFunction
 
-Bool Function IsRunFailed()
-	Return RunState == RUN_FAILED
+Bool Function IsOathBroken()
+	Return RunState == RUN_BROKEN
+EndFunction
+
+; True only for an oath that holds and was sworn with all six counters at zero.
+Bool Function IsZeroKillRun()
+	Return RunState == RUN_ACTIVE && SwornClean
 EndFunction
 
 ; ---------------------------------------------------------------------------
@@ -95,11 +93,12 @@ EndEvent
 Event OnUpdate()
 	; The single polling loop. One pending single update at most: registering
 	; again replaces the pending one, it does not add a second.
-	If RunState != RUN_ACTIVE
-		Return
+	If SmitePending
+		TrySmite()
+	ElseIf RunState == RUN_ACTIVE
+		CheckCounters(True)
 	EndIf
-	CheckCounters(True)
-	If RunState == RUN_ACTIVE
+	If SmitePending || RunState == RUN_ACTIVE
 		RegisterForSingleUpdate(PollInterval)
 	EndIf
 EndEvent
@@ -108,21 +107,22 @@ EndEvent
 Function HandleGameLoaded()
 	MenuBusy = False
 	GrantPower()
+
+	; A judgement never carries over a load. After a death the game reloads
+	; the newest save; if that save could still kill, it would do so forever.
+	SmitePending = False
+
 	If RunState == RUN_ACTIVE
-		; Reconcile against the stored baseline. The baseline is never
-		; replaced here, so a kill recorded just before the save was written
-		; still fails the run after loading. No smiting here: the game
-		; reloads the newest save after a death, and that would be this same
-		; save again, forever.
+		; Reconcile against the stored baseline, which is not replaced here.
+		; A kill recorded just before the save was written breaks the oath
+		; now, without a death.
 		CheckCounters(False)
 		If RunState == RUN_ACTIVE
 			RegisterForSingleUpdate(PollInterval)
 		EndIf
-	ElseIf RunState == RUN_FAILED
+	ElseIf RunState == RUN_BROKEN
 		UnregisterForUpdate()
-		If PacifistModeFailedReminderMsg
-			PacifistModeFailedReminderMsg.Show()
-		EndIf
+		Debug.Notification("Pacifist Mode: your oath of peace is broken.")
 	EndIf
 EndFunction
 
@@ -136,21 +136,36 @@ Function OpenMenu()
 	EndIf
 	MenuBusy = True
 
-	Int[] now
+	Int[] shown
+	Int choice
 	If RunState == RUN_ACTIVE
-		; May latch Failed and show the failure box itself.
+		; May break the oath and show the judgement itself.
 		CheckCounters(True)
 		If RunState == RUN_ACTIVE
-			now = ReadCounters()
-			PacifistModeStatusActiveMsg.Show(now[0] as Float, now[1] as Float, now[2] as Float, now[3] as Float, now[4] as Float, now[5] as Float)
+			shown = Baseline
+			choice = PacifistModeMenuActiveMsg.Show(shown[0] as Float, shown[1] as Float, shown[2] as Float, shown[3] as Float, shown[4] as Float, shown[5] as Float)
+			If choice == 1
+				Forsake()
+			EndIf
 		EndIf
-	ElseIf RunState == RUN_FAILED
-		ShowFailed()
+	ElseIf RunState == RUN_BROKEN
+		If SmitePending
+			Debug.MessageBox("Pacifist Mode\n\nYou broke your oath of peace. The gods' judgement has not reached you yet. It will.")
+		Else
+			shown = BreakValues
+			If !shown || shown.Length != 6
+				shown = ReadCounters()
+			EndIf
+			choice = PacifistModeMenuBrokenMsg.Show(shown[0] as Float, shown[1] as Float, shown[2] as Float, shown[3] as Float, shown[4] as Float, shown[5] as Float)
+			If choice == 0
+				Swear()
+			EndIf
+		EndIf
 	Else
-		now = ReadCounters()
-		Int choice = PacifistModeMenuInactiveMsg.Show(now[0] as Float, now[1] as Float, now[2] as Float, now[3] as Float, now[4] as Float, now[5] as Float)
+		shown = ReadCounters()
+		choice = PacifistModeMenuInactiveMsg.Show(shown[0] as Float, shown[1] as Float, shown[2] as Float, shown[3] as Float, shown[4] as Float, shown[5] as Float)
 		If choice == 0
-			TryActivate()
+			Swear()
 		EndIf
 	EndIf
 
@@ -158,15 +173,15 @@ Function OpenMenu()
 EndFunction
 
 ; ---------------------------------------------------------------------------
-; Activation: Inactive -> Active, only from an all-zero reading
+; Swearing and forsaking
 ; ---------------------------------------------------------------------------
 
-Function TryActivate()
+Function Swear()
 	Int[] now = ReadCounters()
 
 	; From here to the state change there are no calls into other scripts,
 	; so no other thread of this script can run in between.
-	If RunState != RUN_INACTIVE
+	If RunState == RUN_ACTIVE || SmitePending
 		Return
 	EndIf
 
@@ -179,26 +194,43 @@ Function TryActivate()
 		i += 1
 	EndWhile
 
-	If !clean
-		Debug.Trace("PacifistMode: activation refused, counters " + Describe(now))
-		PacifistModeNotCleanMsg.Show(now[0] as Float, now[1] as Float, now[2] as Float, now[3] as Float, now[4] as Float, now[5] as Float)
-		Return
-	EndIf
-
 	Baseline = now
-	FailedIndex = -1
+	SwornClean = clean
 	RunState = RUN_ACTIVE
 
 	RegisterForSingleUpdate(PollInterval)
-	Debug.Trace("PacifistMode: Active, baseline " + Describe(now))
-	PacifistModeStartedMsg.Show()
+	Debug.Trace("PacifistMode: oath sworn, baseline " + Describe(now))
+
+	String text = "Pacifist Mode\n\nYou have sworn an oath of peace. While it holds, the gods will strike you dead if a kill is recorded as yours. Use this power again to forsake the oath."
+	If clean
+		text += "\n\nNo kills are on your record."
+	Else
+		text += "\n\nThe kills already on your record stay on it, but are not held against this oath."
+	EndIf
+	Debug.MessageBox(text)
+EndFunction
+
+Function Forsake()
+	; A kill made under the oath is judged before the oath can be dropped.
+	CheckCounters(True)
+
+	If RunState != RUN_ACTIVE
+		Return
+	EndIf
+	RunState = RUN_INACTIVE
+
+	UnregisterForUpdate()
+	Debug.Trace("PacifistMode: oath forsaken")
+	Debug.MessageBox("Pacifist Mode\n\nYou have forsaken your oath of peace. Kills will no longer be judged. You may swear again with this power.")
 EndFunction
 
 ; ---------------------------------------------------------------------------
-; Detection: Active -> Failed on the first increase over the baseline
+; Detection: the oath breaks on the first increase over the baseline
 ; ---------------------------------------------------------------------------
 
-Function CheckCounters(Bool abSmite)
+; abLive is True when called during play and False when called while loading
+; a save. Only a live detection can lead to the player's death.
+Function CheckCounters(Bool abLive)
 	If RunState != RUN_ACTIVE
 		Return
 	EndIf
@@ -212,48 +244,70 @@ Function CheckCounters(Bool abSmite)
 	EndIf
 
 	Bool hasBaseline = Baseline && Baseline.Length == 6
-	Int offending = -1
+	Bool increased = False
 	Int startValue = 0
+	Int[] delta = new Int[6]
 	Int i = 0
 	While i < 6
 		If hasBaseline
 			startValue = Baseline[i]
 		EndIf
-		If offending < 0 && now[i] > startValue
-			offending = i
+		delta[i] = now[i] - startValue
+		If delta[i] > 0
+			increased = True
 		EndIf
 		i += 1
 	EndWhile
 
-	If offending < 0
+	If !increased
 		Return
 	EndIf
 
-	; Latch first. Everything after this line may yield to other threads,
-	; and they will all see RUN_FAILED and return.
-	RunState = RUN_FAILED
-	FailedIndex = offending
-	FailValues = now
+	; Latch first. Everything after these lines may yield to other threads,
+	; and they will all see RUN_BROKEN and return.
+	Bool smite = abLive && SmiteOnFailure
+	RunState = RUN_BROKEN
+	BreakValues = now
+	SmitePending = smite
 
-	UnregisterForUpdate()
-	Debug.Trace("PacifistMode: Failed on " + CounterName(offending) + ", counters " + Describe(now))
-	ShowFailed()
+	String slain = DescribeSlain(delta)
+	Debug.Trace("PacifistMode: oath broken, slain " + slain + ", counters " + Describe(now) + ", live " + abLive)
 
-	; The box above pauses the game until it is closed. Then the judgement.
-	; Killing the player changes no tracked kill counter and writes no save;
-	; the game's own death handling reloads the latest save.
-	If abSmite && SmiteOnFailure
-		Debug.Trace("PacifistMode: smiting the player")
-		Game.GetPlayer().Kill()
+	If smite
+		Debug.MessageBox("Pacifist Mode\n\nYou swore an oath of peace, and you have slain " + slain + ".\n\nThe gods have judged you. For breaking your oath, they strike you down.")
+		; Does not return until the box is closed: time is paused in menus.
+		Utility.Wait(0.1)
+		TrySmite()
+		; If the player could not be killed yet, the loop keeps trying.
+		RegisterForSingleUpdate(PollInterval)
+	ElseIf abLive
+		UnregisterForUpdate()
+		Debug.MessageBox("Pacifist Mode\n\nYou swore an oath of peace, and you have slain " + slain + ".\n\nYour oath is broken.")
+	Else
+		UnregisterForUpdate()
+		Debug.MessageBox("Pacifist Mode\n\nYou swore an oath of peace, and before this save was made you had slain " + slain + ".\n\nYour oath is broken. The gods' judgement does not follow you here. Use the Pacifist Mode power if you wish to swear again.")
 	EndIf
 EndFunction
 
-Function ShowFailed()
-	Int[] shown = FailValues
-	If !shown || shown.Length != 6
-		shown = ReadCounters()
+; Kills the player if that is possible right now. SmitePending stays set
+; until the player is seen dead or a save is loaded.
+Function TrySmite()
+	Actor player = Game.GetPlayer()
+	If player.IsDead()
+		SmitePending = False
+		Return
 	EndIf
-	PacifistModeFailedMsg.Show(shown[0] as Float, shown[1] as Float, shown[2] as Float, shown[3] as Float, shown[4] as Float, shown[5] as Float)
+
+	ActorBase playerBase = player.GetActorBase()
+	If playerBase.IsEssential() || playerBase.IsInvulnerable()
+		Return
+	EndIf
+
+	Debug.Trace("PacifistMode: smiting the player")
+	player.Kill()
+	If !player.IsDead()
+		player.DamageActorValue("Health", 1000000.0)
+	EndIf
 EndFunction
 
 ; ---------------------------------------------------------------------------
@@ -271,21 +325,54 @@ Int[] Function ReadCounters()
 	Return values
 EndFunction
 
-String Function CounterName(Int aiIndex)
+; "a person", "2 animals", "a person, an animal" ...
+String Function DescribeSlain(Int[] aiDelta)
+	String result = ""
+	Int i = 0
+	While i < 6
+		If aiDelta[i] > 0
+			If result != ""
+				result += ", "
+			EndIf
+			If aiDelta[i] == 1
+				result += SingularName(i)
+			Else
+				result += (aiDelta[i] as String) + " " + PluralName(i)
+			EndIf
+		EndIf
+		i += 1
+	EndWhile
+	Return result
+EndFunction
+
+String Function SingularName(Int aiIndex)
 	If aiIndex == 0
-		Return "People Killed"
+		Return "a person"
 	ElseIf aiIndex == 1
-		Return "Animals Killed"
+		Return "an animal"
 	ElseIf aiIndex == 2
-		Return "Creatures Killed"
+		Return "a creature"
 	ElseIf aiIndex == 3
-		Return "Undead Killed"
+		Return "one of the undead"
 	ElseIf aiIndex == 4
-		Return "Daedra Killed"
-	ElseIf aiIndex == 5
-		Return "Automatons Killed"
+		Return "a daedra"
 	EndIf
-	Return "Unknown"
+	Return "a Dwarven automaton"
+EndFunction
+
+String Function PluralName(Int aiIndex)
+	If aiIndex == 0
+		Return "people"
+	ElseIf aiIndex == 1
+		Return "animals"
+	ElseIf aiIndex == 2
+		Return "creatures"
+	ElseIf aiIndex == 3
+		Return "undead"
+	ElseIf aiIndex == 4
+		Return "daedra"
+	EndIf
+	Return "Dwarven automatons"
 EndFunction
 
 String Function Describe(Int[] aiValues)
