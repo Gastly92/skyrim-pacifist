@@ -46,6 +46,7 @@ Int RunState = 0            ; RUN_INACTIVE
 Int[] Baseline              ; counters when the oath was sworn
 Int[] BreakValues           ; counters as read when the kill was detected
 Bool SwornClean = False     ; every counter was zero when the oath was sworn
+Int KillsAtOath = 0         ; sum of the six counters when the oath was sworn
 Bool DeathChosen = False    ; the player accepted judgement and is not dead yet
 Float LastTickTime = 0.0    ; real time of the last pending-death tick
 Bool Asking = False         ; the judgement choice is on screen
@@ -74,6 +75,12 @@ EndFunction
 ; True only for an oath that holds and was sworn with all six counters at zero.
 Bool Function IsZeroKillRun()
 	Return RunState == RUN_ACTIVE && SwornClean
+EndFunction
+
+; Total kills on record when the current oath was sworn. 0 means a pure oath.
+; Meaningful only while the oath holds.
+Int Function GetKillsAtOath()
+	Return KillsAtOath
 EndFunction
 
 ; ---------------------------------------------------------------------------
@@ -187,16 +194,16 @@ Function Swear()
 		Return
 	EndIf
 
-	Bool clean = True
+	Int total = 0
 	Int i = 0
 	While i < 6
-		If now[i] != 0
-			clean = False
-		EndIf
+		total += now[i]
 		i += 1
 	EndWhile
+	Bool clean = total == 0
 
 	Baseline = now
+	KillsAtOath = total
 	SwornClean = clean
 	DeathChosen = False
 	RunState = RUN_ACTIVE
@@ -204,12 +211,15 @@ Function Swear()
 	RegisterForSingleUpdate(PollInterval)
 	Debug.Trace("PacifistMode: oath sworn, baseline " + Describe(now))
 
-	String text = "Pacifist Mode\n\nYou have sworn an oath of peace. While it holds, the gods will judge you if a kill is recorded as yours. Use this power again to forsake the oath."
+	String text = "Pacifist Mode\n\n"
 	If clean
-		text += "\n\nNo kills are on your record."
+		text += "You come to this oath with clean hands. No kill is on your record, and yours is a pure oath."
+	ElseIf total == 1
+		text += "You come to this oath with blood on your hands. 1 kill is on your record. It is not held against the oath, but it is not forgotten."
 	Else
-		text += "\n\nThe kills already on your record stay on it, but are not held against this oath."
+		text += "You come to this oath with blood on your hands. " + (total as String) + " kills are on your record. They are not held against the oath, but they are not forgotten."
 	EndIf
+	text += "\n\nYou have sworn an oath of peace. While it holds, the gods will judge you if a kill is recorded as yours. Use this power again to forsake the oath."
 	Debug.MessageBox(text)
 EndFunction
 

@@ -40,9 +40,13 @@ records as the player's gets the player struck dead.
   state and offers the choice that fits it: swear, or keep or forsake.
 - **Swearing:** Allowed on any character, with or without earlier kills. The
   counters at that moment are stored as the baseline and are never replaced
-  until the oath is sworn again. The script also remembers whether all six
-  were zero (`IsZeroKillRun()`), so a later victory check can tell a
-  zero-kill campaign from an oath taken mid-game.
+  until the oath is sworn again. The confirmation makes the difference
+  plain: with no kills on record it speaks of clean hands and a pure oath;
+  otherwise of blood on your hands, with the number of kills. The script
+  keeps that number (`GetKillsAtOath()`, and `IsZeroKillRun()` for zero),
+  so a later milestone can scale a reward by it or tell a zero-kill
+  campaign from an oath taken mid-game. Nothing else about past oaths is
+  tracked; the game's own counters already carry every earlier kill.
 - **Forsaking:** The power drops an Active oath back to Inactive. The
   counters are checked once more first, so a kill made under the oath is
   still judged. After forsaking, kills are not judged. Swearing again starts

@@ -44,7 +44,7 @@ without this plugin.
 ## B. Swearing
 
 - [ ] B1. From Save 0: power → **Swear the oath**. The confirmation names
-      Pacifist Mode and says no kills are on your record.
+      Pacifist Mode and speaks of clean hands and a pure oath.
 - [ ] B2. The power now shows "Your oath of peace holds" with six zeros and
       **Keep the oath** / **Forsake the oath**. **Keep the oath** closes it.
 - [ ] B3. Play two minutes without killing. Nothing happens. Manual save:
@@ -52,7 +52,8 @@ without this plugin.
 - [ ] B4. On a different disposable character that already has kills (the
       Riverwood wolf character works): the power shows the current
       counters, matching General Stats. **Swear the oath** succeeds and the
-      confirmation says earlier kills are not held against the oath.
+      confirmation speaks of blood on your hands and gives the number of
+      kills on record, equal to the six General Stats lines added up.
 - [ ] B5. On that character the power shows the counters from the moment of
       swearing. General Stats is unchanged. Manual save:
       **Save A2 (oath, prior kills)**.
