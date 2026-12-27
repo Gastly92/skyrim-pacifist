@@ -6,7 +6,12 @@ the six kill counters are read with Game.QueryStat. On the first increase the
 player is judged and must choose: accept the Divines' judgement and die, or
 forsake the oath and live. Vanilla Papyrus only: no SKSE, no native plugins.
 
-This script only reads stats. It never changes a stat and never touches saves.}
+This script only reads stats. It never changes a stat and never touches saves.
+
+EXPERIMENT BUILD (branch experiment/bleedout-finish). NOT FOR MERGE OR RELEASE.
+While the oath holds it also watches one hostile actor and, when that actor
+is downed, makes one Kill() call on it and reports the six counters before
+and after. See the section "Experiment: finish on bleedout".}
 
 ; ---------------------------------------------------------------------------
 ; Properties filled in the Creation Kit
@@ -59,6 +64,12 @@ Bool SmiteApproved = False  ; set by an Accept answer and used up at once by
 Bool Asking = False         ; the judgement choice is on screen
 Bool MenuBusy = False       ; the menu function is running
 
+; Experiment only. No initial values, so a save made before this build
+; loads them as None and False.
+Actor TestWatched           ; the one hostile actor being watched
+Bool TestFinishTried        ; the single Kill() call on TestWatched was made
+Bool TestEssentialNoted     ; "down but Essential" was reported once
+
 ; Counter order used by every array in this script:
 ;   0 People Killed      1 Animals Killed     2 Creatures Killed
 ;   3 Undead Killed      4 Daedra Killed      5 Automatons Killed
@@ -105,6 +116,11 @@ Event OnUpdate()
 	; The single polling loop. Reschedule() is the only place that registers.
 	If RunState == RUN_ACTIVE
 		CheckCounters()
+		; Experiment only. Runs after the kill check, and only if the oath
+		; still holds after it.
+		If RunState == RUN_ACTIVE
+			TestScan()
+		EndIf
 	ElseIf RunState == RUN_JUDGED && Waiting
 		; The player accepted judgement while protected. Nothing is done to
 		; them from here. When the protection is gone, they are asked again,
@@ -463,4 +479,137 @@ Function GrantPower()
 	If PacifistModePower && player && !player.HasSpell(PacifistModePower)
 		player.AddSpell(PacifistModePower, False)
 	EndIf
+EndFunction
+
+; ---------------------------------------------------------------------------
+; Experiment: finish on bleedout. NOT FOR MERGE OR RELEASE.
+;
+; Question being measured: when an ally has downed a hostile actor that the
+; game will not let die, and a script then calls Kill() on it, does any of
+; the six kill counters rise?
+;
+; Called once per tick from OnUpdate while the oath holds. It watches one
+; hostile actor at a time. Every step is shown on screen and written to the
+; Papyrus log. It changes no flag on any actor or actor base.
+; ---------------------------------------------------------------------------
+
+Function TestScan()
+	Actor player = Game.GetPlayer()
+
+	; Let go of an actor that is dead or no longer loaded.
+	If TestWatched
+		Bool gone = TestWatched.IsDead()
+		If !gone
+			gone = !TestWatched.Is3DLoaded()
+		EndIf
+		If gone
+			TestNote("Oath test: stopped watching " + TestWatched.GetFormID() + " (dead or out of range).")
+			TestWatched = None
+			TestFinishTried = False
+			TestEssentialNoted = False
+		EndIf
+	EndIf
+
+	; Nothing watched: sample nearby actors for a hostile one.
+	If !TestWatched
+		Int i = 0
+		While i < 8 && !TestWatched
+			Actor found = Game.FindRandomActorFromRef(player, 12000.0)
+			If found && found != player
+				If !found.IsDead() && !found.IsPlayerTeammate() && found.IsHostileToActor(player)
+					TestWatched = found
+					TestFinishTried = False
+					TestEssentialNoted = False
+					TestDescribeWatched(found)
+				EndIf
+			EndIf
+			i += 1
+		EndWhile
+	EndIf
+
+	; Watched actor down: finish it once, unless it is Essential.
+	If TestWatched && !TestFinishTried
+		Bool bleeding = TestWatched.IsBleedingOut()
+		Float health = TestWatched.GetActorValue("Health")
+		If bleeding || health <= 0.0
+			Bool essential = TestWatched.IsEssential()
+			If !essential
+				essential = TestWatched.GetActorBase().IsEssential()
+			EndIf
+			If essential
+				If !TestEssentialNoted
+					TestEssentialNoted = True
+					TestNote("Oath test: enemy is down but Essential. Left alone.")
+				EndIf
+			ElseIf RunState == RUN_ACTIVE
+				TestFinishTried = True
+				TestFinish(TestWatched, bleeding, health)
+			EndIf
+		EndIf
+	EndIf
+EndFunction
+
+; Reports the flags of a newly watched actor. Reads only.
+Function TestDescribeWatched(Actor akTarget)
+	ActorBase editorBase = akTarget.GetActorBase()
+	ActorBase leveledBase = akTarget.GetLeveledActorBase()
+	String text = "Oath test: watching " + akTarget.GetFormID() + ", base " + editorBase.GetFormID() + "."
+	text += " Protected " + YesNo(editorBase.IsProtected())
+	text += ", Unique " + YesNo(editorBase.IsUnique())
+	text += ", Essential " + YesNo(akTarget.IsEssential() || editorBase.IsEssential())
+	text += ", leveled copy " + YesNo(editorBase != leveledBase) + "."
+	TestNote(text)
+	Debug.Trace("PacifistMode: watched actor is " + akTarget + ", base " + editorBase)
+EndFunction
+
+; Makes the one Kill() call and reports the counters before and after.
+Function TestFinish(Actor akTarget, Bool abBleeding, Float afHealth)
+	String how = "health at zero, no bleedout reported"
+	If abBleeding
+		how = "in bleedout"
+	EndIf
+
+	Int[] before = ReadCounters()
+	TestNote("Oath test: enemy down (" + how + ", health " + (afHealth as Int) + "). Calling Kill.")
+
+	akTarget.Kill()
+	Utility.Wait(1.0)
+
+	Bool dead = akTarget.IsDead()
+	Int[] after = ReadCounters()
+
+	Bool changed = False
+	Int i = 0
+	While i < 6
+		If after[i] != before[i]
+			changed = True
+		EndIf
+		i += 1
+	EndWhile
+
+	String text = "Oath test result\n\n"
+	text += "Enemy " + akTarget.GetFormID() + " was down: " + how + ".\n"
+	text += "Dead one second after the Kill call: " + YesNo(dead) + ".\n\n"
+	text += "Before: " + Describe(before) + "\n\n"
+	text += "After: " + Describe(after) + "\n\n"
+	If changed
+		text += "A COUNTER CHANGED."
+	Else
+		text += "No counter changed."
+	EndIf
+
+	Debug.Trace("PacifistMode: " + text)
+	Debug.MessageBox(text)
+EndFunction
+
+Function TestNote(String asText)
+	Debug.Notification(asText)
+	Debug.Trace("PacifistMode: " + asText)
+EndFunction
+
+String Function YesNo(Bool abValue)
+	If abValue
+		Return "yes"
+	EndIf
+	Return "no"
 EndFunction
