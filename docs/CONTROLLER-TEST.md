@@ -184,6 +184,33 @@ throwaway copy and do not keep the saves.
 - [ ] K3. The mod never closed the game or sent it to the main menu. The
       only reloads were Skyrim's own after a death.
 
+## Results so far (2026-12-26)
+
+Maintainer's PC, Steam, Skyrim Special Edition 1.7.104.0.8, `Skyrim.esm`
+and `Update.esm` plus `PacifistMode.esp`; the Alduin experiment files were
+moved out of `Data` first. Disposable level 1 character near Riverwood, on
+a save that predates the plugin. Reported by the maintainer with photos.
+The run is still in progress; anything not listed has not been run.
+
+| Item | Result |
+| --- | --- |
+| Compile, all three scripts | Passed, no source changes |
+| A1 six counters at zero | Passed |
+| A2 power present (existing save, first load) | Passed |
+| A3–A4 "no oath" menu, **Not now** | Passed |
+| A5 nothing in the journal, before and after swearing | Passed |
+| B1–B2 swear with zero kills; pure-oath text; "oath holds" menu | Passed |
+| D1–D2 own kill (wolf): naming box "an animal", then choice box showing Animals 1 | Passed. The first box appeared during the kill camera, within about a second |
+| D3 **Accept**: character dies | Passed, immediately |
+| D4–D5 game reloads Save A; counters back to 0; oath holding | Passed |
+| D6 **Forsake** at judgement: lives, "no oath" menu, later kills ignored | Passed (two further kills, ten seconds, nothing) |
+| D7 / B4 swear again with 3 kills: "blood on your hands", 3 kills; menu shows 3 at swearing | Passed |
+| D10 kill under that oath: choice box shows only the 1 kill since swearing; accept, die, reload Save A | Passed |
+| G1, G3 after a death reload, oath holds and a new kill is judged | Passed |
+
+Not yet run: C (kill not credited to the player), E (forsaking from the
+power), F (duplicates), G4–G5 (Save 0, quit to desktop), H, I, J, K.
+
 ## Results
 
     Passed:

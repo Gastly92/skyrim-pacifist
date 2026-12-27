@@ -8,13 +8,10 @@ include the Alduin patch or the optional crime and weapon rules.
 
 | Item | State |
 | --- | --- |
-| Papyrus sources in [`papyrus/`](../papyrus) | Written. **Not compiled.** No Papyrus compiler was available where they were written. |
-| `PacifistMode.esp` | **Does not exist yet.** It can only be made in the Creation Kit on the PC, following the steps below. |
-| Runtime behavior on PC | **Not tested.** Use the [test checklist](CONTROLLER-TEST.md). |
+| Papyrus sources in [`papyrus/`](../papyrus) | **Compiled without errors or changes** in the Special Edition Creation Kit on 2026-12-26. |
+| `PacifistMode.esp` | **Built locally** on the maintainer's PC from the steps below. Not in the repository. |
+| Runtime behavior on PC | **Partly tested**, game version 1.7.104.0.8. See [results so far](CONTROLLER-TEST.md#results-so-far-2026-12-26). |
 | Xbox | **Not built, not tested.** The scripts use only vanilla calls, so nothing in them is known to be PC-only. That is a design claim, not a test result. |
-
-Expect the first compile to report something to fix. Paste the compiler
-output into the PR and it can be corrected from there.
 
 ### What needs the PC
 
@@ -106,6 +103,26 @@ instead of a permanent Failed state.
 
 Detection is by polling, so it is not instant. Measure the delay in the
 checklist before describing it.
+
+## Pending text pass
+
+Raised by the maintainer during the first PC test (2026-12-26). Not yet
+decided or applied. Do these together in one pass, since each needs a
+script recompile and edits to the Creation Kit records.
+
+- **In-game name.** "Pacifist Mode" reads like a settings toggle, not
+  something in the world. Candidates: "The Pacifist Oath", "Pacifist Oath",
+  "Oath of Peace". Affects the power's name, the three Message titles and
+  the title line of every scripted box. The plugin and mod name can keep
+  "Pacifist" for searchability.
+- **"Oath of peace" may be the wrong phrase.** The oath forbids credited
+  kills, not weapons or fighting. The body texts say "oath of peace"
+  throughout; choose wording that promises only what the mod enforces.
+- **"The gods" → "the Divines".** The maintainer leans towards "the
+  Divines". Affects the judgement box, the swearing confirmation, the
+  "no oath" menu text and the **Accept the gods' judgement** button.
+- **Drop the counter list from the judgement choice box.** It nearly always
+  shows a single 1, and the box before it already names the kill in words.
 
 ## Creation Kit setup
 
