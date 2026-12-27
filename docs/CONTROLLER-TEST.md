@@ -276,7 +276,7 @@ maintainer recompiled and reported it working correctly the same day.
 | Wording spot check | `3537a47` | Text only, and the judgement box no longer takes counters. |
 | Kill-and-accept recheck | `50e94b9` | Backup Health damage removed. |
 | Window-switch retest | `11c232a` | No question while the player is dead. |
-| Nothing yet | review changes after `f3a92f8` | **Not compiled, not tested.** Changes the behaviour behind I1–I5 and all scheduling. |
+| Maintainer's report "it worked" | `ffc807c` | Review changes: behaviour behind I1–I5 and all scheduling. Compiled without changes. Asked to repeat D1–D3, D6 and I1–I3; the report did not itemise which were run. |
 
 The commit for the first two rows is taken from the order of work, not
 from a recorded hash on the PC; the checklist's "Commit of the scripts
@@ -284,8 +284,9 @@ compiled" line was not filled in at the time.
 
 ### Unverified
 
-- With the review changes: everything. At least D1–D6, G1–G3, F3 and all
-  of I need repeating on that build.
+- With the review changes (`ffc807c`): only the unitemised report above.
+  G1–G3, F3, I4–I5 and anything else not named there have not been
+  repeated on that build.
 - Never run on any build: C3 (trap, fall, follower, summon), D8–D9
   (person, undead, creature wording), E4–E5, F4, H (kill recorded just
   before a save), I6–I9 as now written, J (scripted scenes), K (explicit

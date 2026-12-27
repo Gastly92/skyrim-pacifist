@@ -123,14 +123,19 @@ checklist before describing it.
 ## Review changes (2026-12-27)
 
 Made in response to review on the pull request, after the tests recorded
-in the checklist. **Not yet compiled or tested.** They change what was
-tested earlier under "cannot die yet" and "pending death":
+in the checklist. Compiled on the maintainer's PC at `ffc807c` the same
+day, without source changes. The maintainer reported that it worked and
+"functions better now", after being asked to repeat kill-and-accept,
+kill-and-forsake and the `setessential` sequence; which of those were run
+was not itemised. They change what was tested earlier under "cannot die
+yet" and "pending death":
 
 - An accepted judgement that cannot be carried out is no longer retried
   every second. The choice is asked again when the flags clear. The
   maintainer's earlier wish was "keep checking, then kill once possible";
   this is "keep checking, then ask once possible", so that no stored
-  answer can kill.
+  answer can kill. **Decided:** the maintainer accepted this change on
+  2026-12-27 after trying it.
 - The real-time gap check and the stored "death chosen" value are removed.
 - `Actor.IsEssential()` and `Actor.IsGhost()` are read in addition to the
   two actor-base flags.
@@ -138,6 +143,25 @@ tested earlier under "cannot die yet" and "pending death":
 - Saves made with earlier builds carry two variables the script no longer
   has; the game drops them on load. Use fresh disposable saves, or expect a
   save made while a death was pending to simply ask again.
+
+## Open decisions and next steps
+
+- [ ] **D1. Accept the deferred-kill limit?** A `Kill()` accepted during
+  protection the script cannot read may land later even after forsaking
+  (see "Known limit" above). Options: accept and document it for players;
+  or refuse to offer **Accept** in more situations, if a vanilla signal
+  for them is found. Recommendation: accept and document, since no vanilla
+  call reports the state. Blocks: closing the open review thread on
+  `TrySmite`. Not yet tested in a scene (checklist J1, J2).
+- [ ] **D2. Copy the agent-city master files into this repository?**
+  Review noted this repo has no `AGENTS.md`, `REVIEWING.md`,
+  `WORKFLOW.md`, `PREFERENCES.md` or `CONTINUITY.md`. That would be a
+  separate pull request, not part of the controller. Not started.
+- Remaining tests: see "Unverified" in the
+  [checklist](CONTROLLER-TEST.md#unverified).
+- Later milestones, not started: the Alduin `MQ305` patch, the blessing
+  idea in the [plan](PLAN.md), optional crime and weapon rules, Xbox
+  packaging (which must decide whether to blank the `.pex` name stamps).
 
 ## Text pass (2026-12-27)
 
