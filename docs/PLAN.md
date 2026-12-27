@@ -44,6 +44,16 @@ SKSE-extended source folder.
 
 ## v1: Pacifist Mode rules
 
+> **Superseded in part (2026-12-26, maintainer's decision).** The
+> controller is an oath, not a zero-kill-only mode with a permanent Failed
+> state. It can be sworn on any save, with or without earlier kills, and
+> forsaken and sworn again. A recorded kill does not fail the run: the
+> player chooses between death and forsaking the oath. States are
+> Inactive, Active and Judged. Where the bullets below say otherwise
+> (mandatory zero baseline, Failed, "the run ends"), do not implement
+> them; [CONTROLLER.md](CONTROLLER.md) is current. The script still
+> records whether an oath began at zero kills.
+
 - Ship an ESP and original Papyrus scripts, starting on PC Skyrim Special Edition.
   Record the exact game runtime, official masters and load order used for testing.
   No SKSE, SkyUI/MCM, or native DLLs in the core. Use vanilla in-game settings
@@ -163,13 +173,16 @@ SKSE-extended source folder.
    core failure UI. Add optional crime and stat rules only where verified.
    Test positive and negative attribution, duplicate event/poll delivery,
    unrelated stat changes, existing saves, and loading before/after failure.
-   The core controller's [sources and setup](CONTROLLER.md) and
-   [test checklist](CONTROLLER-TEST.md) are written; compiling and testing
-   them on PC is pending. As built, it is an oath that can be sworn on any
-   save and forsaken, and a recorded kill makes the player choose between
-   death and forsaking the oath rather than permanently failing the run. It records whether the oath began at
-   zero kills. Where that differs from the v1 rules above, the controller
-   document is current.
+   Status (2026-12-27): the core controller is built as the oath described
+   in the note under "v1: Pacifist Mode rules". Its
+   [sources and setup](CONTROLLER.md) were compiled on PC, the plugin is
+   committed as `Data/PacifistMode.esp`, and the core cases of the
+   [test checklist](CONTROLLER-TEST.md) passed on PC. Do not repeat those;
+   the checklist lists what passed, on which source revision, and what is
+   still unverified. Later review changes to the judgement and scheduling
+   logic are not yet compiled or tested, and sections H, J and K, parts of
+   I, and Xbox remain unverified. Optional crime and stat rules are not
+   started.
 3. **Main-quest compatibility:** Keep changes in reviewable, quest-specific
    commits. Test ordinary, protected and essential actors, protected aliases,
    and non-pacifist progression with Pacifist Mode off. Test the supported

@@ -27,13 +27,14 @@ and changed from a phone.
 
 In the game the mod appears as the **Oath to Take No Life**. Fighting is
 allowed; taking a life is not. While the oath holds, a kill that Skyrim
-records as the player's gets the player struck dead.
+records as the player's is judged: the player must accept death or forsake
+the oath.
 
 - **Counters:** People, Animals, Creatures, Undead, Daedra and Automatons
   Killed, read with `Game.QueryStat`. The script only reads them.
 - **State:** One value stored in the quest script, so it is saved in each
   save: Inactive (no oath), Active (oath holds) or Judged (a kill was
-  recorded and the choice below is unanswered or the death is pending). A
+  recorded and the choice below has not led to a death or to forsaking). A
   save always loads with the state it was written with.
 - **Menu:** The player gets a lesser power, **Oath to Take No Life**, with a
   one-line description in the Magic menu. It shows the
@@ -52,9 +53,11 @@ records as the player's gets the player struck dead.
   still judged. After forsaking, kills are not judged. Swearing again starts
   from the counters as they are then, so it is no longer a zero-kill run.
 - **Monitoring:** One `RegisterForSingleUpdate` loop on the quest, running
-  only while the oath holds or an accepted death is pending. The default interval
-  is 1 second (`PollInterval`). Registering again replaces the pending
-  update, so loops cannot stack.
+  only while the oath holds, or while an accepted judgement waits for the
+  player to become killable. The default interval is 1 second
+  (`PollInterval`). One function, `Reschedule()`, is the only place that
+  registers: it unregisters first, then registers again only if the state
+  needs the loop.
 - **Judgement:** On the first counter above its baseline, the script sets
   Judged and stores the counters before showing anything. Later polls and
   kills do nothing more. A first box names the oath and what was slain, for
@@ -70,33 +73,37 @@ records as the player's gets the player struck dead.
   - Forsaking ends the oath. The player lives, the state is Inactive, and
     kills are no longer judged. The oath can be sworn again, from the
     counters as they are then.
-- **If the player cannot die yet:** After accepting, while the player's
-  actor base is flagged Essential or Invulnerable, the loop waits and tries
-  again every interval, and kills as soon as the flag is gone. Using the
-  power during the wait asks the choice again, so the player can still
-  forsake. Only those two base flags are checked. Other kinds of protection
-  (god mode, a quest alias, a scripted scene) are not detected; the kill is
-  simply attempted again each interval until the player is dead. The
-  attempt is `Kill()` alone and changes nothing if it fails, so forsaking
-  during the wait leaves the character unharmed. (An earlier backup that
-  also damaged Health was removed after review on 2026-12-27. The
-  maintainer recompiled and reported the kill-and-accept check as good;
-  whether the optional forsake-while-Essential check was also run was not
-  stated.)
+- **If the player cannot die yet:** After accepting, the script reads four
+  flags: the player reference being Essential or a ghost, and the player's
+  actor base being Essential or Invulnerable. If any is set, no kill is
+  attempted. A box says the Divines cannot claim the player now, and the
+  loop watches the flags. When they are clear it **asks the choice again**;
+  it does not kill by itself. The power also asks again at any time.
+- **One kill attempt per answer:** An Accept answer approves exactly one
+  `Kill()` call, made at once. The approval is checked together with the
+  state immediately before the call and is used up by it. It is cleared
+  first thing on every load. Nothing stored in a save can cause a kill;
+  a saved "waiting" flag can only cause the question to be asked again.
+  No timing is used to guess whether a load happened.
+- **Known limit, not solvable with vanilla calls:** Protection that those
+  four flags do not show (god mode, a deferred-kill state in a scripted
+  scene) cannot be detected. If the player accepts during it, `Kill()` is
+  called once. The engine may then deliver that death later, when the
+  scene ends its deferred-kill state, **even if the player has forsaken the
+  oath in the meantime**. The script cannot query or cancel this. If the
+  player is still alive two seconds after accepting, a box says so in those
+  terms. This case has not been tested in a scripted scene.
 - **No death without an answer in this session:** Loading a save in the
   Judged state asks the choice again, whatever was answered before the save
   was made. A kill recorded just before a save was written is judged on
   load in the same way. So a save can never kill on its own, and a
-  death-and-reload loop always has a way out: choose to forsake. As a
-  backup in case the load event arrives late, a pending death is also
-  cancelled and re-asked when the real-time gap between two ticks shows a
-  load probably happened.
+  death-and-reload loop always has a way out: choose to forsake.
 - **Quest log:** `PacifistModeQuest` has no name, stages, objectives or log
   entries, so it should not appear in the journal.
 - **Never:** change a stat, delete or write a save, or force-quit.
 
 Status and judgement texts are built in the script and shown with
-`Debug.MessageBox` / `Debug.Notification`, which is what lets them name the
+`Debug.MessageBox`, which is what lets them name the
 kind of kill without one Message record per kind. Only the three menus
 with buttons are Message records. If the debug boxes turn out not to
 display on Xbox, they will need to become Message records.
@@ -112,6 +119,25 @@ instead of a permanent Failed state.
 
 Detection is by polling, so it is not instant. Measure the delay in the
 checklist before describing it.
+
+## Review changes (2026-12-27)
+
+Made in response to review on the pull request, after the tests recorded
+in the checklist. **Not yet compiled or tested.** They change what was
+tested earlier under "cannot die yet" and "pending death":
+
+- An accepted judgement that cannot be carried out is no longer retried
+  every second. The choice is asked again when the flags clear. The
+  maintainer's earlier wish was "keep checking, then kill once possible";
+  this is "keep checking, then ask once possible", so that no stored
+  answer can kill.
+- The real-time gap check and the stored "death chosen" value are removed.
+- `Actor.IsEssential()` and `Actor.IsGhost()` are read in addition to the
+  two actor-base flags.
+- All scheduling goes through `Reschedule()`.
+- Saves made with earlier builds carry two variables the script no longer
+  has; the game drops them on load. Use fresh disposable saves, or expect a
+  save made while a death was pending to simply ask again.
 
 ## Text pass (2026-12-27)
 

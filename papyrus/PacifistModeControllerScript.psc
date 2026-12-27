@@ -26,7 +26,8 @@ Message Property PacifistModeJudgementMsg Auto
 the oath (live).}
 
 Float Property PollInterval = 1.0 Auto
-{Seconds between checks while the oath holds or a death is pending.}
+{Seconds between checks while the oath holds, or while an accepted
+judgement waits for the player to become killable.}
 
 ; ---------------------------------------------------------------------------
 ; Run states
@@ -35,6 +36,10 @@ Float Property PollInterval = 1.0 Auto
 Int Property RUN_INACTIVE = 0 AutoReadOnly   ; no oath
 Int Property RUN_ACTIVE = 1 AutoReadOnly     ; oath holds
 Int Property RUN_JUDGED = 2 AutoReadOnly     ; a kill was recorded; awaiting the choice or the death
+
+Int Property SMITE_ISSUED = 0 AutoReadOnly    ; Kill() was called
+Int Property SMITE_PROTECTED = 1 AutoReadOnly ; not attempted: a protection flag is set
+Int Property SMITE_ABORTED = 2 AutoReadOnly   ; not attempted: no approval, wrong state, or already dead
 
 ; ---------------------------------------------------------------------------
 ; Save-local state. Script variables are stored in each save, so every save
@@ -47,8 +52,10 @@ Int[] Baseline              ; counters when the oath was sworn
 Int[] BreakValues           ; counters as read when the kill was detected
 Bool SwornClean = False     ; every counter was zero when the oath was sworn
 Int KillsAtOath = 0         ; sum of the six counters when the oath was sworn
-Bool DeathChosen = False    ; the player accepted judgement and is not dead yet
-Float LastTickTime = 0.0    ; real time of the last pending-death tick
+Bool Waiting = False        ; judgement was accepted while the player was protected.
+                            ; It is not consent: it only makes the loop ask again.
+Bool SmiteApproved = False  ; set by an Accept answer and used up at once by
+                            ; TrySmite. Cleared first thing on every load.
 Bool Asking = False         ; the judgement choice is on screen
 Bool MenuBusy = False       ; the menu function is running
 
@@ -91,56 +98,55 @@ Event OnInit()
 	; May run more than once for a start-game-enabled quest. Everything called
 	; here is safe to repeat and never changes RunState.
 	GrantPower()
-	If RunState == RUN_ACTIVE
-		RegisterForSingleUpdate(PollInterval)
-	EndIf
+	Reschedule()
 EndEvent
 
 Event OnUpdate()
-	; The single polling loop. One pending single update at most: registering
-	; again replaces the pending one, it does not add a second.
+	; The single polling loop. Reschedule() is the only place that registers.
 	If RunState == RUN_ACTIVE
 		CheckCounters()
-	ElseIf RunState == RUN_JUDGED && DeathChosen
-		; Real time is not stored in saves and keeps running in menus. A gap
-		; that is negative or far longer than the interval means a save was
-		; probably loaded since the last tick. Then the death is not carried
-		; out; the choice is offered again. This backs up HandleGameLoaded in
-		; case this tick runs before it. A false alarm only costs a repeat
-		; of the question.
-		Float t = Utility.GetCurrentRealTime()
-		Float gap = t - LastTickTime
-		LastTickTime = t
-		If gap < 0.0 || gap > PollInterval + 3.0
-			DeathChosen = False
+	ElseIf RunState == RUN_JUDGED && Waiting
+		; The player accepted judgement while protected. Nothing is done to
+		; them from here. When the protection is gone, they are asked again,
+		; and only a new answer can lead to a death. A tick restored from a
+		; save therefore can only ask, never kill.
+		If !IsPlayerProtected() && RunState == RUN_JUDGED && Waiting
+			Waiting = False
 			AskJudgement()
-		Else
-			TrySmite()
 		EndIf
 	EndIf
-	If RunState == RUN_ACTIVE || (RunState == RUN_JUDGED && DeathChosen)
-		RegisterForSingleUpdate(PollInterval)
-	EndIf
+	Reschedule()
 EndEvent
 
 ; Called by PacifistModePlayerAliasScript from OnPlayerLoadGame.
 Function HandleGameLoaded()
+	; Before anything that can yield: no answer survives a load.
+	SmiteApproved = False
+	Asking = False
 	MenuBusy = False
+
 	GrantPower()
 
 	If RunState == RUN_ACTIVE
 		; Reconcile against the stored baseline, which is not replaced here.
 		; A kill recorded just before the save was written is judged now.
 		CheckCounters()
-		If RunState == RUN_ACTIVE
-			RegisterForSingleUpdate(PollInterval)
-		EndIf
 	ElseIf RunState == RUN_JUDGED
-		; A chosen death never carries over a load. After a death the game
-		; reloads the newest save; if that save killed without asking, it
-		; would do so forever. Ask again instead.
-		DeathChosen = False
+		; After a death the game reloads the newest save; if that save killed
+		; without asking, it would do so forever. Ask again instead.
+		Waiting = False
 		AskJudgement()
+	EndIf
+	Reschedule()
+EndFunction
+
+; The only function that registers or unregisters the update. It cancels any
+; outstanding registration first, then registers again only if the current
+; state needs the loop.
+Function Reschedule()
+	UnregisterForUpdate()
+	If RunState == RUN_ACTIVE || (RunState == RUN_JUDGED && Waiting)
+		RegisterForSingleUpdate(PollInterval)
 	EndIf
 EndFunction
 
@@ -167,8 +173,7 @@ Function OpenMenu()
 			EndIf
 		EndIf
 	ElseIf RunState == RUN_JUDGED
-		; Also lets a player who accepted death, but cannot die yet, change
-		; their mind.
+		; Also lets a player who accepted while protected answer again.
 		AskJudgement()
 	Else
 		shown = ReadCounters()
@@ -205,10 +210,11 @@ Function Swear()
 	Baseline = now
 	KillsAtOath = total
 	SwornClean = clean
-	DeathChosen = False
+	Waiting = False
+	SmiteApproved = False
 	RunState = RUN_ACTIVE
 
-	RegisterForSingleUpdate(PollInterval)
+	Reschedule()
 	Debug.Trace("PacifistMode: oath sworn, baseline " + Describe(now))
 
 	String text = ""
@@ -233,7 +239,7 @@ Function Forsake()
 	EndIf
 	RunState = RUN_INACTIVE
 
-	UnregisterForUpdate()
+	Reschedule()
 	Debug.Trace("PacifistMode: oath forsaken")
 	Debug.MessageBox("You have forsaken the Oath to Take No Life. Kills will no longer be judged. You may swear again with this power.")
 EndFunction
@@ -274,9 +280,10 @@ Function CheckCounters()
 	; and they will all see RUN_JUDGED and return.
 	RunState = RUN_JUDGED
 	BreakValues = now
-	DeathChosen = False
+	Waiting = False
+	SmiteApproved = False
 
-	UnregisterForUpdate()
+	Reschedule()
 	String slain = DescribeSlain(delta)
 	Debug.Trace("PacifistMode: kill detected, slain " + slain + ", counters " + Describe(now))
 
@@ -286,16 +293,15 @@ Function CheckCounters()
 	AskJudgement()
 EndFunction
 
-; The choice: die, or forsake the oath and live. Asked at detection, again
-; from the power, and again after every load while RUN_JUDGED. Death only
-; ever follows an answer given in the current session.
+; The choice: die, or forsake the oath and live. Asked at detection, from the
+; power, after every load while RUN_JUDGED, and when protection that blocked
+; an accepted judgement is gone. A death only ever follows an Accept answer
+; given in this call.
 Function AskJudgement()
 	If Asking || RunState != RUN_JUDGED
 		Return
 	EndIf
-	; Nothing to ask a dead player: the game is about to reload a save. This
-	; also stops the real-time check in OnUpdate from asking again when the
-	; game was paused (for example by switching windows) during the death.
+	; Nothing to ask a dead player: the game is about to reload a save.
 	If Game.GetPlayer().IsDead()
 		Return
 	EndIf
@@ -312,37 +318,68 @@ Function AskJudgement()
 	EndIf
 
 	If choice == 1
-		DeathChosen = False
+		Waiting = False
+		SmiteApproved = False
 		RunState = RUN_INACTIVE
-		UnregisterForUpdate()
+		Reschedule()
 		Debug.Trace("PacifistMode: oath forsaken after judgement")
 		Debug.MessageBox("You have forsaken the Oath to Take No Life and live on as an oathbreaker. Kills will no longer be judged. You may swear again with this power.")
-	Else
-		DeathChosen = True
-		LastTickTime = Utility.GetCurrentRealTime()
-		Debug.Trace("PacifistMode: judgement accepted")
-		TrySmite()
-		; If the player could not be killed yet, the loop keeps trying.
-		RegisterForSingleUpdate(PollInterval)
+		Return
+	EndIf
+
+	Debug.Trace("PacifistMode: judgement accepted")
+	SmiteApproved = True
+	Int result = TrySmite()
+
+	If result == SMITE_PROTECTED
+		; Not attempted. Wait for the protection to go, then ask again.
+		If RunState == RUN_JUDGED
+			Waiting = True
+			Reschedule()
+			Debug.MessageBox("The Divines cannot claim you now. When they can, you will be asked again. You may also use this power to answer sooner.")
+		EndIf
+	ElseIf result == SMITE_ISSUED
+		; Normally the player is dead by now. If not, something this script
+		; cannot see blocked the kill. It is not tried again by itself.
+		Utility.Wait(2.0)
+		If RunState == RUN_JUDGED && !Game.GetPlayer().IsDead()
+			Debug.MessageBox("The Divines could not claim you. The death you accepted may still come when the game allows it, and forsaking the oath may not prevent it. Use this power to be asked again.")
+		EndIf
 	EndIf
 EndFunction
 
-; Kills the player if that is possible right now.
-Function TrySmite()
+; True while a flag this script can read says the player cannot be killed.
+Bool Function IsPlayerProtected()
 	Actor player = Game.GetPlayer()
-	If player.IsDead()
-		Return
-	EndIf
-
 	ActorBase playerBase = player.GetActorBase()
-	If playerBase.IsEssential() || playerBase.IsInvulnerable()
-		Return
+	Return player.IsEssential() || player.IsGhost() || playerBase.IsEssential() || playerBase.IsInvulnerable()
+EndFunction
+
+; Kills the player once, if an Accept answer has just approved it and no
+; readable flag protects them. Never repeats by itself.
+Int Function TrySmite()
+	Actor player = Game.GetPlayer()
+	Bool dead = player.IsDead()
+	Bool shielded = IsPlayerProtected()
+
+	; Action boundary. The calls above can yield to other threads of this
+	; script. From here to Kill() there are no outside calls, so the state
+	; and the approval checked here are the ones the kill is made under.
+	If RunState != RUN_JUDGED || !SmiteApproved
+		SmiteApproved = False
+		Return SMITE_ABORTED
+	EndIf
+	SmiteApproved = False
+	If dead
+		Return SMITE_ABORTED
+	EndIf
+	If shielded
+		Return SMITE_PROTECTED
 	EndIf
 
-	Debug.Trace("PacifistMode: smiting the player")
-	; Kill() only. If it has no effect (protection this script cannot see),
-	; the loop tries again, and nothing is left behind if the player forsakes.
 	player.Kill()
+	Debug.Trace("PacifistMode: smiting the player")
+	Return SMITE_ISSUED
 EndFunction
 
 Int Function BaselineAt(Int aiIndex)

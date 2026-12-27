@@ -1,7 +1,9 @@
 # Pacifist Mode controller: test checklist
 
 Run this on the PC after the [Creation Kit setup](CONTROLLER.md#creation-kit-setup).
-Nothing here has been run yet. Tick boxes only for what you saw yourself.
+Part of it has been run: see [Results so far](#results-so-far-2026-12-26),
+which also says which source revision each result belongs to. Tick boxes
+only for what you saw yourself.
 
 Use disposable characters and manual saves only. Keep your normal
 playthrough out of it. No console commands that change stats or kill
@@ -144,36 +146,59 @@ Hard to hit; record it as not reproduced if you cannot.
 - [ ] H3. Choose **Forsake the oath**. The character lives and the loop
       ends.
 
-## I. Death pending while the player cannot die (PC console)
+## I. Judgement accepted while the player cannot die (PC console)
 
 `setessential 7 1` flags the player's actor base as Essential;
 `setessential 7 0` clears it. Neither changes a stat. Run this on a
-throwaway copy and do not keep the saves.
+throwaway copy and do not keep the saves. These items describe the build
+after the review changes of 2026-12-27; the results recorded below for
+I1–I5 were obtained with the earlier build and need repeating.
 
 - [ ] I1. Load Save A. Open the console, enter `setessential 7 1`, close it.
 - [ ] I2. Kill an animal, and accept the judgement. The character does not
-      die. Note anything odd (kneeling, staggering).
-- [ ] I3. Console: `setessential 7 0`. Either the character dies within a
-      couple of seconds, or the choice is asked once more first (time in
-      the console can read as a load); accept, and the character dies.
+      die. A box says the Divines cannot claim you now and that you will
+      be asked again. Note anything odd (kneeling, staggering).
+- [ ] I3. Console: `setessential 7 0`. Within a couple of seconds the choice
+      is asked again by itself. The character is **not** killed without
+      that question. Accept: the character dies.
 - [ ] I4. Repeat I1–I2. Use the power: the choice box appears again.
-      **Forsake the oath**. Then `setessential 7 0`: the character lives.
+      **Forsake the oath**. Then `setessential 7 0`: the character lives
+      and no further box appears.
 - [ ] I5. Repeat I1–I2, then make a manual save and load it. The choice box
-      appears on load. Without answering differently, the character is not
-      killed by the old answer: accept again and it dies only after
-      `setessential 7 0`; or forsake and it lives.
-- [ ] I6. Repeat I1–I2, then sit in the inventory or pause menu for ten
-      seconds. On returning, the choice may be asked again. That is the
-      load-detection backup and is acceptable; record whether it happened.
-- [ ] I7. Optional: repeat I1–I3 with `tgm` (god mode) instead of
-      `setessential`. This case is not detected by the script; record what
-      happens.
+      appears on load. Forsake: the character lives, also after
+      `setessential 7 0`.
+- [ ] I6. Rapid reload. Repeat I1–I2 and make a manual save (**Save P**).
+      Console `setessential 7 0`, and before answering anything load
+      Save P again at once, several times in a row, without quitting the
+      game. Each load asks the choice; the character never dies without an
+      Accept given after that load. Also load Save P right after a fresh
+      game start.
+- [ ] I7. Repeat I1–I2, then sit in the inventory or pause menu for ten
+      seconds, and switch to another window and back. Nothing happens on
+      returning: no box and no death while the flag is set.
+- [ ] I8. Optional: repeat I1–I3 with `tgm` (god mode) instead of
+      `setessential`. The script cannot see god mode. Expected: accepting
+      calls the kill once; if the character lives, a box two seconds later
+      says the Divines could not claim you. Record what happens, and
+      whether the character dies later after `tgm` is turned off.
+- [ ] I9. One loop only. With Papyrus logging on, from Save A use the power
+      several times, reload Save A twice, then get judged and accept under
+      `setessential 7 1`. Checks should continue about once per interval,
+      not faster. Record anything in the log that suggests doubled ticks.
 
 ## J. Scripted scenes
 
-- [ ] J1. Optional, if a save is at hand: get judged and accept during a
-      scripted scene or conversation. Record whether the boxes appear,
-      whether the character dies, and whether the game recovers normally.
+Not run. These are the cases the script cannot make safe by itself; see
+"Known limit" in the controller document.
+
+- [ ] J1. If a save is at hand: get judged and accept during a scripted
+      scene or conversation. Record whether the boxes appear, whether the
+      character dies, and whether the game recovers normally.
+- [ ] J2. Pending forsake in a scene. Get judged and accept during a scene
+      in which the player cannot die (a kill-move or a scene that defers
+      kills). If the character lives, use the power and **Forsake the
+      oath**. Let the scene end. Record whether the character then dies
+      anyway. If it does, that is the known limit, confirmed.
 
 ## K. Nothing was altered
 
@@ -243,14 +268,29 @@ real-time gap check read the pause as a possible load. Harmless, but
 confusing. The script now does not ask while the player is dead. The
 maintainer recompiled and reported it working correctly the same day.
 
-Not observed: a pending death carried out automatically, with no further
-question, when the game itself lifts the player's invulnerability. Every
-staged case went through the console, which the load-detection backup
-treats as a possible load and answers by asking again.
+### Which source revision each result belongs to
 
-Not yet run: C3 (trap, fall, follower, summon), D8–D9 (person, undead,
-creature wording), E4–E5, F4, H (kill recorded just before a save), I6–I7,
-J (scripted scenes), K (explicit check that nothing was altered).
+| Results | Controller source at commit | Notes |
+| --- | --- | --- |
+| Both tables above | `e928639` | First compile. Wording "Pacifist Mode", "oath of peace", "the gods". |
+| Wording spot check | `3537a47` | Text only, and the judgement box no longer takes counters. |
+| Kill-and-accept recheck | `50e94b9` | Backup Health damage removed. |
+| Window-switch retest | `11c232a` | No question while the player is dead. |
+| Nothing yet | review changes after `f3a92f8` | **Not compiled, not tested.** Changes the behaviour behind I1–I5 and all scheduling. |
+
+The commit for the first two rows is taken from the order of work, not
+from a recorded hash on the PC; the checklist's "Commit of the scripts
+compiled" line was not filled in at the time.
+
+### Unverified
+
+- With the review changes: everything. At least D1–D6, G1–G3, F3 and all
+  of I need repeating on that build.
+- Never run on any build: C3 (trap, fall, follower, summon), D8–D9
+  (person, undead, creature wording), E4–E5, F4, H (kill recorded just
+  before a save), I6–I9 as now written, J (scripted scenes), K (explicit
+  check that nothing was altered), a new game (A2 was an existing save).
+- Xbox: not built, not tested.
 
 ## Results
 
