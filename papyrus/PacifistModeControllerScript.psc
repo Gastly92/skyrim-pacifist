@@ -331,10 +331,9 @@ Function TrySmite()
 	EndIf
 
 	Debug.Trace("PacifistMode: smiting the player")
+	; Kill() only. If it has no effect (protection this script cannot see),
+	; the loop tries again, and nothing is left behind if the player forsakes.
 	player.Kill()
-	If !player.IsDead()
-		player.DamageActorValue("Health", 1000000.0)
-	EndIf
 EndFunction
 
 Int Function BaselineAt(Int aiIndex)
