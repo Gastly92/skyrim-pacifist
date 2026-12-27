@@ -182,6 +182,9 @@ Function OpenMenu()
 		; May find a kill and ask for the judgement choice itself.
 		CheckCounters()
 		If RunState == RUN_ACTIVE
+			; Experiment only: show what the test is watching, then the menu.
+			TestReport()
+			Utility.Wait(0.1)
 			shown = Baseline
 			choice = PacifistModeMenuActiveMsg.Show(shown[0] as Float, shown[1] as Float, shown[2] as Float, shown[3] as Float, shown[4] as Float, shown[5] as Float)
 			If choice == 1
@@ -496,14 +499,21 @@ EndFunction
 Function TestScan()
 	Actor player = Game.GetPlayer()
 
-	; Let go of an actor that is dead or no longer loaded.
+	; Let go of an actor that is dead, no longer loaded, or no longer hostile.
+	; An actor that is down is kept even if the game no longer calls it
+	; hostile, because being down is the moment this test waits for.
 	If TestWatched
 		Bool gone = TestWatched.IsDead()
 		If !gone
 			gone = !TestWatched.Is3DLoaded()
 		EndIf
+		If !gone && !TestWatched.IsHostileToActor(player)
+			If !TestWatched.IsBleedingOut() && TestWatched.GetActorValue("Health") > 0.0
+				gone = True
+			EndIf
+		EndIf
 		If gone
-			TestNote("Oath test: stopped watching " + TestWatched.GetFormID() + " (dead or out of range).")
+			TestNote("Oath test: stopped watching " + TestWatched.GetFormID() + " (dead, out of range or no longer hostile).")
 			TestWatched = None
 			TestFinishTried = False
 			TestEssentialNoted = False
@@ -598,6 +608,29 @@ Function TestFinish(Actor akTarget, Bool abBleeding, Float afHealth)
 		text += "No counter changed."
 	EndIf
 
+	Debug.Trace("PacifistMode: " + text)
+	Debug.MessageBox(text)
+EndFunction
+
+; Shown when the power is used while the oath holds: what the test is
+; watching right now. Reads only.
+Function TestReport()
+	Actor target = TestWatched
+	String text = "Oath test status\n\n"
+	If !target
+		text += "Watching: nothing."
+	Else
+		ActorBase editorBase = target.GetActorBase()
+		text += "Watching: " + target.GetFormID() + ", base " + editorBase.GetFormID() + "\n"
+		text += "Hostile to you: " + YesNo(target.IsHostileToActor(Game.GetPlayer())) + "\n"
+		text += "In bleedout: " + YesNo(target.IsBleedingOut()) + "\n"
+		text += "Health: " + (target.GetActorValue("Health") as Int) + "\n"
+		text += "Dead: " + YesNo(target.IsDead()) + "\n"
+		text += "Protected: " + YesNo(editorBase.IsProtected()) + "\n"
+		text += "Unique: " + YesNo(editorBase.IsUnique()) + "\n"
+		text += "Essential: " + YesNo(target.IsEssential() || editorBase.IsEssential()) + "\n"
+		text += "Kill call already made: " + YesNo(TestFinishTried)
+	EndIf
 	Debug.Trace("PacifistMode: " + text)
 	Debug.MessageBox(text)
 EndFunction
