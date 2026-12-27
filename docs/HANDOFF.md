@@ -1,0 +1,92 @@
+# Handoff: where the work stands
+
+Read this first, then the documents it links. It records what is not
+written anywhere else. Updated 2026-12-27.
+
+## State
+
+- **Milestone 2, the oath controller, is merged** (pull request #5). In
+  the game it is the *Oath to Take No Life*. Behaviour, limits and
+  decisions: [CONTROLLER.md](CONTROLLER.md). What was tested, on which
+  commit, and what was not: [CONTROLLER-TEST.md](CONTROLLER-TEST.md).
+- The controller source last compiled by the maintainer is commit
+  `ffc807c`. Nothing after it changed a script.
+- `Data/PacifistMode.esp` in the repository is the plugin from the
+  maintainer's PC. The compiled `.pex` files are deliberately not in the
+  repository; the maintainer keeps them on the PC.
+- The older v1 rules in [PLAN.md](PLAN.md) are partly superseded; the note
+  at the top of that section says how.
+
+## Next step
+
+**Milestone 3: the Alduin compatibility patch.** Not started. Start from
+[PLAN.md](PLAN.md) ("Main-quest compatibility") and the experiment results
+in [FIRST-PC-SESSION.md](FIRST-PC-SESSION.md). In short: the experiment
+cleared Alduin's Protected status in the `MQ305` stage 120 fragment; the
+milestone turns that into a reviewed patch and then checks that the oath
+stays in force through the finale. Confirm the scope with the maintainer
+before writing anything.
+
+Other work, none started and none agreed in detail:
+
+- Remaining controller tests: the "Unverified" list in the checklist.
+  Scripted-scene items J1 and J2 are wanted before any public release.
+- The blessing for oath holders: an idea only, recorded in the plan. Do
+  not build it without a design from the maintainer.
+- Optional crime and weapon rules.
+- Xbox build and packaging. It must decide whether to blank the Windows
+  user and computer names that the compiler writes into each `.pex`.
+
+## Open questions for the maintainer
+
+- [ ] **H1. Full load order.** Which Creations are installed on the test
+  PC, and is Survival Mode switched on for the test character? Only
+  "Survival Mode is present" is recorded. Blocks: an exact test record.
+- [ ] **H2. Two wordings never written down.** What the game showed for
+  two quick kills ("an animal" or "2 animals"), and the Bunnies
+  Slaughtered value after a rabbit kill. Blocks: checklist F1 and F2.
+
+## The maintainer's PC
+
+Facts from the test sessions that a new session cannot see:
+
+- Steam, Skyrim Special Edition 1.7.104.0.8, with the Creation Kit.
+- Script sources go in `Data\Source\Scripts`; compiled scripts appear in
+  `Data\Scripts`.
+- The Alduin experiment's files (`QF_MQ305_00046EF2.pex`,
+  `QF_PacifistStatProbe_01000D62.pex`, `PacifistAlduinTest.esp`,
+  `PacifistStatProbe.esp`) were moved out of `Data` into a folder named
+  `Skyrim Pacifist Mod\AlduinExperiment`. The edited
+  `QF_MQ305_00046EF2.psc` is probably still in the source folder.
+  Milestone 3 will want these.
+- Test saves on a disposable level 1 character near Riverwood: **Save 0**
+  (no oath, zero kills, made before the plugin) and **Save A** (oath
+  sworn, zero kills). Save A was made with an earlier build; saves made
+  before commit `ffc807c` carry two variables the script no longer has,
+  which the game drops on load.
+
+## Working with the maintainer
+
+- They mostly work from a phone and go to the PC for Creation Kit and
+  game steps. Do everything that needs no Windows first.
+- At the PC they want slow, numbered, one-step-at-a-time instructions, and
+  they report back with photos or short answers. A short answer such as
+  "it worked" does not say which checks were run: ask, or record it as
+  unitemised.
+- To get a new script onto the PC they download the branch as a zip, copy
+  the `.psc` into the source folder and compile. They do not use git on
+  the PC.
+
+## Creation Kit behaviour seen on that PC
+
+- Opening an existing plugin to edit it: in **File → Data**, tick the
+  masters, select the plugin and click **Set as Active File**.
+- Load warnings at start-up were answered with **Yes to All**.
+- The compile window closes by itself when a compile succeeds. Check the
+  date and time of the `.pex` in `Data\Scripts` to confirm.
+- A new quest must be created with **OK** and then opened again before
+  its other tabs work. The same holds for a new magic effect before its
+  script list works: it first shows a placeholder.
+- In a Message record, select the button row, then type the text in the
+  **Item Text** field. Typing with only the row selected does nothing.
+- **File → Save** asks for a file name only the first time.
