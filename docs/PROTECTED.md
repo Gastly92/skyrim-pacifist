@@ -140,22 +140,35 @@ per-reference way is found.
 
 ## PC tests, once something is built
 
-Run the isolated test first. Do not start with Alduin.
+Run the isolated tests 1a and 1b first. Do not start with Alduin.
 
-### 1. Isolated restoration test
+### 1a. Shared base: must be left alone (negative test)
 
-On a disposable save, with one ordinary hostile Protected actor whose base
-is shared with a friendly reference (or, if none exists in the game, a
-test plugin that provides one):
+Fixture: a hostile Protected actor and a friendly reference that share
+one base (a test plugin can provide this if the game has no handy case).
 
-1. Record the Protected and Essential flags of the hostile actor and of
-   the friendly reference, and the six kill counters.
-2. Swear the oath near the hostile actor. Confirm its protection is
-   removed, and record what happened to the friendly reference.
+1. Record the Protected and Essential flags of both references.
+2. Swear the oath near the hostile actor and wait.
+3. Pass, either way:
+   - **both references are still Protected** and nothing else about them
+     changed (the mod recognised the shared base and skipped it); or
+   - protection was removed from the hostile reference **only**, with the
+     friendly reference provably untouched, by a mechanism that is
+     genuinely per-reference.
+4. Fail: the friendly reference lost its protection. A change to the
+   shared base to make the hostile actor killable is not acceptable, even
+   if it is restored later.
+
+### 1b. Independent base: remove, measure, restore (positive test)
+
+Fixture: one ordinary hostile Protected actor whose base is verified to be
+used by that reference alone and not owned by a quest.
+
+1. Record its Protected and Essential flags and the six kill counters.
+2. Swear the oath near it. Confirm its protection is removed.
 3. Let a non-team attacker kill a second such actor. All six counters
    must be unchanged.
-4. Forsake the oath. Confirm protection is restored exactly as recorded
-   in step 1, on both references.
+4. Forsake the oath. Confirm the flags are exactly as recorded in step 1.
 5. Repeat, but make the actor Essential (console) while the oath holds,
    then forsake. Essential must still be set afterwards.
 6. Repeat step 4 for judgement, and for reloading a save made before the
@@ -163,7 +176,7 @@ test plugin that provides one):
 
 ### 2. Alduin
 
-Only after the isolated test passes:
+Only after 1a and 1b pass:
 
 1. Use the Skuldafn portal save from the first session, with the
    **vanilla, unedited** `MQ305` script. The experiment's edited files
