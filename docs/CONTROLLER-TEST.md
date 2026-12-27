@@ -236,6 +236,13 @@ edited. A spot check from Save 0 (Magic menu entry, swearing, one kill)
 was reported correct. The full checklist was not repeated with the new
 wording.
 
+Found on 2026-12-27: after accepting and dying, switching to another
+window before the game reloaded and then back showed the choice box
+again. Either answer did nothing and the reload went ahead. Cause: the
+real-time gap check read the pause as a possible load. Harmless, but
+confusing. The script now does not ask while the player is dead; **that
+change is not yet recompiled or retested**.
+
 Not observed: a pending death carried out automatically, with no further
 question, when the game itself lifts the player's invulnerability. Every
 staged case went through the console, which the load-detection backup

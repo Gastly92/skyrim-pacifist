@@ -293,6 +293,15 @@ Function AskJudgement()
 	If Asking || RunState != RUN_JUDGED
 		Return
 	EndIf
+	; Nothing to ask a dead player: the game is about to reload a save. This
+	; also stops the real-time check in OnUpdate from asking again when the
+	; game was paused (for example by switching windows) during the death.
+	If Game.GetPlayer().IsDead()
+		Return
+	EndIf
+	If Asking || RunState != RUN_JUDGED
+		Return
+	EndIf
 	Asking = True
 
 	Int choice = PacifistModeJudgementMsg.Show()
