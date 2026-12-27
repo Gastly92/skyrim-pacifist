@@ -27,11 +27,22 @@ Made by the maintainer in the authoring session on 2026-12-27.
 5. **Build it into the existing `PacifistMode.esp`** and controller, not
    as a separate plugin.
 
-Reported by the maintainer, not tested in this project: **a follower's
-kill counts in the player's kill counters.** (Checklist item C3 in
-[CONTROLLER-TEST.md](CONTROLLER-TEST.md) was never run.) So followers are
-never a way past a Protected enemy: with protection removed, a follower's
-kill is credited to the player and the oath judges it like any other.
+Attribution, as far as it is known:
+
+- The rule the controller already applies is the only one relied on: **a
+  kill the game credits to the player fails the oath**, whoever struck
+  the blow. The controller judges observed changes in the six counters
+  and nothing else.
+- The maintainer reports that a follower's kill counts in the player's
+  counters. This is a report, not a result of this project: checklist item
+  C3 in [CONTROLLER-TEST.md](CONTROLLER-TEST.md) was never run. It should
+  not be read as "every follower or ally behaves the same".
+- Hired followers, summons and temporary quest allies must each be
+  tested separately once the protection rule exists. The only measured
+  case is the Sovngarde heroes, whose kill of Alduin moved no counter.
+- That the mod itself calls no `Kill()` is not proof that no counter
+  rises. The no-counter requirement must be measured with the rule
+  active, including when the mod has only changed a flag.
 
 ## Evidence so far
 
@@ -56,16 +67,19 @@ quest has set it; protection ticked on a quest alias; a zero-kill run
 
 | Option | Outcome |
 | --- | --- |
-| Remove the protection while the oath holds | **Chosen direction.** The mod kills nothing, so it cannot raise a counter itself. |
+| Remove the protection while the oath holds | **Chosen direction.** The mod calls no kill itself; that no counter rises must still be measured. |
 | Finish on bleedout: script-kill a Protected enemy that a non-team attacker has downed | Fallback only, for protection a script cannot clear. Allowed only if testing shows the scripted kill raises no counter. |
 | A mercy power the player uses on a downed enemy | Dropped. The player acts, and it is the most likely to credit a kill. |
 | An oath exception for killing Protected enemies | Rejected. It raises the counters. |
 
-## Proposed implementation (not agreed in detail)
+## Proposed implementation (not agreed in detail, not yet safe)
 
 A sketch for the next session to confirm with the maintainer before
-building. It was chosen because it needs no new records in the plugin:
-only the controller script changes.
+building. It is attractive because it needs no new records in the plugin:
+only the controller script changes. **As sketched it is not a safe
+per-enemy implementation**; the prerequisites below must be met first.
+
+The sketch:
 
 - In the controller's existing polling loop, while the state is Active,
   sample a few nearby actors each tick with the vanilla
@@ -74,17 +88,42 @@ only the controller script changes.
   (`IsHostileToActor`) and whose actor base reports `IsProtected()`, call
   `SetProtected(false)` on that base. Polling also covers a quest that
   sets the flag again later, as `MQ305` does at stage 120.
-- Never touch Essential, and never touch actors that are not hostile to
-  the player, so followers and quest-givers keep their protection.
-- Open: whether to remember which bases were changed and restore the flag
-  when the oath is forsaken. "Only while the oath holds" suggests yes.
-- Open: whether to tell the player when it happens (a notification), and
-  with what wording.
 
-If random sampling misses actors in practice, the known alternatives are
-an invisible cloak ability on the player that attaches a script to nearby
+Why that is not enough, from the vanilla documentation (not tested here):
+
+- `SetProtected` changes an **ActorBase**, not the one reference that was
+  sampled. Several references can share a base, so clearing it for one
+  hostile actor can strip protection from others, including friendly ones.
+- [`GetActorBase()`](https://papyrus.bellcube.dev/skyrimse/script/actor/function/getactorbase/)
+  on a leveled actor returns the editor base, not the generated one.
+- [`SetProtected(true)`](https://papyrus.bellcube.dev/skyrimse/script/actorbase/function/setprotected/)
+  also clears Essential. Restoring protection blindly, after a quest has
+  since made that actor Essential, would remove the Essential flag.
+
+Prerequisites before any broad scanning or the Alduin test:
+
+1. **Restoration is required, not optional.** "Only while the oath holds"
+   means every change the mod made is undone when the oath stops holding.
+2. **Changes are ownership-aware.** The mod records which bases it
+   changed and restores only those, and only if the flag is still as the
+   mod left it. A flag a quest has changed since belongs to the quest.
+3. **Essential is always preserved.** The mod never sets or clears
+   Essential, directly or as a side effect. If a base is Essential when
+   restoration is due, the mod leaves it alone.
+4. **Every way the oath stops holding is covered:** forsaking, judgement,
+   a reload into another state, and an actor that stops being hostile.
+5. **If vanilla calls cannot tell a shared or quest-owned base from a safe
+   one, leave it unchanged** and record that as a limit, even if it means
+   some Protected enemies stay out of reach.
+
+Open: whether to tell the player when protection is removed (a
+notification), and with what wording.
+
+If base-level changes cannot be made safe, the known alternatives are an
+invisible cloak ability on the player that attaches a script to nearby
 actors, or a second quest whose aliases find nearby actors. Both need new
-records in the plugin.
+records in the plugin, and both still change the same base flag unless a
+per-reference way is found.
 
 ## Unknowns to settle on the PC
 
@@ -99,7 +138,32 @@ records in the plugin.
 - Does anything in the game rely on a hostile actor staying Protected in a
   way that breaks a quest when it is cleared?
 
-## First PC test, once something is built
+## PC tests, once something is built
+
+Run the isolated test first. Do not start with Alduin.
+
+### 1. Isolated restoration test
+
+On a disposable save, with one ordinary hostile Protected actor whose base
+is shared with a friendly reference (or, if none exists in the game, a
+test plugin that provides one):
+
+1. Record the Protected and Essential flags of the hostile actor and of
+   the friendly reference, and the six kill counters.
+2. Swear the oath near the hostile actor. Confirm its protection is
+   removed, and record what happened to the friendly reference.
+3. Let a non-team attacker kill a second such actor. All six counters
+   must be unchanged.
+4. Forsake the oath. Confirm protection is restored exactly as recorded
+   in step 1, on both references.
+5. Repeat, but make the actor Essential (console) while the oath holds,
+   then forsake. Essential must still be set afterwards.
+6. Repeat step 4 for judgement, and for reloading a save made before the
+   oath was sworn.
+
+### 2. Alduin
+
+Only after the isolated test passes:
 
 1. Use the Skuldafn portal save from the first session, with the
    **vanilla, unedited** `MQ305` script. The experiment's edited files
@@ -110,8 +174,11 @@ records in the plugin.
 4. Pass: the heroes kill Alduin without a bleedout stall, all six counters
    are unchanged, the outro plays, and Tsun returns the player with the
    oath still holding.
-5. Repeat on one ordinary Protected enemy outside the main quest, with a
-   guard or other non-team attacker doing the damage.
+
+### 3. Attribution
+
+With the rule active, record the six counters before and after a kill by
+each of: a hired follower, a summon, a temporary quest ally, a guard.
 
 ## Known limits, whatever is built
 
