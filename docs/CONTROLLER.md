@@ -109,8 +109,12 @@ checklist before describing it.
 ## Text pass (2026-12-27)
 
 Decided by the maintainer after the first PC tests and applied to the
-sources and to the setup steps below. **Not yet recompiled or retested**;
-the test results so far were obtained with the earlier wording.
+sources and to the setup steps below. Recompiled and applied to the local
+plugin the same day; the maintainer checked the power's name and
+description in the Magic menu and the boxes for swearing and a kill, and
+reported the wording correct. The earlier test results were obtained with
+the previous wording; the logic did not change apart from the judgement
+box no longer receiving counters.
 
 - In-game name: **Oath to Take No Life**, replacing "Pacifist Mode" on the
   power and "oath of peace" in every text. The oath forbids credited kills,

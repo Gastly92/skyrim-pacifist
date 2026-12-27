@@ -230,6 +230,12 @@ Second session (2026-12-27), same setup, after a full restart of the game:
 | F2 rabbit: one judgement | Passed (Bunnies Slaughtered value not recorded) |
 | F1 two kills close together: one naming box, one choice box, one death | Passed (wording seen not recorded) |
 
+After these tests the in-game wording was changed (see the controller
+document's text pass), the controller was recompiled and the records
+edited. A spot check from Save 0 (Magic menu entry, swearing, one kill)
+was reported correct. The full checklist was not repeated with the new
+wording.
+
 Not observed: a pending death carried out automatically, with no further
 question, when the game itself lifts the player's invulnerability. Every
 staged case went through the console, which the load-detection backup
