@@ -82,7 +82,8 @@ the oath.
 - **One kill attempt per answer:** An Accept answer approves exactly one
   `Kill()` call, made at once. The approval is checked together with the
   state immediately before the call and is used up by it. It is cleared
-  first thing on every load. Nothing stored in a save can cause a kill;
+  first thing on every load. Nothing the controller stores in a save makes
+  the controller issue a kill;
   a saved "waiting" flag can only cause the question to be asked again.
   No timing is used to guess whether a load happened.
 - **Known limit, not solvable with vanilla calls:** Protection that those
@@ -96,8 +97,11 @@ the oath.
 - **No death without an answer in this session:** Loading a save in the
   Judged state asks the choice again, whatever was answered before the save
   was made. A kill recorded just before a save was written is judged on
-  load in the same way. So a save can never kill on its own, and a
-  death-and-reload loop always has a way out: choose to forsake.
+  load in the same way. So the controller itself never issues a kill from
+  a loaded save without a new answer, and a death-and-reload loop caused by
+  the controller's own polling has a way out: choose to forsake. This does
+  not cover a death the engine already holds in a deferred-kill state from
+  an earlier Accept (see "Known limit" above).
 - **Quest log:** `PacifistModeQuest` has no name, stages, objectives or log
   entries, so it should not appear in the journal.
 - **Never:** change a stat, delete or write a save, or force-quit.
@@ -146,17 +150,14 @@ yet" and "pending death":
 
 ## Open decisions and next steps
 
-- [ ] **D1. Accept the deferred-kill limit?** A `Kill()` accepted during
+- [x] **D1. Accept the deferred-kill limit?** A `Kill()` accepted during
   protection the script cannot read may land later even after forsaking
-  (see "Known limit" above). Options: accept and document it for players;
-  or refuse to offer **Accept** in more situations, if a vanilla signal
-  for them is found. Recommendation: accept and document, since no vanilla
-  call reports the state. Blocks: closing the open review thread on
-  `TrySmite`. Not yet tested in a scene (checklist J1, J2).
-- [ ] **D2. Copy the agent-city master files into this repository?**
-  Review noted this repo has no `AGENTS.md`, `REVIEWING.md`,
-  `WORKFLOW.md`, `PREFERENCES.md` or `CONTINUITY.md`. That would be a
-  separate pull request, not part of the controller. Not started.
+  (see "Known limit" above). **Decided 2026-12-27: accepted** by the
+  maintainer for this milestone, as documented. The reviewer recommends
+  running checklist J1 and J2 before a public release. This is not
+  evidence that scripted scenes are safe; they are untested.
+- [x] **D2. Copy the agent-city master files into this repository?**
+  **Decided 2026-12-27: yes**, as a separate pull request (#6).
 - Remaining tests: see "Unverified" in the
   [checklist](CONTROLLER-TEST.md#unverified).
 - Later milestones, not started: the Alduin `MQ305` patch, the blessing

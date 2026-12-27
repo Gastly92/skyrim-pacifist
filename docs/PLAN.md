@@ -180,8 +180,10 @@ SKSE-extended source folder.
    [test checklist](CONTROLLER-TEST.md) passed on PC. Do not repeat those;
    the checklist lists what passed, on which source revision, and what is
    still unverified. Later review changes to the judgement and scheduling
-   logic are not yet compiled or tested, and sections H, J and K, parts of
-   I, and Xbox remain unverified. Optional crime and stat rules are not
+   logic compiled at `ffc807c` and the maintainer reported them working,
+   without itemising the checks; the individual tests have not been
+   recorded as passed on that build. Sections H, J and K, parts of I, and
+   Xbox remain unverified. Optional crime and stat rules are not
    started.
 3. **Main-quest compatibility:** Keep changes in reviewable, quest-specific
    commits. Test ordinary, protected and essential actors, protected aliases,
