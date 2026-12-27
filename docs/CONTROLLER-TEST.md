@@ -155,8 +155,9 @@ throwaway copy and do not keep the saves.
 - [ ] I1. Load Save A. Open the console, enter `setessential 7 1`, close it.
 - [ ] I2. Kill an animal, and accept the judgement. The character does not
       die. Note anything odd (kneeling, staggering).
-- [ ] I3. Console: `setessential 7 0`. The character dies within a couple of
-      seconds without another box.
+- [ ] I3. Console: `setessential 7 0`. Either the character dies within a
+      couple of seconds, or the choice is asked once more first (time in
+      the console can read as a load); accept, and the character dies.
 - [ ] I4. Repeat I1–I2. Use the power: the choice box appears again.
       **Forsake the oath**. Then `setessential 7 0`: the character lives.
 - [ ] I5. Repeat I1–I2, then make a manual save and load it. The choice box
@@ -215,8 +216,30 @@ One crash to desktop occurred after these tests, while the game sat for
 about ten hours on a Survival Mode hunger popup. Cause not investigated;
 no mod box was on screen and nothing was in progress.
 
-Not yet run: C (kill not credited to the player), E (forsaking from the
-power), F (duplicates), G4–G5 (Save 0, quit to desktop), H, I, J, K.
+Second session (2026-12-27), same setup, after a full restart of the game:
+
+| Item | Result |
+| --- | --- |
+| G5 load Save A after quitting to desktop: oath holds; own kill is judged | Passed |
+| C1–C2 wolf killed by Riverwood villagers, player dealt no damage: counters stay 0, no box, oath holds | Passed |
+| E1–E3 forsake from the power; "no oath" menu; later kill ignored | Passed |
+| G4 load Save 0: "no oath", six zeros | Passed |
+| I1–I2 player base flagged Essential, kill, accept: character does not die | Passed |
+| I4 (first half) power re-asks the choice while the death is pending | Passed |
+| I3 clear the flag: the choice was asked again (console time read as a possible load); accept, character dies, game reloads | Passed, by the re-ask path |
+| I5 save while a death is pending, load: choice box appears by itself; forsake; lives, also after clearing the flag; "no oath" menu shows the kill | Passed |
+| F3 power used repeatedly: one box at a time, oath holds | Passed |
+| F2 rabbit: one judgement | Passed (Bunnies Slaughtered value not recorded) |
+| F1 two kills close together: one naming box, one choice box, one death | Passed (wording seen not recorded) |
+
+Not observed: a pending death carried out automatically, with no further
+question, when the game itself lifts the player's invulnerability. Every
+staged case went through the console, which the load-detection backup
+treats as a possible load and answers by asking again.
+
+Not yet run: C3 (trap, fall, follower, summon), D8–D9 (person, undead,
+creature wording), E4–E5, F4, H (kill recorded just before a save), I6–I7,
+J (scripted scenes), K (explicit check that nothing was altered).
 
 ## Results
 

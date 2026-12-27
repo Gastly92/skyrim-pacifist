@@ -10,7 +10,7 @@ include the Alduin patch or the optional crime and weapon rules.
 | --- | --- |
 | Papyrus sources in [`papyrus/`](../papyrus) | **Compiled without errors or changes** in the Special Edition Creation Kit on 2026-12-26. |
 | `PacifistMode.esp` | **Built locally** on the maintainer's PC from the steps below. Not in the repository. |
-| Runtime behavior on PC | **Partly tested**, game version 1.7.104.0.8. See [results so far](CONTROLLER-TEST.md#results-so-far-2026-12-26). |
+| Runtime behavior on PC | **Core behavior tested and passing** on game version 1.7.104.0.8; some edge cases not yet run. See [results so far](CONTROLLER-TEST.md#results-so-far-2026-12-26). |
 | Xbox | **Not built, not tested.** The scripts use only vanilla calls, so nothing in them is known to be PC-only. That is a design claim, not a test result. |
 
 ### What needs the PC
