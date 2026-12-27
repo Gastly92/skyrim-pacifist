@@ -19,11 +19,17 @@ written anywhere else. Updated 2026-12-27.
 
 ## Next step
 
-**Milestone 3: remove Protected from enemies while the oath holds.** Not
-started. The direction, the maintainer's decisions, the evidence and a
-proposed implementation are in [PROTECTED.md](PROTECTED.md). Read it
-before anything else. The implementation sketch there is not agreed in
-detail: confirm it with the maintainer before building.
+**Milestone 3: remove Protected from enemies while the oath holds.** The
+feature is not built. A throwaway experiment on 2026-12-27 showed that
+clearing Protected at the moment Alduin was in bleedout let him die with
+no kill call and no counter change. The results, the rule now proposed
+and the open decisions P1–P6 are in [PROTECTED.md](PROTECTED.md). Read
+it before anything else. Next action: the maintainer answers P1–P6; then
+build the real feature and run the isolated tests 1a and 1b.
+
+The experiment's script is on the branch `experiment/bleedout-finish`
+(`3bb0068`, `b38badc`, `19baa9b`). It is a test build with on-screen
+boxes and is not to be merged.
 
 This replaces the Alduin-only patch that earlier documents name as the
 next milestone. Alduin is now the first test case of the general rule, not
@@ -69,6 +75,26 @@ Facts from the test sessions that a new session cannot see:
   sworn, zero kills). Save A was made with an earlier build; saves made
   before commit `ffc807c` carry two variables the script no longer has,
   which the game drops on load.
+
+State left by the experiment session of 2026-12-27:
+
+- **The controller installed in `Data` is the experiment build
+  `19baa9b`**, source and compiled script. It shows test notes and a
+  status box. The `ffc807c` source and compiled script are backed up in
+  `Skyrim Pacifist Mod\BleedoutExperiment\backup-ffc807c`. Put them back,
+  or install a newer build, before any ordinary testing.
+- Papyrus logging is switched on in `Skyrim.ini` (`bEnableLogging`,
+  `bEnableTrace`, `bLoadDebugInformation`); the original file is beside
+  it as `Skyrim.ini.before-papyrus-logging.bak`. No log file was written.
+- New manual saves in Sovngarde from that session: one before Tsun, one
+  outside the Hall of Valor before clearing the mist (made 1:44 PM
+  Pacific, the start point of the passing run). The Skuldafn saves of
+  2026-12-17 are still present.
+- The in-game Print Screen key writes `ScreenShotN.png` into the game
+  folder; that is how the maintainer captured the test boxes.
+- An agent session running on the PC itself can read those screenshots
+  and the installed files, and place a `.psc` in the source folder. The
+  maintainer still compiles and plays.
 
 ## Working with the maintainer
 
