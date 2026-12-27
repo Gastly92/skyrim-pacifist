@@ -24,7 +24,8 @@ and changed from a phone.
 
 ## How it behaves
 
-Pacifist Mode is an oath of peace. While the oath holds, a kill that Skyrim
+In the game the mod appears as the **Oath to Take No Life**. Fighting is
+allowed; taking a life is not. While the oath holds, a kill that Skyrim
 records as the player's gets the player struck dead.
 
 - **Counters:** People, Animals, Creatures, Undead, Daedra and Automatons
@@ -33,7 +34,8 @@ records as the player's gets the player struck dead.
   save: Inactive (no oath), Active (oath holds) or Judged (a kill was
   recorded and the choice below is unanswered or the death is pending). A
   save always loads with the state it was written with.
-- **Menu:** The player gets a lesser power, **Pacifist Mode**. It shows the
+- **Menu:** The player gets a lesser power, **Oath to Take No Life**, with a
+  one-line description in the Magic menu. It shows the
   state and offers the choice that fits it: swear, or keep or forsake.
 - **Swearing:** Allowed on any character, with or without earlier kills. The
   counters at that moment are stored as the baseline and are never replaced
@@ -54,13 +56,13 @@ records as the player's gets the player struck dead.
   update, so loops cannot stack.
 - **Judgement:** On the first counter above its baseline, the script sets
   Judged and stores the counters before showing anything. Later polls and
-  kills do nothing more. A first box names the mod and what was slain, for
-  example: *"Pacifist Mode. You swore an oath of peace, and you have slain
-  a person. The gods have judged you an oathbreaker."* The kind comes from
+  kills do nothing more. A first box names the oath and what was slain, for
+  example: *"You swore the Oath to Take No Life, and you have slain a
+  person. The Divines have judged you an oathbreaker."* The kind comes from
   which counter rose (person, animal, creature, undead, daedra, Dwarven
   automaton), with a number if more than one.
-- **The choice:** A second box lists the kills since the oath and offers
-  **Accept the gods' judgement** or **Forsake the oath**.
+- **The choice:** A second box offers **Accept the Divines' judgement** or
+  **Forsake the oath**.
   - Accepting kills the player. Skyrim then reloads the latest save by
     itself, as after any death. If that save has the oath intact, play
     continues from there. The mod does not choose, write or delete a save.
@@ -104,25 +106,22 @@ instead of a permanent Failed state.
 Detection is by polling, so it is not instant. Measure the delay in the
 checklist before describing it.
 
-## Pending text pass
+## Text pass (2026-12-27)
 
-Raised by the maintainer during the first PC test (2026-12-26). Not yet
-decided or applied. Do these together in one pass, since each needs a
-script recompile and edits to the Creation Kit records.
+Decided by the maintainer after the first PC tests and applied to the
+sources and to the setup steps below. **Not yet recompiled or retested**;
+the test results so far were obtained with the earlier wording.
 
-- **In-game name.** "Pacifist Mode" reads like a settings toggle, not
-  something in the world. Candidates: "The Pacifist Oath", "Pacifist Oath",
-  "Oath of Peace". Affects the power's name, the three Message titles and
-  the title line of every scripted box. The plugin and mod name can keep
-  "Pacifist" for searchability.
-- **"Oath of peace" may be the wrong phrase.** The oath forbids credited
-  kills, not weapons or fighting. The body texts say "oath of peace"
-  throughout; choose wording that promises only what the mod enforces.
-- **"The gods" → "the Divines".** The maintainer leans towards "the
-  Divines". Affects the judgement box, the swearing confirmation, the
-  "no oath" menu text and the **Accept the gods' judgement** button.
-- **Drop the counter list from the judgement choice box.** It nearly always
-  shows a single 1, and the box before it already names the kill in words.
+- In-game name: **Oath to Take No Life**, replacing "Pacifist Mode" on the
+  power and "oath of peace" in every text. The oath forbids credited kills,
+  not weapons or fighting, and the name now says so. The plugin, quest and
+  record IDs keep `PacifistMode`.
+- **The Divines** replace "the gods" everywhere.
+- The judgement choice box no longer lists counters. It nearly always
+  showed a single 1, and the box before it names the kill in words.
+- Scripted boxes no longer start with a title line; the Message-record
+  boxes never showed one, and the text names the oath.
+- The power has a description in the Magic menu.
 
 ## Creation Kit setup
 
@@ -162,7 +161,8 @@ Names matter: the scripts refer to the property names below exactly.
 ### 4. Messages
 
 Object Window → **Miscellaneous → Message** → right-click → **New**, three
-times. Check **Message Box** on all three, set the title to `Pacifist Mode`,
+times. Check **Message Box** on all three, set the title to
+`Oath to Take No Life` (the game does not display it),
 and leave **Owner Quest** empty. `%.0f` is typed literally; the script fills
 each one with a counter, in the order shown. **The button order matters.**
 
@@ -170,9 +170,10 @@ each one with a counter, in the order shown. **The button order matters.**
 | --- | --- | --- |
 | `PacifistModeMenuInactiveMsg` | `Swear the oath` | `Not now` |
 | `PacifistModeMenuActiveMsg` | `Keep the oath` | `Forsake the oath` |
-| `PacifistModeJudgementMsg` | `Accept the gods' judgement` | `Forsake the oath` |
+| `PacifistModeJudgementMsg` | `Accept the Divines' judgement` | `Forsake the oath` |
 
-Every message ends with the same counter block:
+The first two messages end with the same counter block; the judgement
+message has no counters:
 
     People Killed: %.0f
     Animals Killed: %.0f
@@ -184,11 +185,11 @@ Every message ends with the same counter block:
 Text before the block:
 
 - `PacifistModeMenuInactiveMsg`:
-  `You have sworn no oath of peace. While the oath holds, the gods will strike you dead if a kill is recorded as yours. Kills on your record now:`
+  `You have not sworn the Oath to Take No Life. While the oath holds, the Divines will judge you if a kill is recorded as yours. Kills on your record now:`
 - `PacifistModeMenuActiveMsg`:
-  `Your oath of peace holds. Kills on your record when you swore it:`
+  `Your Oath to Take No Life holds. Kills on your record when you swore it:`
 - `PacifistModeJudgementMsg`:
-  `You have broken your oath of peace. Accept the gods' judgement and die, or forsake your oath and live as an oathbreaker. Kills since you swore:`
+  `You have broken the Oath to Take No Life. Accept the Divines' judgement and die, or forsake your oath and live as an oathbreaker.`
 
 If the Creation Kit's text box will not take a line break, put the counters
 on one line separated by commas. The order must stay the same.
@@ -216,15 +217,18 @@ All other texts are in the controller script and need no records.
 ### 6. Magic effect and lesser power
 
 1. Object Window → **Magic → Magic Effect** → **New**.
-   - ID `PacifistModeMenuEffect`, Name `Pacifist Mode`.
+   - ID `PacifistModeMenuEffect`, Name `Oath to Take No Life`.
    - Effect Archetype: **Script**. Casting Type: **Fire and Forget**.
      Delivery: **Self**.
-   - Flags: check **No Duration**, **No Magnitude**, **No Area**,
-     **Hide in UI**. Leave the rest unchecked.
+   - Flags: check **No Duration**, **No Magnitude**, **No Area**. Leave the
+     rest unchecked, including **Hide in UI**: a hidden effect's
+     description is not shown in the Magic menu.
+   - Magic Item Description:
+     `Swear, review or forsake your oath never to take a life.`
    - Scripts → **Add** → `PacifistModeMenuEffectScript` → **Properties** →
      set `Controller` to `PacifistModeQuest`.
 2. Object Window → **Magic → Spell** → **New**.
-   - ID `PacifistModePower`, Name `Pacifist Mode`.
+   - ID `PacifistModePower`, Name `Oath to Take No Life`.
    - Type: **Lesser Power**. Casting: **Fire and Forget**. Delivery: **Self**.
    - Effects → right-click → **New** → `PacifistModeMenuEffect`, magnitude 0,
      duration 0.

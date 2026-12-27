@@ -7,10 +7,10 @@ Use disposable characters and manual saves only. Keep your normal
 playthrough out of it. No console commands that change stats or kill
 actors; section I uses one console command that does neither.
 
-**The power** means the lesser power *Pacifist Mode* (Magic → Powers, then
+**The power** means the lesser power *Oath to Take No Life* (Magic → Powers, then
 the shout/power button). **General Stats** is the in-game Journal → General
-Stats → Combat page. **Judged** means: the Pacifist Mode box naming the kill
-appears, followed by the choice box (**Accept the gods' judgement** /
+Stats → Combat page. **Judged** means: the box naming the oath and the kill
+appears, followed by the choice box (**Accept the Divines' judgement** /
 **Forsake the oath**). Unless an item says otherwise, accept, and expect the
 character to die.
 
@@ -44,8 +44,8 @@ without this plugin.
 ## B. Swearing
 
 - [ ] B1. From Save 0: power → **Swear the oath**. The confirmation names
-      Pacifist Mode and speaks of clean hands and a pure oath.
-- [ ] B2. The power now shows "Your oath of peace holds" with six zeros and
+      the oath and speaks of clean hands and a pure oath.
+- [ ] B2. The power now shows "Your Oath to Take No Life holds" with six zeros and
       **Keep the oath** / **Forsake the oath**. **Keep the oath** closes it.
 - [ ] B3. Play two minutes without killing. Nothing happens. Manual save:
       **Save A (oath, zero kills)**.
@@ -74,11 +74,10 @@ follower or summon. Example: lead a wolf to the Riverwood or Whiterun guards.
 ## D. Kill credited to the player
 
 - [ ] D1. From Save A, kill one animal with an ordinary weapon. A box
-      appears that names Pacifist Mode and says you have slain **an
+      appears that names the oath and says you have slain **an
       animal**. Write the delay after the animal's death:
-- [ ] D2. On closing it, the choice box appears once, showing Animals 1 and
-      zero elsewhere.
-- [ ] D3. **Accept the gods' judgement**: the character dies. If it does
+- [ ] D2. On closing it, the choice box appears once.
+- [ ] D3. **Accept the Divines' judgement**: the character dies. If it does
       not die, record what happened instead.
 - [ ] D4. The game reloads a save by itself, as after any death. Write which
       save it loaded. The power there shows the state that save was written
@@ -97,8 +96,7 @@ follower or summon. Example: lead a wolf to the Riverwood or Whiterun guards.
       undead**), a spider or troll (**a creature**). Write the wording seen
       and which General Stats line rose:
 - [ ] D10. From Save A2, kill an animal. Judged in the same way, although
-      the counters were not zero when the oath was sworn. The choice box
-      shows only the kills since the oath.
+      the counters were not zero when the oath was sworn.
 
 ## E. Forsaking from the power
 

@@ -1,9 +1,9 @@
 Scriptname PacifistModeControllerScript extends Quest
 {Pacifist Mode controller. Attach to the start-game-enabled quest PacifistModeQuest.
 
-The player swears an oath of peace with a lesser power. While the oath holds,
+The player swears the Oath to Take No Life with a lesser power. While the oath holds,
 the six kill counters are read with Game.QueryStat. On the first increase the
-player is judged and must choose: accept the gods' judgement and die, or
+player is judged and must choose: accept the Divines' judgement and die, or
 forsake the oath and live. Vanilla Papyrus only: no SKSE, no native plugins.
 
 This script only reads stats. It never changes a stat and never touches saves.}
@@ -13,7 +13,7 @@ This script only reads stats. It never changes a stat and never touches saves.}
 ; ---------------------------------------------------------------------------
 
 Spell Property PacifistModePower Auto
-{Lesser power that opens the Pacifist Mode menu. Granted to the player.}
+{Lesser power, shown in game as Oath to Take No Life. Opens the menu.}
 
 Message Property PacifistModeMenuInactiveMsg Auto
 {Message box, six %.0f counters (current). Button 0 = swear, 1 = not now.}
@@ -22,8 +22,8 @@ Message Property PacifistModeMenuActiveMsg Auto
 {Message box, six %.0f counters (at the oath). Button 0 = keep, 1 = forsake.}
 
 Message Property PacifistModeJudgementMsg Auto
-{Message box, six %.0f kills since the oath. Button 0 = accept judgement
-(die), 1 = forsake the oath (live).}
+{Message box, no counters. Button 0 = accept judgement (die), 1 = forsake
+the oath (live).}
 
 Float Property PollInterval = 1.0 Auto
 {Seconds between checks while the oath holds or a death is pending.}
@@ -211,7 +211,7 @@ Function Swear()
 	RegisterForSingleUpdate(PollInterval)
 	Debug.Trace("PacifistMode: oath sworn, baseline " + Describe(now))
 
-	String text = "Pacifist Mode\n\n"
+	String text = ""
 	If clean
 		text += "You come to this oath with clean hands. No kill is on your record, and yours is a pure oath."
 	ElseIf total == 1
@@ -219,7 +219,7 @@ Function Swear()
 	Else
 		text += "You come to this oath with blood on your hands. " + (total as String) + " kills are on your record. They are not held against the oath, but they are not forgotten."
 	EndIf
-	text += "\n\nYou have sworn an oath of peace. While it holds, the gods will judge you if a kill is recorded as yours. Use this power again to forsake the oath."
+	text += "\n\nYou have sworn the Oath to Take No Life. While it holds, the Divines will judge you if a kill is recorded as yours. Use this power again to forsake the oath."
 	Debug.MessageBox(text)
 EndFunction
 
@@ -235,7 +235,7 @@ Function Forsake()
 
 	UnregisterForUpdate()
 	Debug.Trace("PacifistMode: oath forsaken")
-	Debug.MessageBox("Pacifist Mode\n\nYou have forsaken your oath of peace. Kills will no longer be judged. You may swear again with this power.")
+	Debug.MessageBox("You have forsaken the Oath to Take No Life. Kills will no longer be judged. You may swear again with this power.")
 EndFunction
 
 ; ---------------------------------------------------------------------------
@@ -280,7 +280,7 @@ Function CheckCounters()
 	String slain = DescribeSlain(delta)
 	Debug.Trace("PacifistMode: kill detected, slain " + slain + ", counters " + Describe(now))
 
-	Debug.MessageBox("Pacifist Mode\n\nYou swore an oath of peace, and you have slain " + slain + ".\n\nThe gods have judged you an oathbreaker.")
+	Debug.MessageBox("You swore the Oath to Take No Life, and you have slain " + slain + ".\n\nThe Divines have judged you an oathbreaker.")
 	; Does not return until the box is closed: time is paused in menus.
 	Utility.Wait(0.1)
 	AskJudgement()
@@ -295,16 +295,7 @@ Function AskJudgement()
 	EndIf
 	Asking = True
 
-	Int[] delta = new Int[6]
-	Int i = 0
-	While i < 6
-		If BreakValues && BreakValues.Length == 6
-			delta[i] = BreakValues[i] - BaselineAt(i)
-		EndIf
-		i += 1
-	EndWhile
-
-	Int choice = PacifistModeJudgementMsg.Show(delta[0] as Float, delta[1] as Float, delta[2] as Float, delta[3] as Float, delta[4] as Float, delta[5] as Float)
+	Int choice = PacifistModeJudgementMsg.Show()
 	Asking = False
 
 	If RunState != RUN_JUDGED
@@ -316,7 +307,7 @@ Function AskJudgement()
 		RunState = RUN_INACTIVE
 		UnregisterForUpdate()
 		Debug.Trace("PacifistMode: oath forsaken after judgement")
-		Debug.MessageBox("Pacifist Mode\n\nYou have forsaken your oath of peace and live on as an oathbreaker. Kills will no longer be judged. You may swear again with this power.")
+		Debug.MessageBox("You have forsaken the Oath to Take No Life and live on as an oathbreaker. Kills will no longer be judged. You may swear again with this power.")
 	Else
 		DeathChosen = True
 		LastTickTime = Utility.GetCurrentRealTime()

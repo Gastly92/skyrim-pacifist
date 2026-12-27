@@ -1,5 +1,5 @@
 Scriptname PacifistModeMenuEffectScript extends ActiveMagicEffect
-{Attach to the magic effect of the Pacifist Mode lesser power. Opens the
+{Attach to the magic effect of the Oath to Take No Life lesser power. Opens the
 controller's menu when the player uses the power.}
 
 PacifistModeControllerScript Property Controller Auto
