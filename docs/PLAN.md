@@ -235,6 +235,47 @@ An idea to settle later, not part of the controller PR. Nothing is built.
   whether it should count against a "no outside help" reading of the
   zero-kill campaign.
 
+## Undecided: more oaths, each with its own blessing
+
+The maintainer's idea (2026-12-27), recorded to settle later. Nothing is
+built and nothing here is agreed beyond the idea itself. It is not
+permission to implement.
+
+- The mod could offer several oaths, not only the Oath to Take No Life.
+  The maintainer's example: an **oath to commit no crime**. Each oath
+  would grant its own abilities later.
+- This would turn the "Optional challenges, off by default" above (crime,
+  weapons, crafting) from settings into oaths of their own, sworn and
+  forsaken like the first, and it gives the blessing idea above one
+  blessing per oath.
+- A crime oath could use the same method as the kill oath: read counters
+  with `Game.QueryStat` and compare against the values at swearing. The
+  crime bullet above lists the candidate counters and what must be
+  verified first (witnessed and unwitnessed crimes, bounty payment,
+  quest-driven bounties). None of that has been tested.
+
+Open questions for the maintainer:
+
+- [ ] **O1.** Which oaths, beyond no kills and no crime?
+- [ ] **O2.** Are oaths independent (hold any combination, break one and
+  keep the others), or tiers of one vow?
+- [ ] **O3.** What happens when a different oath is broken: the same
+  choice between death and forsaking, or something milder for a lesser
+  oath?
+- [ ] **O4.** What each oath's blessing is, and whether holding several
+  oaths gives more than the sum.
+- [ ] **O5.** One power with a menu of oaths, or one power per oath?
+
+Notes for whoever designs it:
+
+- The controller currently holds one state and one baseline. Several
+  oaths need that per oath; the single polling loop can stay.
+- The rule that nothing the mod does may raise a kill counter (see
+  [PROTECTED.md](PROTECTED.md)) would have an equivalent for each oath:
+  the mod must never cause what the oath forbids.
+- Order of work is not decided. The Protected-enemies milestone is
+  currently next.
+
 ## v2: expand the play style
 
 After v1 proves the route, consider nonlethal weapons and skills (restraint,

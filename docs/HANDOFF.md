@@ -36,7 +36,9 @@ Other work, none started and none agreed in detail:
   Scripted-scene items J1 and J2 are wanted before any public release.
 - The blessing for oath holders: an idea only, recorded in the plan. Do
   not build it without a design from the maintainer.
-- Optional crime and weapon rules.
+- Optional crime and weapon rules. The maintainer has since raised the
+  idea of making these separate oaths, each with its own blessing: see
+  "Undecided: more oaths" in the [plan](PLAN.md). An idea only.
 - Xbox build and packaging. It must decide whether to blank the Windows
   user and computer names that the compiler writes into each `.pex`.
 
