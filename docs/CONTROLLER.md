@@ -79,8 +79,10 @@ records as the player's gets the player struck dead.
   simply attempted again each interval until the player is dead. The
   attempt is `Kill()` alone and changes nothing if it fails, so forsaking
   during the wait leaves the character unharmed. (An earlier backup that
-  also damaged Health was removed after review on 2026-12-27; that change
-  is **not yet recompiled or retested**.)
+  also damaged Health was removed after review on 2026-12-27. The
+  maintainer recompiled and reported the kill-and-accept check as good;
+  whether the optional forsake-while-Essential check was also run was not
+  stated.)
 - **No death without an answer in this session:** Loading a save in the
   Judged state asks the choice again, whatever was answered before the save
   was made. A kill recorded just before a save was written is judged on
