@@ -579,14 +579,44 @@ Function TestFinish(Actor akTarget, Bool abBleeding, Float afHealth)
 		how = "in bleedout"
 	EndIf
 
+	; Measured on b38badc: a plain Kill() does not kill Alduin while he is
+	; Protected and in bleedout. So this build clears Protected on the base
+	; at that moment, waits to see whether the allies finish him unaided,
+	; calls Kill() only if they do not, and then sets Protected back.
+	ActorBase targetBase = akTarget.GetActorBase()
 	Int[] before = ReadCounters()
-	TestNote("Oath test: enemy down (" + how + ", health " + (afHealth as Int) + "). Calling Kill.")
+	TestNote("Oath test: enemy down (" + how + ", health " + (afHealth as Int) + "). Clearing Protected.")
 
-	akTarget.Kill()
-	Utility.Wait(1.0)
+	Bool cleared = False
+	Bool deadUnaided = False
+	Bool killCalled = False
+	Bool restored = False
+
+	If targetBase.IsProtected() && !targetBase.IsEssential() && !akTarget.IsEssential()
+		targetBase.SetProtected(False)
+		cleared = True
+	EndIf
+
+	; Step 1: with Protected cleared, do the allies finish him by themselves?
+	Utility.Wait(5.0)
+	deadUnaided = akTarget.IsDead()
+
+	; Step 2: if not, one Kill() call.
+	If !deadUnaided && RunState == RUN_ACTIVE
+		akTarget.Kill()
+		killCalled = True
+		Utility.Wait(1.0)
+	EndIf
 
 	Bool dead = akTarget.IsDead()
 	Int[] after = ReadCounters()
+
+	; Put Protected back, unless something made the base Essential or
+	; Protected again in the meantime. SetProtected(true) would clear Essential.
+	If cleared && !targetBase.IsEssential() && !targetBase.IsProtected()
+		targetBase.SetProtected(True)
+		restored = True
+	EndIf
 
 	Bool changed = False
 	Int i = 0
@@ -599,7 +629,11 @@ Function TestFinish(Actor akTarget, Bool abBleeding, Float afHealth)
 
 	String text = "Oath test result\n\n"
 	text += "Enemy " + akTarget.GetFormID() + " was down: " + how + ".\n"
-	text += "Dead one second after the Kill call: " + YesNo(dead) + ".\n\n"
+	text += "Protected cleared: " + YesNo(cleared) + ".\n"
+	text += "Dead 5 seconds later, no kill call: " + YesNo(deadUnaided) + ".\n"
+	text += "Kill call made: " + YesNo(killCalled) + ".\n"
+	text += "Dead at the end: " + YesNo(dead) + ".\n"
+	text += "Protected set back: " + YesNo(restored) + ".\n\n"
 	text += "Before: " + Describe(before) + "\n\n"
 	text += "After: " + Describe(after) + "\n\n"
 	If changed
