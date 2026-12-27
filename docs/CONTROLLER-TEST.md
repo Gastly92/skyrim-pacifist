@@ -186,9 +186,12 @@ throwaway copy and do not keep the saves.
 
 ## Results so far (2026-12-26)
 
-Maintainer's PC, Steam, Skyrim Special Edition 1.7.104.0.8, `Skyrim.esm`
-and `Update.esm` plus `PacifistMode.esp`; the Alduin experiment files were
-moved out of `Data` first. Disposable level 1 character near Riverwood, on
+Maintainer's PC, Steam, Skyrim Special Edition 1.7.104.0.8, with
+`PacifistMode.esp` enabled; the Alduin experiment files were moved out of
+`Data` first. The Survival Mode Creation is present (its hunger popup
+appeared); the full list of installed Creations has not been recorded
+yet. The plugin itself was built against `Skyrim.esm` and `Update.esm`
+only. Disposable level 1 character near Riverwood, on
 a save that predates the plugin. Reported by the maintainer with photos.
 The run is still in progress; anything not listed has not been run.
 
@@ -207,6 +210,10 @@ The run is still in progress; anything not listed has not been run.
 | D7 / B4 swear again with 3 kills: "blood on your hands", 3 kills; menu shows 3 at swearing | Passed |
 | D10 kill under that oath: choice box shows only the 1 kill since swearing; accept, die, reload Save A | Passed |
 | G1, G3 after a death reload, oath holds and a new kill is judged | Passed |
+
+One crash to desktop occurred after these tests, while the game sat for
+about ten hours on a Survival Mode hunger popup. Cause not investigated;
+no mod box was on screen and nothing was in progress.
 
 Not yet run: C (kill not credited to the player), E (forsaking from the
 power), F (duplicates), G4–G5 (Save 0, quit to desktop), H, I, J, K.
