@@ -10,6 +10,7 @@ include the Alduin patch or the optional crime and weapon rules.
 | --- | --- |
 | Papyrus sources in [`papyrus/`](../papyrus) | **Compiled without errors or changes** in the Special Edition Creation Kit on 2026-12-26. |
 | `PacifistMode.esp` | Built on the maintainer's PC from the steps below and committed as [`Data/PacifistMode.esp`](../Data/PacifistMode.esp). It is the tested build with the current wording. Masters: `Skyrim.esm`, `Update.esm`. |
+| Compiled scripts (`.pex`) | **Not in the repository**, by choice. They are build outputs: compile the three sources as in section 3. The compiler also stamps each `.pex` with the builder's Windows user and computer name, so decide whether to blank those before publishing a release package, which must include the `.pex` files. |
 | Runtime behavior on PC | **Core behavior tested and passing** on game version 1.7.104.0.8; some edge cases not yet run. See [results so far](CONTROLLER-TEST.md#results-so-far-2026-12-26). |
 | Xbox | **Not built, not tested.** The scripts use only vanilla calls, so nothing in them is known to be PC-only. That is a design claim, not a test result. |
 

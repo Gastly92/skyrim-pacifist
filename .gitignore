@@ -1,0 +1,2 @@
+# Compiled Papyrus scripts are rebuilt from papyrus/*.psc (see docs/CONTROLLER.md).
+*.pex
