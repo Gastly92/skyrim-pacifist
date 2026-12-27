@@ -240,8 +240,8 @@ Found on 2026-12-27: after accepting and dying, switching to another
 window before the game reloaded and then back showed the choice box
 again. Either answer did nothing and the reload went ahead. Cause: the
 real-time gap check read the pause as a possible load. Harmless, but
-confusing. The script now does not ask while the player is dead; **that
-change is not yet recompiled or retested**.
+confusing. The script now does not ask while the player is dead. The
+maintainer recompiled and reported it working correctly the same day.
 
 Not observed: a pending death carried out automatically, with no further
 question, when the game itself lifts the player's invulnerability. Every
