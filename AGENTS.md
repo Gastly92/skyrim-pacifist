@@ -1,8 +1,9 @@
 # skyrim-pacifist
 
 A vanilla Papyrus mod for Skyrim Special
-Edition. Start with [README.md](README.md)
-and [docs/PLAN.md](docs/PLAN.md).
+Edition. Start with
+[docs/HANDOFF.md](docs/HANDOFF.md), then
+[docs/PLAN.md](docs/PLAN.md).
 
 - Follow [REVIEWING.md](REVIEWING.md) for
   all pull request work:
