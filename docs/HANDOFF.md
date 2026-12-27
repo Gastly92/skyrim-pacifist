@@ -19,13 +19,16 @@ written anywhere else. Updated 2026-12-27.
 
 ## Next step
 
-**Milestone 3: the Alduin compatibility patch.** Not started. Start from
-[PLAN.md](PLAN.md) ("Main-quest compatibility") and the experiment results
-in [FIRST-PC-SESSION.md](FIRST-PC-SESSION.md). In short: the experiment
-cleared Alduin's Protected status in the `MQ305` stage 120 fragment; the
-milestone turns that into a reviewed patch and then checks that the oath
-stays in force through the finale. Confirm the scope with the maintainer
-before writing anything.
+**Milestone 3: remove Protected from enemies while the oath holds.** Not
+started. The direction, the maintainer's decisions, the evidence and a
+proposed implementation are in [PROTECTED.md](PROTECTED.md). Read it
+before anything else. The implementation sketch there is not agreed in
+detail: confirm it with the maintainer before building.
+
+This replaces the Alduin-only patch that earlier documents name as the
+next milestone. Alduin is now the first test case of the general rule, not
+a patch of his own. The edited `MQ305` fragment from the experiment is not
+to be shipped.
 
 Other work, none started and none agreed in detail:
 

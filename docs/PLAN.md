@@ -185,6 +185,11 @@ SKSE-extended source folder.
    recorded as passed on that build. Sections H, J and K, parts of I, and
    Xbox remain unverified. Optional crime and stat rules are not
    started.
+   > **Direction changed (2026-12-27, maintainer's decision).** Item 3
+   > below is replaced by one general rule: while the oath holds,
+   > Protected is removed from enemies, built into the existing plugin.
+   > No quest-by-quest patches. See [PROTECTED.md](PROTECTED.md).
+
 3. **Main-quest compatibility:** Keep changes in reviewable, quest-specific
    commits. Test ordinary, protected and essential actors, protected aliases,
    and non-pacifist progression with Pacifist Mode off. Test the supported
