@@ -60,9 +60,10 @@ milestone; the decisions that led to it are P10 to P16 in
 - **The oath is not broken by it.** While the kill is made and
   corrected, the controller's counter check stands aside. The count is
   taken back only if the target is dead, the game names the player as its
-  killer, and the six counters together rose by exactly one. Otherwise
-  nothing is taken back and the oath judges what it finds. So a player who
-  makes a kill of their own in the same moment is judged.
+  killer, and the script can say which counter holds it: the only one that
+  rose or, if several rose, the one for the target's own kind. At most one
+  count is taken. A player who makes a kill of their own in the same
+  moment has that count left over and is judged.
 - **A save in the middle.** The load itself corrects nothing. The script
   that was making the kill is expected to be stored in the save and to
   carry on from the same line. If it does not, the kill is given up after
@@ -91,7 +92,7 @@ Limits:
   effect; passes the struck actor to the controller.
 - `PacifistModeControllerScript`: three new optional properties (the
   power and two messages); `GrantMercy`, `CanReceiveMercy`,
-  `FindSingleRise`, `AbandonMercy`, `WaitForMercy`, `SyncMercyPower`;
+  `FindMercyRise`, `KindOf`, `AbandonMercy`, `WaitForMercy`, `SyncMercyPower`;
   `CheckCounters` stands aside while a mercy kill is in flight and repeats
   a reading that one overlapped; the oath menu waits for one to finish;
   the power is synced on init, load, swearing, forsaking and judgement.
@@ -320,7 +321,10 @@ mercy kills the protected wolf. Oath sworn, all six counters 0 before.
   counts were already there (`rise -2, count taken back False`). Nothing
   was taken back, and the player was judged for "an animal, one of the
   undead" (ScreenShot32). **The mercy's own count stayed on the record**
-  (Animals 1, Undead 1); see decision P17.
+  (Animals 1, Undead 1, ScreenShot33). The maintainer called this a bug,
+  and it breaks the rule in P13. The controller now takes back the count
+  of the target's own kind. That change is not compiled or tested; this
+  run must be repeated on it.
 - The maintainer found "an animal, one of the undead" wrong to read. The
   judgement text now joins the last item with "and". Not compiled yet.
 - Which of the two happens depends on timing, not on the kind.

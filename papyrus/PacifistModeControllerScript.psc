@@ -59,7 +59,7 @@ Int Property RUN_JUDGED = 2 AutoReadOnly     ; a kill was recorded; awaiting the
 Int Property MERCY_MAX_TICKS = 10 AutoReadOnly ; a mercy kill still open after this is given up
 
 Int Property RISE_NONE = -1 AutoReadOnly      ; no counter rose
-Int Property RISE_UNCLEAR = -2 AutoReadOnly   ; more than one count was added
+Int Property RISE_UNCLEAR = -2 AutoReadOnly   ; several counters rose and none is known to be the target's
 
 Int Property SMITE_ISSUED = 0 AutoReadOnly    ; Kill() was called
 Int Property SMITE_PROTECTED = 1 AutoReadOnly ; not attempted: a protection flag is set
@@ -464,10 +464,9 @@ EndFunction
 ; back at once (measured on 2eaa825), so the oath is not broken by it.
 ;
 ; It is taken back only if the target is dead, the game names the player as its
-; killer, and the six counters together rose by exactly one. Otherwise nothing
-; is changed and CheckCounters judges what it finds. If a kill of the player's
-; own lands in the same moment, either the rise is not exactly one, or one count
-; is left over after the correction. Both are judged.
+; killer, and FindMercyRise can say which counter holds it. Never more than one
+; count is taken. If a kill of the player's own lands in the same moment, that
+; count is left over after the correction, and CheckCounters judges it.
 Function GrantMercy(Actor akTarget)
 	If MercyRunning
 		Return
@@ -480,7 +479,9 @@ Function GrantMercy(Actor akTarget)
 	Actor player = Game.GetPlayer()
 	Bool allowed = RunState == RUN_ACTIVE && CanReceiveMercy(akTarget, player)
 	Int[] before
+	Int kind = -1
 	If allowed
+		kind = KindOf(akTarget)
 		before = ReadCounters()
 	EndIf
 
@@ -518,7 +519,7 @@ Function GrantMercy(Actor akTarget)
 			If tries > 0
 				Utility.Wait(0.2)
 			EndIf
-			rise = FindSingleRise(before, ReadCounters())
+			rise = FindMercyRise(before, ReadCounters(), kind)
 			tries += 1
 		EndWhile
 	EndIf
@@ -533,7 +534,7 @@ Function GrantMercy(Actor akTarget)
 		MercyCounting = False
 		MercyRunning = False
 	EndIf
-	Debug.Trace("PacifistMode: mercy on " + akTarget + ", dead " + dead + ", killer " + killer + ", rise " + rise + ", count taken back " + taken + ", before " + beforeText)
+	Debug.Trace("PacifistMode: mercy on " + akTarget + ", dead " + dead + ", killer " + killer + ", kind " + kind + ", rise " + rise + ", count taken back " + taken + ", before " + beforeText)
 
 	If dead
 		If PacifistModeMercyGrantedMsg
@@ -564,23 +565,69 @@ Bool Function CanReceiveMercy(Actor akTarget, Actor akPlayer)
 	Return True
 EndFunction
 
-; The index of the one counter that rose, if the six together rose by exactly
-; one. RISE_NONE if nothing rose, RISE_UNCLEAR if more than one count was added.
-Int Function FindSingleRise(Int[] aiBefore, Int[] aiAfter)
+; The index of the counter that holds the mercy kill's count.
+; One counter rose: that one, by however much. Several rose, because the player
+; made another kill in the same moment: the one for the target's own kind.
+; Then at least one count is left after the correction, so it is judged.
+; RISE_NONE if nothing rose, RISE_UNCLEAR if the target's kind does not settle it.
+Int Function FindMercyRise(Int[] aiBefore, Int[] aiAfter, Int aiKind)
 	Int found = RISE_NONE
-	Int total = 0
+	Int counters = 0
 	Int i = 0
 	While i < 6
 		If aiAfter[i] > aiBefore[i]
-			total += aiAfter[i] - aiBefore[i]
+			counters += 1
 			found = i
 		EndIf
 		i += 1
 	EndWhile
-	If total > 1
-		Return RISE_UNCLEAR
+	If counters <= 1
+		Return found
 	EndIf
-	Return found
+	If aiKind >= 0 && aiAfter[aiKind] > aiBefore[aiKind]
+		Return aiKind
+	EndIf
+	Return RISE_UNCLEAR
+EndFunction
+
+; Which counter a kill of this actor should raise, from the ActorType keywords
+; in Skyrim.esm. Most kinds also carry ActorTypeCreature, so that one counts only
+; when it stands alone. -1 if none or several fit (vampires, dremora).
+Int Function KindOf(Actor akTarget)
+	Int found = -1
+	Int matches = 0
+	If HasType(akTarget, 0x00013794)     ; ActorTypeNPC
+		found = 0
+		matches += 1
+	EndIf
+	If HasType(akTarget, 0x00013798)     ; ActorTypeAnimal
+		found = 1
+		matches += 1
+	EndIf
+	If HasType(akTarget, 0x00013796)     ; ActorTypeUndead
+		found = 3
+		matches += 1
+	EndIf
+	If HasType(akTarget, 0x00013797)     ; ActorTypeDaedra
+		found = 4
+		matches += 1
+	EndIf
+	If HasType(akTarget, 0x0001397A)     ; ActorTypeDwarven
+		found = 5
+		matches += 1
+	EndIf
+	If matches == 1
+		Return found
+	EndIf
+	If matches == 0 && HasType(akTarget, 0x00013795)     ; ActorTypeCreature
+		Return 2
+	EndIf
+	Return -1
+EndFunction
+
+Bool Function HasType(Actor akTarget, Int aiKeywordID)
+	Keyword type = Game.GetForm(aiKeywordID) as Keyword
+	Return type && akTarget.HasKeyword(type)
 EndFunction
 
 ; Gives up a mercy kill whose thread has not finished. Changes no stat. If the

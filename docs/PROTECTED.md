@@ -144,11 +144,12 @@ The scan script and its full output are on the maintainer's PC in
     for followers' kills too, so it narrows the case and does not settle
     it.
 
-  - **When both kills are seen at once, neither is taken back.** Measured
-    on `abae90f`: the player is judged for the real kill, and the mercy's
-    count also stays on the record. That is an exception to "nothing the
-    mod does may leave a kill counter raised", and it happens only when
-    the player has broken the oath in the same moment.
+  - **When both kills are seen at once.** On `abae90f` neither was taken
+    back, so the mercy's count stayed on the record. The maintainer called
+    that a bug. The script now takes back one count of the target's own
+    kind (not tested yet). What is left: a target whose kind is not clear
+    from its keywords (vampires, dremora) while a kill of another kind
+    lands in the same moment. Then both stay, and the player is judged.
 
   Two same-moment kills were tested and both were judged; late credit was
   not seen. See M6 in [MERCY.md](MERCY.md).
