@@ -12,8 +12,9 @@ with a script kill in the player's name and then takes back the one kill count
 that added (decision P13 in docs/PROTECTED.md).
 
 This script never touches saves. It reads stats, and changes one in a single
-place only: TakeBackMercyCount lowers by one a kill counter that this
-script's own mercy kill has just raised.}
+place only: GrantMercy lowers by one the kill counter that its own kill has
+just raised, and only when that kill can be told apart from any other. When
+in doubt it changes nothing, and the oath judges the count.}
 
 ; ---------------------------------------------------------------------------
 ; Properties filled in the Creation Kit
@@ -55,6 +56,11 @@ Int Property RUN_INACTIVE = 0 AutoReadOnly   ; no oath
 Int Property RUN_ACTIVE = 1 AutoReadOnly     ; oath holds
 Int Property RUN_JUDGED = 2 AutoReadOnly     ; a kill was recorded; awaiting the choice or the death
 
+Int Property MERCY_MAX_TICKS = 10 AutoReadOnly ; a mercy kill still open after this is given up
+
+Int Property RISE_NONE = -1 AutoReadOnly      ; no counter rose
+Int Property RISE_UNCLEAR = -2 AutoReadOnly   ; more than one count was added
+
 Int Property SMITE_ISSUED = 0 AutoReadOnly    ; Kill() was called
 Int Property SMITE_PROTECTED = 1 AutoReadOnly ; not attempted: a protection flag is set
 Int Property SMITE_ABORTED = 2 AutoReadOnly   ; not attempted: no approval, wrong state, or already dead
@@ -82,7 +88,10 @@ Bool MenuBusy = False       ; the menu function is running
 Bool MercyRunning           ; GrantMercy is running
 Bool MercyCounting          ; a mercy kill is being made and its count is not
                             ; yet taken back. CheckCounters stands aside.
-Int[] MercyBefore           ; counters read just before the mercy kill
+Int MercyEpoch              ; goes up when a mercy kill starts or is given up.
+                            ; A counter reading that spans a change is not
+                            ; used, and a given-up kill can correct nothing.
+Int MercyTicks              ; polling ticks the current mercy kill has taken
 
 ; Counter order used by every array in this script:
 ;   0 People Killed      1 Animals Killed     2 Creatures Killed
@@ -129,6 +138,15 @@ EndEvent
 
 Event OnUpdate()
 	; The single polling loop. Reschedule() is the only place that registers.
+	If MercyCounting
+		; Normally over within a few ticks. If the thread that was doing it
+		; is gone, give up without touching any stat, so that the oath is
+		; not left unwatched.
+		MercyTicks += 1
+		If MercyTicks >= MERCY_MAX_TICKS
+			AbandonMercy()
+		EndIf
+	EndIf
 	If RunState == RUN_ACTIVE
 		CheckCounters()
 	ElseIf RunState == RUN_JUDGED && Waiting
@@ -150,16 +168,16 @@ Function HandleGameLoaded()
 	SmiteApproved = False
 	Asking = False
 	MenuBusy = False
-	MercyRunning = False
+	; A save can be written while a mercy kill is in flight. Its thread is
+	; stored in the save with it and carries on from the same line, so
+	; nothing is corrected here: this function cannot know how far it got.
+	; If the thread does not come back, OnUpdate gives the kill up and any
+	; raised counter is judged.
+	If !MercyCounting
+		MercyRunning = False
+	EndIf
 
 	GrantPower()
-
-	; A save written in the moment between a mercy kill and its correction
-	; carries the raised counter. Take it back before anything is judged.
-	If MercyCounting
-		TakeBackMercyCount()
-		MercyCounting = False
-	EndIf
 
 	SyncMercyPower(False)
 
@@ -181,7 +199,7 @@ EndFunction
 ; state needs the loop.
 Function Reschedule()
 	UnregisterForUpdate()
-	If RunState == RUN_ACTIVE || (RunState == RUN_JUDGED && Waiting)
+	If RunState == RUN_ACTIVE || (RunState == RUN_JUDGED && Waiting) || MercyCounting
 		RegisterForSingleUpdate(PollInterval)
 	EndIf
 EndFunction
@@ -195,6 +213,7 @@ Function OpenMenu()
 		Return
 	EndIf
 	MenuBusy = True
+	WaitForMercy()
 
 	Int[] shown
 	Int choice
@@ -269,6 +288,7 @@ EndFunction
 ; Forsaking from the power's menu, while the oath holds.
 Function Forsake()
 	; A kill made under the oath is judged before the oath can be dropped.
+	WaitForMercy()
 	CheckCounters()
 
 	If RunState != RUN_ACTIVE
@@ -294,14 +314,21 @@ Function CheckCounters()
 		Return
 	EndIf
 
-	Int[] now = ReadCounters()
-
 	; ReadCounters calls into Game, so another thread may have run meanwhile.
 	; Check the state again, then decide and latch without any outside call.
-	; A reading taken while a mercy kill was in flight is thrown away.
-	If RunState != RUN_ACTIVE || MercyCounting
-		Return
-	EndIf
+	; A mercy kill may even have started and finished during the six reads,
+	; so a reading that spans a change of MercyEpoch is taken again.
+	Int[] now
+	Int epoch
+	Bool steady = False
+	While !steady
+		epoch = MercyEpoch
+		now = ReadCounters()
+		If RunState != RUN_ACTIVE || MercyCounting
+			Return
+		EndIf
+		steady = MercyEpoch == epoch
+	EndWhile
 
 	Bool increased = False
 	Int[] delta = new Int[6]
@@ -435,6 +462,12 @@ EndFunction
 ; a protection that only a kill in the player's name gets past (measured on
 ; 79991ad and 22f3cf4). The kill adds one to a kill counter; that one is taken
 ; back at once (measured on 2eaa825), so the oath is not broken by it.
+;
+; It is taken back only if the target is dead, the game names the player as its
+; killer, and the six counters together rose by exactly one. Otherwise nothing
+; is changed and CheckCounters judges what it finds. If a kill of the player's
+; own lands in the same moment, either the rise is not exactly one, or one count
+; is left over after the correction. Both are judged.
 Function GrantMercy(Actor akTarget)
 	If MercyRunning
 		Return
@@ -460,30 +493,47 @@ Function GrantMercy(Actor akTarget)
 		EndIf
 		Return
 	EndIf
-	MercyBefore = before
 	String beforeText = Describe(before)
+	MercyEpoch += 1
+	Int epoch = MercyEpoch
+	MercyTicks = 0
 	MercyCounting = True
 	akTarget.Kill(player)
 
-	; Wait for the death, at most about two seconds.
+	; Wait for the death, at most about three seconds.
 	Int tries = 0
-	While tries < 10 && !akTarget.IsDead()
+	While tries < 15 && !akTarget.IsDead()
 		Utility.Wait(0.2)
 		tries += 1
 	EndWhile
 	Bool dead = akTarget.IsDead()
+	Actor killer = akTarget.GetKiller()
 
-	; Take back the one count the kill added. If the enemy is dead but no
-	; counter shows it yet, look once more shortly after.
-	Bool taken = TakeBackMercyCount()
-	If dead && !taken
-		Utility.Wait(0.5)
-		taken = TakeBackMercyCount()
+	; Find the one counter this kill raised, waiting up to about a second
+	; for the game to count it.
+	Int rise = RISE_NONE
+	If dead && killer == player
+		tries = 0
+		While tries < 5 && rise == RISE_NONE
+			If tries > 0
+				Utility.Wait(0.2)
+			EndIf
+			rise = FindSingleRise(before, ReadCounters())
+			tries += 1
+		EndWhile
 	EndIf
-	MercyCounting = False
-	MercyRunning = False
 
-	Debug.Trace("PacifistMode: mercy on " + akTarget + ", dead " + dead + ", count taken back " + taken + ", before " + beforeText)
+	; Take it back, unless this kill was given up in the meantime.
+	Bool taken = False
+	If rise >= 0 && MercyCounting && MercyEpoch == epoch
+		Game.IncrementStat(CounterName(rise), -1)
+		taken = True
+	EndIf
+	If MercyEpoch == epoch
+		MercyCounting = False
+		MercyRunning = False
+	EndIf
+	Debug.Trace("PacifistMode: mercy on " + akTarget + ", dead " + dead + ", killer " + killer + ", rise " + rise + ", count taken back " + taken + ", before " + beforeText)
 
 	If dead
 		If PacifistModeMercyGrantedMsg
@@ -514,26 +564,43 @@ Bool Function CanReceiveMercy(Actor akTarget, Actor akPlayer)
 	Return True
 EndFunction
 
-; The only place this script changes a stat. Lowers by one the first kill
-; counter that stands above its value from just before the mercy kill, and
-; returns whether it did. Never lowers more than one count per call, and
-; nothing at all unless a mercy kill is in flight.
-Bool Function TakeBackMercyCount()
-	If !MercyCounting || !MercyBefore || MercyBefore.Length != 6
-		Return False
-	EndIf
-	Int[] now = ReadCounters()
+; The index of the one counter that rose, if the six together rose by exactly
+; one. RISE_NONE if nothing rose, RISE_UNCLEAR if more than one count was added.
+Int Function FindSingleRise(Int[] aiBefore, Int[] aiAfter)
+	Int found = RISE_NONE
+	Int total = 0
 	Int i = 0
 	While i < 6
-		If now[i] > MercyBefore[i]
-			Game.IncrementStat(CounterName(i), -1)
-			; So that a second call cannot take the same count back twice.
-			MercyBefore[i] = now[i]
-			Return True
+		If aiAfter[i] > aiBefore[i]
+			total += aiAfter[i] - aiBefore[i]
+			found = i
 		EndIf
 		i += 1
 	EndWhile
-	Return False
+	If total > 1
+		Return RISE_UNCLEAR
+	EndIf
+	Return found
+EndFunction
+
+; Gives up a mercy kill whose thread has not finished. Changes no stat. If the
+; thread turns up later, the new MercyEpoch keeps it from correcting anything.
+Function AbandonMercy()
+	MercyEpoch += 1
+	MercyCounting = False
+	MercyRunning = False
+	MercyTicks = 0
+	Debug.Trace("PacifistMode: unfinished mercy given up, nothing taken back")
+EndFunction
+
+; Lets a mercy kill in flight finish before the menu reads or changes the oath.
+; Bounded: OnUpdate gives an unfinished one up after MERCY_MAX_TICKS.
+Function WaitForMercy()
+	Int tries = 0
+	While MercyCounting && tries < 75
+		Utility.Wait(0.2)
+		tries += 1
+	EndWhile
 EndFunction
 
 ; Gives the mercy power while the oath holds and takes it away otherwise.

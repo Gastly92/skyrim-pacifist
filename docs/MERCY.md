@@ -7,9 +7,13 @@ milestone; the decisions that led to it are P10 to P16 in
 
 ## Status
 
-- **Built, compiled and partly tested on the maintainer's PC**
+- **Controller `2acc0eb` was compiled and tested on the maintainer's PC**
   (2026-12-28). It worked on a quest-protected wolf and on Alduin. See
   "Results" for what was run, on which commit, and what was not.
+- **The controller has changed since, after review, and the new version is
+  not compiled and not tested.** It is stricter about which count it takes
+  back. The results on `2acc0eb` do not carry over: M3 and M4 must be run
+  again on the new version, then M5, then M6.
 - What it rests on was first measured on the PC with throwaway test builds
   (branch `experiment/bleedout-finish`), on a wolf protected only by a
   quest alias:
@@ -47,12 +51,16 @@ milestone; the decisions that led to it are P10 to P16 in
   someone it cannot act on. Both notes are Message records, so they can
   be translated.
 - **The oath is not broken by it.** While the kill is made and
-  corrected, the controller's counter check stands aside. If the player
-  made a kill of their own in that same moment, only one count is taken
-  back and the other is judged as usual.
-- **A save in the middle.** If a save is written between the kill and
-  the correction, the correction is made when that save loads, before
-  anything is judged.
+  corrected, the controller's counter check stands aside. The count is
+  taken back only if the target is dead, the game names the player as its
+  killer, and the six counters together rose by exactly one. Otherwise
+  nothing is taken back and the oath judges what it finds. So a player who
+  makes a kill of their own in the same moment is judged.
+- **A save in the middle.** The load itself corrects nothing. The script
+  that was making the kill is expected to be stored in the save and to
+  carry on from the same line. If it does not, the kill is given up after
+  about ten seconds, nothing is taken back, and a raised counter is judged.
+  Not tested.
 
 Limits:
 
@@ -61,6 +69,12 @@ Limits:
 - The game still regards the player as the killer in every way other
   than the counter. For a hostile enemy that is not expected to matter;
   it is not measured.
+- Vanilla Papyrus does not say which death raised a counter. If the game
+  counted **nothing** for the mercy kill, and the player's own kill raised
+  a counter by one within the same few seconds, that count would be taken
+  back wrongly. This is not known to happen: every mercy kill measured so
+  far was counted. Whether to accept it is decision P17 in
+  [PROTECTED.md](PROTECTED.md).
 - Only the six kill counters are corrected. If such a kill moves any
   other statistic, that is not undone.
 
@@ -70,11 +84,12 @@ Limits:
   effect; passes the struck actor to the controller.
 - `PacifistModeControllerScript`: three new optional properties (the
   power and two messages); `GrantMercy`, `CanReceiveMercy`,
-  `TakeBackMercyCount`, `SyncMercyPower`; `CheckCounters` stands aside
-  while a mercy kill is in flight; the power is synced on init, load,
-  swearing, forsaking and judgement. `TakeBackMercyCount` is the only
-  place the mod changes a stat, and it lowers at most one count that a
-  mercy kill in flight has just added.
+  `FindSingleRise`, `AbandonMercy`, `WaitForMercy`, `SyncMercyPower`;
+  `CheckCounters` stands aside while a mercy kill is in flight and repeats
+  a reading that one overlapped; the oath menu waits for one to finish;
+  the power is synced on init, load, swearing, forsaking and judgement.
+  `GrantMercy` is the only place the mod changes a stat, by one at most
+  for each mercy kill.
 - If the three new properties are left empty the oath behaves exactly as
   before.
 
@@ -187,6 +202,22 @@ the wolf rig's help.
       him: he dies and the ending plays.
 - [ ] No judgement; kill counters unchanged from before the fight.
       Screenshots before and after.
+
+### M6. Only its own count is taken back
+
+Added after review. Disposable saves only. Most of these need a test
+script to get the timing right; it is not written yet.
+
+- [ ] A mercy that fails while the player makes a real kill: judged.
+- [ ] A mercy that works while the player kills the same kind of
+      creature: judged.
+- [ ] The same with a different kind: judged.
+- [ ] A save written before the target dies, after it dies but before the
+      correction, and after the correction, each loaded: no counter ends
+      up lower than the player's own kills. Repeat one with a real kill
+      in the same moment: judged.
+- [ ] The counters are read by the loop while a mercy kill runs: not
+      judged. A real kill afterwards: judged.
 
 ## Results
 

@@ -120,11 +120,24 @@ The scan script and its full output are on the maintainer's PC in
 
 - **Built, 2026-12-28.** Oathkeeper's Mercy is written on branch
   `feature/oathkeepers-mercy`; design, Creation Kit steps and test
-  checklist are in [MERCY.md](MERCY.md). Not compiled, not tested. On
-  the open point in P15, the maintainer chose **both** corner notes
+  checklist are in [MERCY.md](MERCY.md). Controller `2acc0eb` passed M3
+  to M5 (a quest-protected wolf, a real kill, Alduin). It has since been
+  changed after review; that version is not compiled or tested. Also not
+  tested on any version: a person as the target, quests that need the
+  player to be the killer, a kill in the same moment, and a save written
+  mid-kill. On the open point in P15, the maintainer chose **both** corner notes
   (on success and on refusal). The maintainer's "both" did not clearly
   answer P16's order; the power was built first as the recommended
   default, with its text as Message records.
+- [ ] **P17. Accept the one case the correction cannot tell apart?**
+  Vanilla Papyrus does not say which death raised a counter. The mod takes
+  a count back only when its target died, the player is named as the
+  killer, and exactly one count was added. One case is left: the game
+  counts nothing for the mercy kill, and the player's own kill adds one
+  within the same few seconds. That count would be taken back wrongly.
+  It is not known to happen. (a) Accept it as a documented limit;
+  (b) do not accept it, which means giving up taking the count back, and
+  with it the power. Recommendation: (a). Blocks: merging the power.
 - [ ] **P16. Translation support for the mod's text.** Decided by the
   maintainer on 2026-12-28: the mod should definitely support
   translation. That means player-facing text lives in Message records
