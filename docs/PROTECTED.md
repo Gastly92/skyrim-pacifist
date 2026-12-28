@@ -117,7 +117,26 @@ The scan script and its full output are on the maintainer's PC in
 
 ## Open decisions for the maintainer
 
-- [ ] **P15. Name and shape of the power.** The maintainer wants the
+- [ ] **P16. Translation support for the mod's text.** Decided by the
+  maintainer on 2026-12-28: the mod should definitely support
+  translation. That means player-facing text lives in Message records
+  in the plugin, not in strings built in script. Still to agree is the
+  order of work. Proposed: (a) the new power's text is made as Message
+  records from the start; the existing oath text in the controller
+  (menus, judgement boxes, notes, some of which insert numbers) is
+  converted afterwards in its own pull request, since it is separate
+  work on the same script and needs its own Creation Kit steps and
+  re-test; (b) convert everything first, then build the power.
+  Recommendation: (a). Blocks: nothing in the power's design.
+- [x] **P15, decided 2026-12-28.** Name: **Oathkeeper's Mercy**. Shape
+  as proposed below, with these additions agreed in the same
+  conversation: the bolt and the glow on the target are existing game
+  effects chosen in the Creation Kit; the death is the game's ordinary
+  one and the body stays in place, so loot and quest markers are
+  untouched; a short top-left line tells the player when the power
+  cannot act on its target. Whether a line also shows on success is
+  not settled.
+- **P15 as first written.** Name and shape of the power. The maintainer wants the
   power to be a flavourful part of the mod: a spell that fires out to
   hit foes, usable only by those sworn to the oath, named something
   like "Divines' Mercy" or "Oathkeeper's Mercy". Proposed, not agreed:
