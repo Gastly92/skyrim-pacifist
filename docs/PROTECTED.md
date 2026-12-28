@@ -139,6 +139,31 @@ The scan script and its full output are on the maintainer's PC in
   kills with no counter change, note that the game may still treat the
   player as the killer in other ways (a quest's own check, a bounty);
   those would need their own look. Blocks: the design.
+  **Agreed and run on 2026-12-28** (test script on branch
+  `experiment/bleedout-finish`, throwaway plugin `PacifistAliasTest.esp`
+  with one alias, Optional and Protected; Riverwood save, no oath sworn,
+  all counters 0; both commits compiled by the maintainer in the
+  Creation Kit with no source changes):
+  - `732681f`: **no result.** The script put a hare into the alias
+    (`EncHare`, reference `0006E279`), because `IsHostileToActor` is
+    true for it. Two wolves, never protected, were killed by a villager
+    in the ordinary way.
+  - `79991ad`: **result.** A wolf (reference id 635099) attacking the
+    player was put into the alias. Others brought it to bleedout at
+    health -13 and it did not die, so alias protection held as
+    expected. Then, from the result box (ScreenShot12) and the script
+    log: script damage of 100000 did not kill it, no statistic changed;
+    a deferred kill around the same damage did not kill it, no statistic
+    changed; `Kill(player)` **killed it and Animals Killed went from 0 to
+    1**. Murders, Assaults and Total Lifetime Bounty did not change.
+  - What this establishes: a script kill that names the player does
+    finish an alias-protected actor, and the game counts it as the
+    player's kill, so it is ruled out by "nothing the mod does may raise
+    an in-game kill counter". Script damage and a deferred kill do not
+    finish one.
+  - Not yet tried: `Kill` naming some other actor as the killer.
+  - The game session in which this ran now has Animals Killed 1. It
+    must not be saved over the zero-kill saves.
 - [x] **P9, decided 2026-12-28: not accepted.** The maintainer does not
   want a change that applies whether or not the oath holds. That rules
   out P8 (a) and (b): no data patches. Entries kept below for the
