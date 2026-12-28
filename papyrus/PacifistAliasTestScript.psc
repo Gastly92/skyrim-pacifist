@@ -24,6 +24,7 @@ Bool Finished        ; the sequence has run; nothing more is done
 Bool Tried           ; the sequence was started on the current target
 Bool WarnedNoAlias   ; "alias not found" was shown once
 Int Reminder         ; ticks since the last reminder note
+Int Held             ; ticks the current target has been held
 
 ; Order used by every statistics array in this script:
 ;   0 People Killed   1 Animals Killed   2 Creatures Killed
@@ -79,6 +80,7 @@ Function Tick()
 		If target
 			slot.ForceRefTo(target)
 			Tried = False
+			Held = 0
 			Note("Alias test: enemy " + target.GetFormID() + " is now quest-protected. Do not hit it. Let others bring it down.")
 		EndIf
 		Return
@@ -116,6 +118,24 @@ Function Tick()
 		If Reminder >= 8
 			Reminder = 0
 			Note("Alias test: enemy " + target.GetFormID() + " is quest-protected, health " + (health as Int) + ". Do not hit it.")
+		EndIf
+
+		; No ally to down it (a bandit camp has none): after about ten
+		; seconds the test downs it itself with script damage, which
+		; 79991ad showed does not kill an alias-protected actor.
+		Held += 1
+		If !bleeding && health > 0.0 && Held >= 10
+			Note("Alias test: downing the enemy by script.")
+			target.DamageActorValue("Health", 100000.0)
+			Utility.Wait(2.0)
+			bleeding = target.IsBleedingOut()
+			health = target.GetActorValue("Health")
+			If target.IsDead()
+				slot.Clear()
+				Held = 0
+				Note("Alias test: script damage killed it. No result. Looking for another.")
+				Return
+			EndIf
 		EndIf
 
 		If bleeding || health <= 0.0
@@ -157,10 +177,11 @@ Function RunSequence(Actor akTarget, Actor akPlayer, Bool abBleeding, Float afHe
 	Bool dead1 = akTarget.IsDead()
 	Int[] s1 = ReadStats()
 
-	; 2. Take back each gain.
+	; 2. Take back each gain in the six kill counters only. Murders,
+	; Assaults and bounty are reported, not touched.
 	Int undone = 0
 	Int k = 0
-	While k < 9
+	While k < 6
 		If s1[k] > s0[k]
 			Game.IncrementStat(StatName(k), s0[k] - s1[k])
 			undone += 1
@@ -174,11 +195,11 @@ Function RunSequence(Actor akTarget, Actor akPlayer, Bool abBleeding, Float afHe
 	Utility.Wait(4.0)
 	Int[] s3 = ReadStats()
 
-	String text = "Alias test result 3\n\n"
-	text += "Enemy " + akTarget.GetFormID() + ", Protected by quest alias only.\n"
+	String text = "Alias test result 4\n\n"
+	text += "Enemy " + akTarget.GetFormID() + " (base " + akTarget.GetActorBase().GetFormID() + "), Protected by quest alias only.\n"
 	text += "Down: bleedout " + YesNo(abBleeding) + ", health " + (afHealth as Int) + ".\n\n"
 	text += "1. Kill naming you: dead " + YesNo(dead1) + ". " + Diff(s0, s1) + "\n\n"
-	text += "2. Took back " + undone + " statistic(s). Compared with the start: " + Diff(s0, s2) + "\n\n"
+	text += "2. Took back " + undone + " kill counter(s). Compared with the start: " + Diff(s0, s2) + "\n\n"
 	text += "3. Five seconds later, compared with the start: " + Diff(s0, s3) + "\n\n"
 	text += "Do not save this game."
 
