@@ -135,6 +135,21 @@ The scan script and its full output are on the maintainer's PC in
   on `experiment/bleedout-finish`, in an unsaved game), then decide on
   the rules with the result in hand; (b) not. Recommendation: (a).
   Blocks: the design.
+  **Measured 2026-12-28 on `2eaa825`** (compiled by the maintainer, no
+  source changes; Riverwood save, no oath, counters 0; the game was not
+  to be saved afterwards). A wolf protected only by the test alias
+  (reference id 635100), down at health -1. From the result box
+  (ScreenShot14): `Kill(player)` killed it and Animals Killed went 0 to
+  1; `Game.IncrementStat("Animals Killed", -1)` was then called; read
+  one second later and again five seconds later, none of the nine
+  statistics read differed from the start. The game's own General
+  Stats page afterwards (ScreenShot15) shows all six kill counters at
+  0. So `IncrementStat` accepts a negative amount and the count can be
+  taken back. Not established: the same on a person (Murders, bounty,
+  witnesses); statistics the test does not read; whether anything else
+  in the game remembers the player as the killer; behaviour with the
+  oath controller running. **The decision on the two rules is still
+  the maintainer's and is not made.**
 - [x] **P12, decided 2026-12-28: not pursued.** The maintainer does not
   want to go through the quests ticking boxes. Entry kept for the
   record.
