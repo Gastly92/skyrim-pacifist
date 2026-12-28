@@ -135,7 +135,17 @@ The scan script and its full output are on the maintainer's PC in
   killer, and exactly one count was added. One case is left: the game
   counts nothing for the mercy kill, and the player's own kill adds one
   within the same few seconds. That count would be taken back wrongly.
-  It is not known to happen. (a) Accept it as a documented limit;
+  It is not known to happen. Two related points, raised in review:
+  - **The mercy's count arrives late.** If the player's own kill is
+    counted first, that count is taken back and the mercy's count stays.
+    By design one count is left over, so the player is still judged, but
+    if the two were different kinds the wrong counter stays raised.
+  - **`GetKiller()` is not proof.** It is documented as naming the player
+    for followers' kills too, so it narrows the case and does not settle
+    it.
+
+  None of this is tested; the cases are M6 in [MERCY.md](MERCY.md).
+  (a) Accept it as a documented limit;
   (b) do not accept it, which means giving up taking the count back, and
   with it the power. Recommendation: (a). Blocks: merging the power.
 - [ ] **P16. Translation support for the mod's text.** Decided by the
