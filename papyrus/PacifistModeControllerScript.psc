@@ -656,14 +656,29 @@ Int[] Function ReadCounters()
 	Return values
 EndFunction
 
-; "a person", "2 animals", "a person, an animal" ...
+; "a person", "2 animals", "an animal and one of the undead",
+; "a person, 2 animals and a daedra" ...
 String Function DescribeSlain(Int[] aiDelta)
-	String result = ""
+	Int left = 0
 	Int i = 0
 	While i < 6
 		If aiDelta[i] > 0
+			left += 1
+		EndIf
+		i += 1
+	EndWhile
+
+	String result = ""
+	i = 0
+	While i < 6
+		If aiDelta[i] > 0
+			left -= 1
 			If result != ""
-				result += ", "
+				If left == 0
+					result += " and "
+				Else
+					result += ", "
+				EndIf
 			EndIf
 			If aiDelta[i] == 1
 				result += SingularName(i)

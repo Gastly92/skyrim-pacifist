@@ -321,6 +321,8 @@ mercy kills the protected wolf. Oath sworn, all six counters 0 before.
   was taken back, and the player was judged for "an animal, one of the
   undead" (ScreenShot32). **The mercy's own count stayed on the record**
   (Animals 1, Undead 1); see decision P17.
+- The maintainer found "an animal, one of the undead" wrong to read. The
+  judgement text now joins the last item with "and". Not compiled yet.
 - Which of the two happens depends on timing, not on the kind.
 - Not run: a mercy that fails, the save cases, and the counter loop
   overlapping a mercy on purpose.
