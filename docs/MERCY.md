@@ -10,10 +10,10 @@ milestone; the decisions that led to it are P10 to P16 in
 - **Controller `2acc0eb` was compiled and tested on the maintainer's PC**
   (2026-12-28). It worked on a quest-protected wolf and on Alduin. See
   "Results" for what was run, on which commit, and what was not.
-- **The controller has changed since, after review, and the new version is
-  not compiled and not tested.** It is stricter about which count it takes
-  back. The results on `2acc0eb` do not carry over: M3 and M4 must be run
-  again on the new version, then M5, then M6.
+- **The controller changed after review, in `abae90f`.** It is stricter
+  about which count it takes back. That version is compiled and has passed
+  M2 to M4. Still to run on it: M6, then M5 (Alduin) again. M6 comes first
+  because it is an isolated test.
 - What it rests on was first measured on the PC with throwaway test builds
   (branch `experiment/bleedout-finish`), on a wolf protected only by a
   quest alias:
@@ -212,8 +212,9 @@ the wolf rig's help.
 
 ### M6. Only its own count is taken back
 
-Added after review. Disposable saves only. Most of these need a test
-script to get the timing right; it is not written yet.
+Added after review. Disposable saves only; run before M5. The
+same-moment kills use the test script on `experiment/bleedout-finish`,
+which makes the second kill itself. The other cases have no test yet.
 
 - [ ] A mercy that fails while the player makes a real kill: judged.
 - [ ] A mercy that works while the player kills the same kind of
@@ -289,6 +290,22 @@ results, with the casting art added.
   the return the six counters are still the same (ScreenShot25), the
   oath still holds, and the log has no judgement.
 - Not run: M2's line for a hostile enemy that is still standing.
+
+### 2026-12-28, controller `abae90f` (wolf rig `da9be6c`)
+
+Compiled by the maintainer with no source changes. Same plugin. The script
+source is unchanged from `abae90f` to `3fe268b`.
+
+- **M2, standing hostile wolf: pass** (maintainer's report): the refusal
+  note was shown. The rig logged the wolf at health 22 throughout, until
+  others downed it.
+- **M3: pass.** Script log at 15:29:03: `dead TRUE, killer [Actor <
+  (00000014)>], rise 1, count taken back TRUE`, all six counters 0 before.
+  ScreenShot26, 26 seconds later: all six at 0, and no judgement logged.
+  The oath power still said the oath holds (maintainer's report).
+- **M4, after a mercy in the same game: pass.** `kill detected, slain an
+  animal`, Animals 1, at 15:32:07; forsaken at 15:32:10. ScreenShot28:
+  Animals 1, the rest 0. The mercy power was gone (maintainer's report).
 
 ### Decided after these runs (2026-12-28)
 

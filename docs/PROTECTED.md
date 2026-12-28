@@ -122,8 +122,8 @@ The scan script and its full output are on the maintainer's PC in
   `feature/oathkeepers-mercy`; design, Creation Kit steps and test
   checklist are in [MERCY.md](MERCY.md). Controller `2acc0eb` passed M3
   to M5 (a quest-protected wolf, a real kill, Alduin). It has since been
-  changed after review; that version is not compiled or tested. Also not
-  tested on any version: a person as the target, quests that need the
+  changed after review (`abae90f`); that version passed M2 to M4, and
+  Alduin has not been repeated on it. Not tested on any version: a person as the target, quests that need the
   player to be the killer, a kill in the same moment, and a save written
   mid-kill. On the open point in P15, the maintainer chose **both** corner notes
   (on success and on refusal). The maintainer's "both" did not clearly
