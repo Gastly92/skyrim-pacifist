@@ -23,6 +23,7 @@ Bool Busy            ; a tick is running
 Bool Finished        ; the sequence has run; nothing more is done
 Bool Tried           ; the sequence was started on the current target
 Bool WarnedNoAlias   ; "alias not found" was shown once
+Int Reminder         ; ticks since the last reminder note
 
 ; Order used by every statistics array in this script:
 ;   0 People Killed   1 Animals Killed   2 Creatures Killed
@@ -64,7 +65,9 @@ Function Tick()
 		While i < 8 && !target
 			Actor found = Game.FindRandomActorFromRef(player, 4000.0)
 			If found && found != player
-				If !found.IsDead() && !found.IsPlayerTeammate() && found.IsHostileToActor(player)
+				; Must be attacking the player. IsHostileToActor alone is true
+				; for a hare that is nowhere near a fight (seen on 732681f).
+				If !found.IsDead() && !found.IsPlayerTeammate() && found.IsHostileToActor(player) && found.GetCombatTarget() == player
 					ActorBase foundBase = found.GetActorBase()
 					If !found.IsEssential() && !foundBase.IsEssential() && !foundBase.IsProtected()
 						target = found
@@ -99,6 +102,22 @@ Function Tick()
 	If !Tried
 		Bool bleeding = target.IsBleedingOut()
 		Float health = target.GetActorValue("Health")
+
+		; Let go of a target that is not in a fight and not down, so a
+		; wrong pick (or one saved in an earlier run) does not hold the slot.
+		If !bleeding && health > 0.0 && !target.IsInCombat()
+			slot.Clear()
+			Note("Alias test: enemy " + target.GetFormID() + " is not fighting. Released; looking for another.")
+			Return
+		EndIf
+
+		; Remind every few seconds which enemy is protected.
+		Reminder += 1
+		If Reminder >= 8
+			Reminder = 0
+			Note("Alias test: enemy " + target.GetFormID() + " is quest-protected, health " + (health as Int) + ". Do not hit it.")
+		EndIf
+
 		If bleeding || health <= 0.0
 			Tried = True
 			RunSequence(target, player, bleeding, health)
