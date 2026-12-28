@@ -288,7 +288,7 @@ Notes for whoever designs it:
 
 - The controller currently holds one state and one baseline. Several
   oaths need that per oath; the single polling loop can stay.
-- The rule that nothing the mod does may raise a kill counter (see
+- The rule that nothing the mod does may leave a kill counter raised (see
   [PROTECTED.md](PROTECTED.md)) would have an equivalent for each oath:
   the mod must never cause what the oath forbids.
 - Order of work is not decided. The Protected-enemies milestone is

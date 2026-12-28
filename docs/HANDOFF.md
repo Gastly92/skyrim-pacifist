@@ -25,10 +25,13 @@ a power that finishes a hostile enemy who is down and protected; the mod
 takes back the one kill count that adds. Decisions P13 to P15 in
 [PROTECTED.md](PROTECTED.md) set this direction. P7 (accept
 alias-protected enemies as a limit) was rejected, its experiment was run
-as P10, and P1 to P6 are superseded. The feature, its Creation Kit steps,
-checklist and results are on the branch `feature/oathkeepers-mercy`, in
-`docs/MERCY.md`. Next action: finish that checklist and review that
-branch. Open: P16, the order of the translation work.
+as P10, and P1 to P6 are superseded. The feature is built and works on a
+quest-protected wolf and on Alduin; behaviour, Creation Kit steps,
+checklist and results are in [MERCY.md](MERCY.md). Next actions: the one
+checklist line not run (M2, a hostile enemy still standing), then a first
+use on a person, Hendraheim's warrior being the case the maintainer cares
+about, watching Murders and bounty. Open: P16, the order of the
+translation work.
 
 The experiment's script is on the branch `experiment/bleedout-finish`
 (`3bb0068`, `b38badc`, `19baa9b`), with the later alias-protection test

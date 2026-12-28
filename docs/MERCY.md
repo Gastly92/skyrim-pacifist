@@ -240,15 +240,16 @@ results, with the casting art added.
   log: `kill detected, slain an animal`, Animals 1, at 14:51:18; oath
   forsaken after judgement at 14:51:22. The mod did not take the
   player's own kill back.
-- **M5, Alduin: the fight passes; the return to Skyrim is still to be
-  reported.** The wolf rig was switched off. The heroes downed him and
+- **M5, Alduin: pass.** The wolf rig was switched off. The heroes downed him and
   the maintainer cast the power. Script log at 15:06:25: `mercy ... dead
   TRUE, count taken back TRUE, before People 1, Animals 6, Creatures 2,
   Undead 27, Daedra 0, Automatons 0`, and no kill-detected line. General
   Stats before (ScreenShot22) and after (ScreenShot23) are identical, and
   the oath still holds (ScreenShot24). Maintainer's report: no damage
-  dealt to Alduin, the note "You grant them mercy." appeared, and
-  Dragonslayer completed.
+  dealt to Alduin, the note "You grant them mercy." appeared,
+  Dragonslayer completed, and Tsun returned the player to Skyrim. After
+  the return the six counters are still the same (ScreenShot25), the
+  oath still holds, and the log has no judgement.
 - Not run: M2's line for a hostile enemy that is still standing.
 
 ### Decided after these runs (2026-12-28)
