@@ -117,6 +117,30 @@ The scan script and its full output are on the maintainer's PC in
 
 ## Open decisions for the maintainer
 
+- [ ] **P14. Who chooses the enemy to finish: the mod, or the player
+  with a power?** With P13 the rule no longer needs to know why an
+  enemy is protected: a hostile, non-Essential enemy that is in
+  bleedout and does not die is protected by something, and
+  `Kill(player)` finishes it whatever set the protection (measured for
+  an alias; expected, not measured, for a base flag or a script). So
+  one rule can cover the whole game with no patch and no table.
+  Options: (a) **a power the player casts** at a downed enemy; the mod
+  finishes that one enemy and takes the count back. Nothing dies that
+  the player did not pick, so a housecarl or follower who turned
+  hostile by accident, or an enemy a quest means to yield, is safe
+  unless the player chooses otherwise. Needs a spell and a magic effect
+  made once in the Creation Kit. (b) **automatic**: the mod finishes
+  any hostile enemy stuck in bleedout for a few seconds. No button to
+  press, but the mod must judge who is truly an enemy, and a wrong
+  judgement kills someone the game meant to keep. (c) both.
+  Recommendation: (a), the maintainer's own first idea. Blocks: the
+  design.
+- **Note, 2026-12-28.** The maintainer does not want the separate
+  bandit run: the game's own rule (a villager's death raises People
+  Killed and Murders together; a hostile enemy's raises only the kill
+  counter) is taken as covering it. Test build `e781a99` was prepared
+  and placed but not compiled or run. Murders and bounty are to be
+  checked in the real feature's own test instead.
 - [x] **P13, decided 2026-12-28: yes, change the rules.** After the
   measurement below, the maintainer agreed to reword two rules: "nothing
   the mod does may raise an in-game kill counter" becomes "nothing the
