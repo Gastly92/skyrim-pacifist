@@ -468,7 +468,9 @@ the mod, and handling each quest individually is the wrong approach.
 
 ## Decisions
 
-Made by the maintainer in the authoring session on 2026-12-27.
+Made by the maintainer in the authoring session on 2026-12-27. **Updated
+2026-12-28 by P13 to P15:** items 1 to 3 and 5 still hold, item 2 in its
+changed form. Item 4 is superseded: the mod does not remove Protected.
 
 1. **One general rule, not a patch per quest.**
 2. **Nothing the mod does may raise an in-game kill counter.** Any
@@ -478,7 +480,7 @@ Made by the maintainer in the authoring session on 2026-12-27.
    enemy with a script kill that names the player, provided it takes
    back, straight away, exactly the count that kill added.
 3. **It applies only while the oath holds.**
-4. **Direction: while the oath holds, Protected is removed** from enemies,
+4. *(Superseded by P14.)* **Direction: while the oath holds, Protected is removed** from enemies,
    so the game lets others kill them by its own rules.
 5. **Build it into the existing `PacifistMode.esp`** and controller, not
    as a separate plugin.
@@ -521,15 +523,20 @@ quest has set it; protection ticked on a quest alias; a zero-kill run
 
 ## Options considered
 
+The outcomes below are as judged on 2026-12-27. **Superseded 2026-12-28:**
+the mercy power listed as dropped is the chosen direction (P13 to P15),
+with the credited kill taken back; removing or clearing Protected is not
+pursued.
+
 | Option | Outcome |
 | --- | --- |
-| Remove the protection while the oath holds | **Chosen direction.** The mod calls no kill itself; that no counter rises must still be measured. |
+| Remove the protection while the oath holds | Chosen on 2026-12-27, since superseded. The mod calls no kill itself; that no counter rises must still be measured. |
 | Finish on bleedout: script-kill a Protected enemy that a non-team attacker has downed | Fallback only, for protection a script cannot clear. Allowed only if testing shows the scripted kill raises no counter. **Measured 2026-12-27: a plain `Kill()` did not kill Alduin in bleedout**, so it does not work as written. |
-| Clear Protected only while the enemy is in bleedout | **Now proposed (decision P1).** Worked on Alduin with no kill call and no counter change. |
-| A mercy power the player uses on a downed enemy | Dropped. The player acts, and it is the most likely to credit a kill. |
+| Clear Protected only while the enemy is in bleedout | Proposed as P1, since superseded. Worked on Alduin with no kill call and no counter change. |
+| A mercy power the player uses on a downed enemy | Dropped on 2026-12-27 because it is the most likely to credit a kill. **Chosen on 2026-12-28** after the rule change in P13. |
 | An oath exception for killing Protected enemies | Rejected. It raises the counters. |
 
-## Earlier implementation sketch (superseded in part by decision P1)
+## Earlier implementation sketch (superseded by P13 to P15)
 
 Kept for its prerequisites, which still apply to any rule that changes a
 base flag. The trigger it describes (hostile and Protected, for as long
@@ -588,7 +595,7 @@ actors, or a second quest whose aliases find nearby actors. Both need new
 records in the plugin, and both still change the same base flag unless a
 per-reference way is found.
 
-## Unknowns to settle on the PC
+## Unknowns to settle on the PC (for the superseded rule)
 
 - ~~Does `SetProtected(false)` from the controller take effect on an actor
   whose protection a quest script switched on (Alduin)?~~ Yes, on
@@ -604,7 +611,13 @@ per-reference way is found.
 - Does anything in the game rely on a hostile actor staying Protected in a
   way that breaks a quest when it is cleared?
 
-## PC tests, once something is built
+## PC tests for the superseded rule
+
+**Do not run these for the current feature.** They test a rule that
+changes the Protected flag, which the mod no longer does. The current
+checklist is in `docs/MERCY.md`, on the branch
+`feature/oathkeepers-mercy` until that is merged. It keeps the same order:
+isolated tests first, Alduin only after them. Kept for the record:
 
 Run the isolated tests 1a and 1b first. Do not start with Alduin.
 
@@ -678,9 +691,12 @@ Only after 1a and 1b pass:
 With the rule active, record the six counters before and after a kill by
 each of: a hired follower, a summon, a temporary quest ally, a guard.
 
-## Known limits, whatever is built
+## Known limits
 
-- A quest that requires the **player** to be the killer cannot be
-  completed under the oath. That is a real limit of a no-kill run.
+- A quest that requires the **player** to be the killer was listed here as
+  impossible under the oath. That is no longer established: the mercy
+  power kills in the player's name and takes the count back (P13). Whether
+  such a quest accepts it is **not verified**, and neither is anything
+  else that depends on who the killer was.
 - Enemies kept **Essential** by a quest until a scripted moment are not
   covered.
