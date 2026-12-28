@@ -117,7 +117,26 @@ The scan script and its full output are on the maintainer's PC in
 
 ## Open decisions for the maintainer
 
-- [ ] **P10. Measure whether a script can finish an alias-protected
+- [ ] **P11. How to reach alias-protected enemies, given P10.** The
+  maintainer has rejected a limit (P7) and an always-on data patch
+  (P9), and P10 found no uncredited finishing call. What is left:
+  (a) **take the enemy out of its quest alias from script while the
+  oath holds.** A vanilla script can call `Clear()` on another quest's
+  alias, and can find that quest without making its plugin a master
+  (`Game.GetFormFromFile`). Out of the alias the enemy is no longer
+  Protected and an ally can kill it; no counter is involved and it
+  follows the oath. Costs: the script cannot discover which alias holds
+  an enemy, so it needs a built-in list of quest and alias per enemy
+  (the survey supplies the candidates), which is per-quest work in
+  another form; and a quest that learns of the death through that alias
+  may not notice it, so each quest must be read and tested, and some
+  may need the script to put the body back or advance the quest.
+  Untested. (b) the player finishes such enemies and the oath forgives
+  it: counters rise, so the record is no longer clean. (c) revisit P7
+  or P9. Recommendation: (a), starting by reading how the Hendraheim
+  quest detects the warrior's death, which needs nothing from the
+  maintainer. Blocks: the design.
+- [x] **P10 (run; closed 2026-12-28, see the conclusion at its end).** Measure whether a script can finish an alias-protected
   enemy without a counter rising.** The maintainer's idea (2026-12-28):
   a power, cast like a spell, that finishes an enemy in bleedout without
   the kill being attributed to the player; or a power that removes
@@ -161,7 +180,16 @@ The scan script and its full output are on the maintainer's PC in
     player's kill, so it is ruled out by "nothing the mod does may raise
     an in-game kill counter". Script damage and a deferred kill do not
     finish one.
-  - Not yet tried: `Kill` naming some other actor as the killer.
+  - `22f3cf4` (compiled by the maintainer, no source changes; same save;
+    result box in ScreenShot13): the same wolf, down at health -1.
+    `Kill` naming a bystander (reference id 218420) did not kill it;
+    `Kill` naming the wolf itself did not kill it; no statistic changed.
+    The maintainer confirms the wolf did not die. This build never
+    names the player.
+  - **Conclusion for P10:** of the five calls tried, only `Kill(player)`
+    finishes an alias-protected actor, and it is counted as the player's
+    kill. No vanilla call found finishes one uncredited. The finishing
+    power is ruled out in that form. See P11.
   - The game session in which this ran now has Animals Killed 1. It
     must not be saved over the zero-kill saves.
 - [x] **P9, decided 2026-12-28: not accepted.** The maintainer does not
