@@ -6,7 +6,14 @@ the six kill counters are read with Game.QueryStat. On the first increase the
 player is judged and must choose: accept the Divines' judgement and die, or
 forsake the oath and live. Vanilla Papyrus only: no SKSE, no native plugins.
 
-This script only reads stats. It never changes a stat and never touches saves.}
+While the oath holds the player also has the Oathkeeper's Mercy power. Cast at
+a hostile enemy that is down and cannot otherwise die, it finishes that enemy
+with a script kill in the player's name and then takes back the one kill count
+that added (decision P13 in docs/PROTECTED.md).
+
+This script never touches saves. It reads stats, and changes one in a single
+place only: TakeBackMercyCount lowers by one a kill counter that this
+script's own mercy kill has just raised.}
 
 ; ---------------------------------------------------------------------------
 ; Properties filled in the Creation Kit
@@ -24,6 +31,17 @@ Message Property PacifistModeMenuActiveMsg Auto
 Message Property PacifistModeJudgementMsg Auto
 {Message box, no counters. Button 0 = accept judgement (die), 1 = forsake
 the oath (live).}
+
+Spell Property PacifistModeMercyPower Auto
+{Lesser power, shown in game as Oathkeeper's Mercy. Held only while the oath
+holds. May be left empty: the oath then works as before, without the power.}
+
+Message Property PacifistModeMercyGrantedMsg Auto
+{Corner note (not a message box) shown when mercy was granted. Optional.}
+
+Message Property PacifistModeMercyRefusedMsg Auto
+{Corner note (not a message box) shown when the power struck someone it
+cannot act on. Optional.}
 
 Float Property PollInterval = 1.0 Auto
 {Seconds between checks while the oath holds, or while an accepted
@@ -58,6 +76,13 @@ Bool SmiteApproved = False  ; set by an Accept answer and used up at once by
                             ; TrySmite. Cleared first thing on every load.
 Bool Asking = False         ; the judgement choice is on screen
 Bool MenuBusy = False       ; the menu function is running
+
+; Added with Oathkeeper's Mercy. No initial values, so a save made before
+; these existed loads them as False and None.
+Bool MercyRunning           ; GrantMercy is running
+Bool MercyCounting          ; a mercy kill is being made and its count is not
+                            ; yet taken back. CheckCounters stands aside.
+Int[] MercyBefore           ; counters read just before the mercy kill
 
 ; Counter order used by every array in this script:
 ;   0 People Killed      1 Animals Killed     2 Creatures Killed
@@ -98,6 +123,7 @@ Event OnInit()
 	; May run more than once for a start-game-enabled quest. Everything called
 	; here is safe to repeat and never changes RunState.
 	GrantPower()
+	SyncMercyPower(False)
 	Reschedule()
 EndEvent
 
@@ -124,8 +150,18 @@ Function HandleGameLoaded()
 	SmiteApproved = False
 	Asking = False
 	MenuBusy = False
+	MercyRunning = False
 
 	GrantPower()
+
+	; A save written in the moment between a mercy kill and its correction
+	; carries the raised counter. Take it back before anything is judged.
+	If MercyCounting
+		TakeBackMercyCount()
+		MercyCounting = False
+	EndIf
+
+	SyncMercyPower(False)
 
 	If RunState == RUN_ACTIVE
 		; Reconcile against the stored baseline, which is not replaced here.
@@ -215,6 +251,7 @@ Function Swear()
 	RunState = RUN_ACTIVE
 
 	Reschedule()
+	SyncMercyPower(True)
 	Debug.Trace("PacifistMode: oath sworn, baseline " + Describe(now))
 
 	String text = ""
@@ -240,6 +277,7 @@ Function Forsake()
 	RunState = RUN_INACTIVE
 
 	Reschedule()
+	SyncMercyPower(False)
 	Debug.Trace("PacifistMode: oath forsaken")
 	Debug.MessageBox("You have forsaken the Oath to Take No Life. Kills will no longer be judged. You may swear again with this power.")
 EndFunction
@@ -249,7 +287,10 @@ EndFunction
 ; ---------------------------------------------------------------------------
 
 Function CheckCounters()
-	If RunState != RUN_ACTIVE
+	; While a mercy kill is being made and corrected, the counters are
+	; briefly one too high by this script's own doing. Stand aside; the next
+	; tick reads them after the correction.
+	If RunState != RUN_ACTIVE || MercyCounting
 		Return
 	EndIf
 
@@ -257,7 +298,8 @@ Function CheckCounters()
 
 	; ReadCounters calls into Game, so another thread may have run meanwhile.
 	; Check the state again, then decide and latch without any outside call.
-	If RunState != RUN_ACTIVE
+	; A reading taken while a mercy kill was in flight is thrown away.
+	If RunState != RUN_ACTIVE || MercyCounting
 		Return
 	EndIf
 
@@ -284,6 +326,7 @@ Function CheckCounters()
 	SmiteApproved = False
 
 	Reschedule()
+	SyncMercyPower(False)
 	String slain = DescribeSlain(delta)
 	Debug.Trace("PacifistMode: kill detected, slain " + slain + ", counters " + Describe(now))
 
@@ -380,6 +423,147 @@ Int Function TrySmite()
 	player.Kill()
 	Debug.Trace("PacifistMode: smiting the player")
 	Return SMITE_ISSUED
+EndFunction
+
+; ---------------------------------------------------------------------------
+; Oathkeeper's Mercy
+; ---------------------------------------------------------------------------
+
+; Called by PacifistModeMercyEffectScript when the power's bolt strikes an
+; actor. Acts only while the oath holds, and only on an actor that is hostile
+; to the player, down, and not Essential. Such an enemy is being kept alive by
+; a protection that only a kill in the player's name gets past (measured on
+; 79991ad and 22f3cf4). The kill adds one to a kill counter; that one is taken
+; back at once (measured on 2eaa825), so the oath is not broken by it.
+Function GrantMercy(Actor akTarget)
+	If MercyRunning
+		Return
+	EndIf
+	MercyRunning = True
+
+	; A kill the player made is judged first, and ends the oath's powers.
+	CheckCounters()
+
+	Actor player = Game.GetPlayer()
+	Bool allowed = RunState == RUN_ACTIVE && CanReceiveMercy(akTarget, player)
+	Int[] before
+	If allowed
+		before = ReadCounters()
+	EndIf
+
+	; Action boundary. From here to Kill() there are no outside calls, so the
+	; state checked here is the state the kill is made under.
+	If !allowed || RunState != RUN_ACTIVE || MercyCounting
+		MercyRunning = False
+		If PacifistModeMercyRefusedMsg
+			PacifistModeMercyRefusedMsg.Show()
+		EndIf
+		Return
+	EndIf
+	MercyBefore = before
+	MercyCounting = True
+	akTarget.Kill(player)
+
+	; Wait for the death, at most about two seconds.
+	Int tries = 0
+	While tries < 10 && !akTarget.IsDead()
+		Utility.Wait(0.2)
+		tries += 1
+	EndWhile
+	Bool dead = akTarget.IsDead()
+
+	; Take back the one count the kill added. If the enemy is dead but no
+	; counter shows it yet, look once more shortly after.
+	Bool taken = TakeBackMercyCount()
+	If dead && !taken
+		Utility.Wait(0.5)
+		taken = TakeBackMercyCount()
+	EndIf
+	MercyCounting = False
+	MercyRunning = False
+
+	Debug.Trace("PacifistMode: mercy on " + akTarget + ", dead " + dead + ", count taken back " + taken + ", before " + Describe(before))
+
+	If dead
+		If PacifistModeMercyGrantedMsg
+			PacifistModeMercyGrantedMsg.Show()
+		EndIf
+	ElseIf PacifistModeMercyRefusedMsg
+		PacifistModeMercyRefusedMsg.Show()
+	EndIf
+EndFunction
+
+; True for a living actor, other than the player and their followers, that is
+; hostile to the player, is down, and that no flag this script can read makes
+; unkillable.
+Bool Function CanReceiveMercy(Actor akTarget, Actor akPlayer)
+	If !akTarget || akTarget == akPlayer || akTarget.IsDead()
+		Return False
+	EndIf
+	If akTarget.IsPlayerTeammate() || !akTarget.IsHostileToActor(akPlayer)
+		Return False
+	EndIf
+	If !akTarget.IsBleedingOut() && akTarget.GetActorValue("Health") > 0.0
+		Return False
+	EndIf
+	ActorBase targetBase = akTarget.GetActorBase()
+	If akTarget.IsEssential() || akTarget.IsGhost() || targetBase.IsEssential() || targetBase.IsInvulnerable()
+		Return False
+	EndIf
+	Return True
+EndFunction
+
+; The only place this script changes a stat. Lowers by one the first kill
+; counter that stands above its value from just before the mercy kill, and
+; returns whether it did. Never lowers more than one count per call, and
+; nothing at all unless a mercy kill is in flight.
+Bool Function TakeBackMercyCount()
+	If !MercyCounting || !MercyBefore || MercyBefore.Length != 6
+		Return False
+	EndIf
+	Int[] now = ReadCounters()
+	Int i = 0
+	While i < 6
+		If now[i] > MercyBefore[i]
+			Game.IncrementStat(CounterName(i), -1)
+			; So that a second call cannot take the same count back twice.
+			MercyBefore[i] = now[i]
+			Return True
+		EndIf
+		i += 1
+	EndWhile
+	Return False
+EndFunction
+
+; Gives the mercy power while the oath holds and takes it away otherwise.
+Function SyncMercyPower(Bool abAnnounce)
+	Actor player = Game.GetPlayer()
+	If !PacifistModeMercyPower || !player
+		Return
+	EndIf
+	Bool has = player.HasSpell(PacifistModeMercyPower)
+	If RunState == RUN_ACTIVE
+		If !has
+			player.AddSpell(PacifistModeMercyPower, abAnnounce)
+		EndIf
+	ElseIf has
+		player.RemoveSpell(PacifistModeMercyPower)
+	EndIf
+EndFunction
+
+String Function CounterName(Int aiIndex)
+	If aiIndex == 0
+		Return "People Killed"
+	ElseIf aiIndex == 1
+		Return "Animals Killed"
+	ElseIf aiIndex == 2
+		Return "Creatures Killed"
+	ElseIf aiIndex == 3
+		Return "Undead Killed"
+	ElseIf aiIndex == 4
+		Return "Daedra Killed"
+	EndIf
+	Return "Automatons Killed"
 EndFunction
 
 Int Function BaselineAt(Int aiIndex)

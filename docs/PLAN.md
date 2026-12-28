@@ -254,6 +254,24 @@ permission to implement.
   verified first (witnessed and unwitnessed crimes, bounty payment,
   quest-driven bounties). None of that has been tested.
 
+The maintainer's further ideas (2026-12-28), recorded, not agreed, not
+built:
+
+- Build the **oath to commit no crime** into Pacifist Mode alongside the
+  life oath.
+- **Boons while an oath holds.** For the life oath: faster skill
+  improvement for all skills, around 20%, stacking with the standing
+  stones' bonuses. For the crime oath: more gold found, like the
+  Imperial's innate luck.
+- Feasibility as far as known, none of it tested: a boon can be a hidden
+  ability the mod adds while the oath holds and removes otherwise. The
+  game already has a skill-gain bonus of this kind (the standing stones,
+  Well Rested) and a gold bonus (Imperial Luck); whether they stack as
+  wanted needs measuring. The crime oath's detection is as described
+  above.
+- These touch O2 to O5 below and the blessing section above (which
+  proposed tiers by kill count; the new idea is a flat boon).
+
 Open questions for the maintainer:
 
 - [ ] **O1.** Which oaths, beyond no kills and no crime?

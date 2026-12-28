@@ -1,0 +1,190 @@
+# Oathkeeper's Mercy
+
+The power that lets an oath holder release a beaten enemy the game will
+not let anyone else kill. It is the answer to the Protected-enemies
+milestone; the decisions that led to it are P10 to P16 in
+[PROTECTED.md](PROTECTED.md).
+
+## Status
+
+- **Written, not compiled, not tested.** Nothing here has run in the
+  game. The scripts compile only in the Creation Kit on the maintainer's
+  PC, and the records in "Creation Kit setup" below do not exist yet.
+- What it rests on was measured on the PC with throwaway test builds
+  (branch `experiment/bleedout-finish`), on a wolf protected only by a
+  quest alias:
+  - `79991ad`, `22f3cf4`: script damage, a deferred kill, `Kill` naming a
+    bystander and `Kill` naming the actor itself did not kill it.
+    `Kill(player)` did, and Animals Killed rose by one.
+  - `2eaa825`: after `Kill(player)`, `Game.IncrementStat("Animals
+    Killed", -1)` put the counter back, and the game's General Stats
+    page showed all six kill counters at 0.
+- Not measured: the same on a person, on an enemy protected by its base
+  record or by a script (Alduin), and anything with the real power.
+
+## How it behaves
+
+- **Who has it.** The player holds the lesser power **Oathkeeper's
+  Mercy** only while the oath holds. It is given on swearing, taken away
+  when a kill is judged or the oath is forsaken, and put right on every
+  load.
+- **Casting.** A free, aimed bolt. The bolt and the glow it leaves on
+  whoever it strikes are existing game effects chosen in the Creation
+  Kit. The effect is not hostile: striking a friend does nothing and is
+  no crime.
+- **When it acts.** Only on an actor that is hostile to the player, is
+  not a follower, is down (in bleedout, or at zero health or below), and
+  that no readable flag makes unkillable (Essential, ghost,
+  invulnerable). Such an enemy is being kept alive by a protection; an
+  unprotected one would already be dead.
+- **What it does.** A script kill in the player's name. The game's
+  ordinary death follows; the body stays where it fell, so loot and
+  quest markers are untouched, and a quest waiting for that death sees
+  what it expects. The kill adds one to a kill counter, and the
+  controller takes that one back at once.
+- **What the player sees.** The bolt, the glow, the enemy falling, and a
+  corner note. A different corner note says when the power struck
+  someone it cannot act on. Both notes are Message records, so they can
+  be translated.
+- **The oath is not broken by it.** While the kill is made and
+  corrected, the controller's counter check stands aside. If the player
+  made a kill of their own in that same moment, only one count is taken
+  back and the other is judged as usual.
+- **A save in the middle.** If a save is written between the kill and
+  the correction, the correction is made when that save loads, before
+  anything is judged.
+
+Limits:
+
+- An Essential enemy cannot be killed at all and is left alone, as in
+  the unmodded game.
+- The game still regards the player as the killer in every way other
+  than the counter. For a hostile enemy that is not expected to matter;
+  it is not measured.
+- Only the six kill counters are corrected. If such a kill moves any
+  other statistic, that is not undone.
+
+## What changed in the scripts
+
+- `PacifistModeMercyEffectScript` (new): attached to the power's magic
+  effect; passes the struck actor to the controller.
+- `PacifistModeControllerScript`: three new optional properties (the
+  power and two messages); `GrantMercy`, `CanReceiveMercy`,
+  `TakeBackMercyCount`, `SyncMercyPower`; `CheckCounters` stands aside
+  while a mercy kill is in flight; the power is synced on init, load,
+  swearing, forsaking and judgement. `TakeBackMercyCount` is the only
+  place the mod changes a stat, and it lowers at most one count that a
+  mercy kill in flight has just added.
+- If the three new properties are left empty the oath behaves exactly as
+  before.
+
+## Creation Kit setup
+
+Do this in `PacifistMode.esp`, with the two scripts compiled first
+(`PacifistModeControllerScript`, then `PacifistModeMercyEffectScript`).
+
+### 1. Two messages
+
+Object Window → **Miscellaneous → Message** → right-click → **New**,
+twice. Leave **Message Box** unchecked on both, so they show as corner
+notes. No title, no buttons, **Owner Quest** empty.
+
+| ID | Text |
+| --- | --- |
+| `PacifistModeMercyGrantedMsg` | `You grant them mercy.` |
+| `PacifistModeMercyRefusedMsg` | `Mercy is not needed here.` |
+
+### 2. Magic effect
+
+Object Window → **Magic → Magic Effect** → **New**.
+
+- ID `PacifistModeMercyEffect`, Name `Oathkeeper's Mercy`.
+- Effect Archetype: **Script**. Casting Type: **Fire and Forget**.
+  Delivery: **Aimed**.
+- Flags: check **No Duration**, **No Magnitude**, **No Area**. Leave
+  **Hostile** and **Detrimental** unchecked.
+- Projectile: `TurnUndeadProjectile`.
+- Hit Shader: `HealFXS`. (Alternatives to try: `HealMysticFXS`,
+  `TurnUnFXShader`.)
+- Magic Item Description:
+  `Release a beaten foe whom your oath forbids you to strike down.`
+- Scripts → **Add** → `PacifistModeMercyEffectScript` → **Properties** →
+  set `Controller` to `PacifistModeQuest`.
+
+### 3. Lesser power
+
+Object Window → **Magic → Spell** → **New**.
+
+- ID `PacifistModeMercyPower`, Name `Oathkeeper's Mercy`.
+- Type: **Lesser Power**. Casting: **Fire and Forget**. Delivery:
+  **Aimed**.
+- Effects → right-click → **New** → `PacifistModeMercyEffect`, magnitude
+  0, duration 0.
+- Leave auto-calculate off and cost at 0.
+
+### 4. Fill the controller's new properties
+
+Open `PacifistModeQuest` → **Scripts** → `PacifistModeControllerScript`
+→ **Properties** → **Auto-Fill All**, then check:
+
+| Property | Value |
+| --- | --- |
+| `PacifistModeMercyPower` | `PacifistModeMercyPower` |
+| `PacifistModeMercyGrantedMsg` | same-named message |
+| `PacifistModeMercyRefusedMsg` | same-named message |
+
+Save the plugin and close the Creation Kit.
+
+## Test checklist
+
+Record the commit each result belongs to. Never save over a zero-kill
+save; make new saves.
+
+### M1. Power comes and goes with the oath
+
+- [ ] On the zero-kill save with no oath: the Magic menu's Powers list
+      has no Oathkeeper's Mercy.
+- [ ] Swear the oath: Oathkeeper's Mercy appears.
+- [ ] Forsake the oath from the oath power: it is gone.
+- [ ] Swear, save, load: it is still there.
+
+### M2. It refuses what it should
+
+Oath sworn.
+
+- [ ] Cast at a villager: nothing happens to them, no bounty, corner
+      note "Mercy is not needed here."
+- [ ] Cast at a hostile wolf that is still standing: same note, the wolf
+      is unharmed.
+
+### M3. Quest-protected enemy (the wolf rig)
+
+`PacifistAliasTest.esp` enabled with its protect-only build. Oath sworn
+on the zero-kill save.
+
+- [ ] A wolf attacking the player is noted as quest-protected. Do not
+      hit it. Let villagers down it. It kneels and does not die.
+- [ ] Cast Oathkeeper's Mercy at it: glow, the wolf dies, corner note
+      "You grant them mercy."
+- [ ] No judgement box appears in the next ten seconds.
+- [ ] General Stats: all six kill counters still 0. Screenshot.
+- [ ] The oath power still says the oath holds.
+
+### M4. A real kill is still judged
+
+- [ ] Oath sworn, kill an animal yourself: judgement as before, and
+      Oathkeeper's Mercy is gone afterwards.
+
+### M5. Alduin
+
+Only after M1 to M4 pass. From the Sovngarde save, oath sworn, without
+the wolf rig's help.
+
+- [ ] Alduin reaches bleedout and stalls. Cast Oathkeeper's Mercy at
+      him: he dies and the ending plays.
+- [ ] No judgement; kill counters unchanged from before the fight.
+      Screenshots before and after.
+
+## Results
+
+None yet.

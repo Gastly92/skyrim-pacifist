@@ -117,6 +117,13 @@ The scan script and its full output are on the maintainer's PC in
 
 ## Open decisions for the maintainer
 
+- **Built, 2026-12-28.** Oathkeeper's Mercy is written on branch
+  `feature/oathkeepers-mercy`; design, Creation Kit steps and test
+  checklist are in [MERCY.md](MERCY.md). Not compiled, not tested. On
+  the open point in P15, the maintainer chose **both** corner notes
+  (on success and on refusal). The maintainer's "both" did not clearly
+  answer P16's order; the power was built first as the recommended
+  default, with its text as Message records.
 - [ ] **P16. Translation support for the mod's text.** Decided by the
   maintainer on 2026-12-28: the mod should definitely support
   translation. That means player-facing text lives in Message records
