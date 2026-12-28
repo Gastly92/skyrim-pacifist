@@ -127,7 +127,7 @@ Function Tick()
 EndFunction
 
 Function RunSequence(Actor akTarget, Actor akPlayer, Bool abBleeding, Float afHealth)
-	Note("Alias test: enemy is down (bleedout " + YesNo(abBleeding) + ", health " + (afHealth as Int) + "). Trying two calls. Wait for the box.")
+	Note("Alias test: enemy is down (bleedout " + YesNo(abBleeding) + ", health " + (afHealth as Int) + "). Kill, then undo the count. Wait ten seconds for the box.")
 
 	; Measured on 79991ad: script damage and a deferred kill did not kill an
 	; alias-protected wolf; Kill(player) did, and Animals Killed rose. This
@@ -146,39 +146,41 @@ Function RunSequence(Actor akTarget, Actor akPlayer, Bool abBleeding, Float afHe
 
 	Int[] s0 = ReadStats()
 
-	; 1. Script kill that names another actor as the killer.
-	Bool dead1 = False
-	If other
-		akTarget.Kill(other)
-		Utility.Wait(2.0)
-		dead1 = akTarget.IsDead()
-	EndIf
+	; Measured on 22f3cf4: Kill naming a bystander or the actor itself did
+	; not kill. This build tests the maintainer's idea: Kill(player), then
+	; take back whatever the statistics gained with IncrementStat and a
+	; negative amount. THIS BUILD CHANGES STATISTICS. Never save after it.
+
+	; 1. Script kill that names the player.
+	akTarget.Kill(akPlayer)
+	Utility.Wait(2.0)
+	Bool dead1 = akTarget.IsDead()
 	Int[] s1 = ReadStats()
 
-	; 2. Script kill that names the enemy itself as the killer.
-	Bool dead2 = dead1
-	If !dead1
-		akTarget.Kill(akTarget)
-		Utility.Wait(2.0)
-		dead2 = akTarget.IsDead()
-	EndIf
+	; 2. Take back each gain.
+	Int undone = 0
+	Int k = 0
+	While k < 9
+		If s1[k] > s0[k]
+			Game.IncrementStat(StatName(k), s0[k] - s1[k])
+			undone += 1
+		EndIf
+		k += 1
+	EndWhile
+	Utility.Wait(1.0)
 	Int[] s2 = ReadStats()
 
-	String text = "Alias test result 2\n\n"
+	; 3. Read once more a little later, in case the game counts late.
+	Utility.Wait(4.0)
+	Int[] s3 = ReadStats()
+
+	String text = "Alias test result 3\n\n"
 	text += "Enemy " + akTarget.GetFormID() + ", Protected by quest alias only.\n"
 	text += "Down: bleedout " + YesNo(abBleeding) + ", health " + (afHealth as Int) + ".\n\n"
-	If other
-		text += "1. Kill naming bystander " + other.GetFormID() + ": dead " + YesNo(dead1) + ". " + Diff(s0, s1) + "\n\n"
-	Else
-		text += "1. Kill naming a bystander: not tried, nobody else nearby.\n\n"
-	EndIf
-	If dead1
-		text += "2. Kill naming itself: not tried.\n\n"
-	Else
-		text += "2. Kill naming itself: dead " + YesNo(dead2) + ". " + Diff(s1, s2) + "\n\n"
-	EndIf
-	text += "The player was never named.\n"
-	text += "Overall: " + Diff(s0, s2)
+	text += "1. Kill naming you: dead " + YesNo(dead1) + ". " + Diff(s0, s1) + "\n\n"
+	text += "2. Took back " + undone + " statistic(s). Compared with the start: " + Diff(s0, s2) + "\n\n"
+	text += "3. Five seconds later, compared with the start: " + Diff(s0, s3) + "\n\n"
+	text += "Do not save this game."
 
 	Debug.Trace("PacifistAliasTest: " + text)
 	Debug.MessageBox(text)
