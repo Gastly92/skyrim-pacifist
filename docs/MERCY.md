@@ -307,6 +307,24 @@ source is unchanged from `abae90f` to `3fe268b`.
   animal`, Animals 1, at 15:32:07; forsaken at 15:32:10. ScreenShot28:
   Animals 1, the rest 0. The mercy power was gone (maintainer's report).
 
+### 2026-12-28, M6 same-moment kills, controller `abae90f` (rig `1d97a9e`)
+
+The rig kills a harmless creature in the player's name the instant the
+mercy kills the protected wolf. Oath sworn, all six counters 0 before.
+
+- **Same kind (a hare): pass.** At 15:44:15 Animals reached 2 while the
+  correction was running. The mod saw a rise of one and took one back,
+  leaving 1. Judged at 15:44:16 for "an animal" (ScreenShot29);
+  Animals 1 afterwards (ScreenShot31).
+- **Different kind (a skeleton): pass, by refusing.** At 15:48:18 both
+  counts were already there (`rise -2, count taken back False`). Nothing
+  was taken back, and the player was judged for "an animal, one of the
+  undead" (ScreenShot32). **The mercy's own count stayed on the record**
+  (Animals 1, Undead 1); see decision P17.
+- Which of the two happens depends on timing, not on the kind.
+- Not run: a mercy that fails, the save cases, and the counter loop
+  overlapping a mercy on purpose.
+
 ### Decided after these runs (2026-12-28)
 
 - First the maintainer chose to make Oathkeeper's Mercy a two-handed

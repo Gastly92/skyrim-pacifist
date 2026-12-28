@@ -144,7 +144,14 @@ The scan script and its full output are on the maintainer's PC in
     for followers' kills too, so it narrows the case and does not settle
     it.
 
-  None of this is tested; the cases are M6 in [MERCY.md](MERCY.md).
+  - **When both kills are seen at once, neither is taken back.** Measured
+    on `abae90f`: the player is judged for the real kill, and the mercy's
+    count also stays on the record. That is an exception to "nothing the
+    mod does may leave a kill counter raised", and it happens only when
+    the player has broken the oath in the same moment.
+
+  Two same-moment kills were tested and both were judged; late credit was
+  not seen. See M6 in [MERCY.md](MERCY.md).
   (a) Accept it as a documented limit;
   (b) do not accept it, which means giving up taking the count back, and
   with it the power. Recommendation: (a). Blocks: merging the power.
