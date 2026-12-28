@@ -1,7 +1,7 @@
 # Handoff: where the work stands
 
 Read this first, then the documents it links. It records what is not
-written anywhere else. Updated 2026-12-27.
+written anywhere else. Updated 2026-12-28.
 
 ## State
 
@@ -9,8 +9,9 @@ written anywhere else. Updated 2026-12-27.
   the game it is the *Oath to Take No Life*. Behaviour, limits and
   decisions: [CONTROLLER.md](CONTROLLER.md). What was tested, on which
   commit, and what was not: [CONTROLLER-TEST.md](CONTROLLER-TEST.md).
-- The controller source last compiled by the maintainer is commit
-  `ffc807c`. Nothing after it changed a script.
+- The last compiled controller **on main** is commit `ffc807c`; nothing
+  later on main changed a script. That is not what is installed on the
+  PC: see "State left by the experiment sessions" below.
 - `Data/PacifistMode.esp` in the repository is the plugin from the
   maintainer's PC. The compiled `.pex` files are deliberately not in the
   repository; the maintainer keeps them on the PC.
@@ -19,17 +20,19 @@ written anywhere else. Updated 2026-12-27.
 
 ## Next step
 
-**Milestone 3: remove Protected from enemies while the oath holds.** The
-feature is not built. A throwaway experiment on 2026-12-27 showed that
-clearing Protected at the moment Alduin was in bleedout let him die with
-no kill call and no counter change. The results, the rule now proposed
-and the open decisions P1–P6 are in [PROTECTED.md](PROTECTED.md). Read
-it before anything else. Next action: the maintainer answers P1–P6; then
-build the real feature and run the isolated tests 1a and 1b.
+**Milestone 3: Oathkeeper's Mercy.** While the oath holds, the player has
+a power that finishes a hostile enemy who is down and protected; the mod
+takes back the one kill count that adds. Decisions P13 to P15 in
+[PROTECTED.md](PROTECTED.md) set this direction. P7 (accept
+alias-protected enemies as a limit) was rejected, its experiment was run
+as P10, and P1 to P6 are superseded. The feature, its Creation Kit steps,
+checklist and results are on the branch `feature/oathkeepers-mercy`, in
+`docs/MERCY.md`. Next action: finish that checklist and review that
+branch. Open: P16, the order of the translation work.
 
 The experiment's script is on the branch `experiment/bleedout-finish`
-(`3bb0068`, `b38badc`, `19baa9b`). It is a test build with on-screen
-boxes and is not to be merged.
+(`3bb0068`, `b38badc`, `19baa9b`), with the later alias-protection test
+script beside it. These are test builds and are not to be merged.
 
 This replaces the Alduin-only patch that earlier documents name as the
 next milestone. Alduin is now the first test case of the general rule, not
@@ -76,16 +79,20 @@ Facts from the test sessions that a new session cannot see:
   before commit `ffc807c` carry two variables the script no longer has,
   which the game drops on load.
 
-State left by the experiment session of 2026-12-27:
+State left by the experiment sessions of 2026-12-27 and 2026-12-28:
 
-- **The controller installed in `Data` is the experiment build
-  `19baa9b`**, source and compiled script. It shows test notes and a
-  status box. The `ffc807c` source and compiled script are backed up in
-  `Skyrim Pacifist Mod\BleedoutExperiment\backup-ffc807c`. Put them back,
-  or install a newer build, before any ordinary testing.
+- **The controller installed in `Data` is `2acc0eb`** from
+  `feature/oathkeepers-mercy`, source and compiled script, not main's
+  `ffc807c`. It replaced the experiment build `19baa9b`. The installed
+  `PacifistMode.esp` also has that branch's new records. The `ffc807c`
+  source and compiled script are backed up in
+  `Skyrim Pacifist Mod\BleedoutExperiment\backup-ffc807c`.
+- The throwaway plugin `PacifistAliasTest.esp` and its script are in
+  `Data`, switched off in the load order.
 - Papyrus logging is switched on in `Skyrim.ini` (`bEnableLogging`,
   `bEnableTrace`, `bLoadDebugInformation`); the original file is beside
-  it as `Skyrim.ini.before-papyrus-logging.bak`. No log file was written.
+  it as `Skyrim.ini.before-papyrus-logging.bak`. Logs are written to
+  `Documents\My Games\Skyrim Special Edition\Logs\Script`.
 - New manual saves in Sovngarde from that session: one before Tsun, one
   outside the Hall of Valor before clearing the mist (made 1:44 PM
   Pacific, the start point of the passing run). The Skuldafn saves of

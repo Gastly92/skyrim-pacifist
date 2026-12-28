@@ -1,12 +1,13 @@
 # Protected enemies: direction for the next milestone
 
 Status: **direction agreed with the maintainer on 2026-12-27. The feature
-is not built.** A throwaway experiment was run on the PC the same day; see
-[PC experiment](#pc-experiment-2026-12-27). It changes the proposed
-implementation: the rule now proposed is to clear Protected **at the
-moment an enemy is in bleedout**, not for as long as the oath holds. That
-rule is not yet agreed; the open decisions are listed below. This
-replaces "the Alduin patch" as the next milestone.
+is not on main.** The direction changed on 2026-12-28: the mod does not
+clear Protected at all. Instead the player gets a power, Oathkeeper's
+Mercy, that finishes a downed protected enemy, and the mod takes back the
+one kill count that adds (decisions P13 to P15 below). It is built on the
+branch `feature/oathkeepers-mercy`. The sections below on clearing
+Protected, and the tests 1a and 1b, are kept as the record of how that
+was reached. This replaces "the Alduin patch" as the next milestone.
 
 ## PC experiment (2026-12-27)
 
@@ -383,7 +384,11 @@ The scan script and its full output are on the maintainer's PC in
   decides whether the design needs a second mechanism, and Hendraheim is
   the maintainer's own example. Blocks: the shape of the real feature.
 
-- [ ] **P1. Adopt "clear Protected at bleedout" as the rule?** While the
+- **P1 to P6 are superseded, 2026-12-28.** They all concern a rule that
+  clears Protected automatically, which P13 and P14 replaced with the
+  power. The maintainer did not answer them one by one. Kept for the
+  record.
+- **P1 (superseded). Adopt "clear Protected at bleedout" as the rule?** While the
   oath holds, the mod acts on an actor only if all of these are true at
   that moment: it is in bleedout, hostile to the player, not a teammate,
   not Essential (actor or base), **and its base is Protected**. The mod
@@ -404,7 +409,7 @@ The scan script and its full output are on the maintainer's PC in
   Recommendation: adopt, as far as it reaches. It worked on Alduin and
   makes no kill call. **Adopting P1 does not settle P2**, and P7 limits
   what it reaches. Blocks: writing the real feature.
-- [ ] **P2. Relax the shared-base safety boundary?** The prerequisites
+- **P2 (superseded). Relax the shared-base safety boundary?** The prerequisites
   below and test 1a forbid any change to a base that another actor
   shares, and that stays the default. How long the flag is off cannot
   make a shared base safe: one moment without protection can let a
@@ -429,18 +434,18 @@ The scan script and its full output are on the maintainer's PC in
   default. The survey found 8 Protected bases in the installed game that
   are both not Unique and shared. Blocks: whether Alduin is covered, and
   test 1a's pass condition.
-- [ ] **P3. How enemies are found.** (a) Random sampling in the script,
+- **P3 (superseded). How enemies are found.** (a) Random sampling in the script,
   no new records, may miss an enemy for a few seconds in a crowd; (b) a
   small finder quest with aliases in the plugin, several enemies at once,
   needs new records. Recommendation: (b) for the real feature. Blocks:
   the build.
-- [ ] **P4. Tell the player?** Whether anything is shown when protection
+- **P4 (superseded). Tell the player?** Whether anything is shown when protection
   is lifted, and the wording. Recommendation: nothing in normal play.
-- [ ] **P5. Followers.** Lifting protection lets a follower finish an
+- **P5 (superseded). Followers.** Lifting protection lets a follower finish an
   enemy they could previously only down. If that kill is credited to the
   player (reported, never measured here), the player is judged. Accept
   for now and measure in test 3? Recommendation: yes.
-- [ ] **P6. More oaths (O2 in the [plan](PLAN.md)).** Is this rule tied
+- **P6 (superseded). More oaths (O2 in the [plan](PLAN.md)).** Is this rule tied
   to the Oath to Take No Life alone? It does not change the structure of
   this milestone if so. Recommendation: yes, tied to this oath.
 
