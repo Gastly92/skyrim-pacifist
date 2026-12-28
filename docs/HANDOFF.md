@@ -1,7 +1,7 @@
 # Handoff: where the work stands
 
 Read this first, then the documents it links. It records what is not
-written anywhere else. Updated 2026-12-27.
+written anywhere else. Updated 2026-12-28.
 
 ## State
 
@@ -9,8 +9,9 @@ written anywhere else. Updated 2026-12-27.
   the game it is the *Oath to Take No Life*. Behaviour, limits and
   decisions: [CONTROLLER.md](CONTROLLER.md). What was tested, on which
   commit, and what was not: [CONTROLLER-TEST.md](CONTROLLER-TEST.md).
-- The controller source last compiled by the maintainer is commit
-  `ffc807c`. Nothing after it changed a script.
+- The last compiled controller **on main** is commit `ffc807c`; nothing
+  later on main changed a script. That is not what is installed on the
+  PC: see "State left by the experiment sessions" below.
 - `Data/PacifistMode.esp` in the repository is the plugin from the
   maintainer's PC. The compiled `.pex` files are deliberately not in the
   repository; the maintainer keeps them on the PC.
@@ -19,11 +20,19 @@ written anywhere else. Updated 2026-12-27.
 
 ## Next step
 
-**Milestone 3: remove Protected from enemies while the oath holds.** Not
-started. The direction, the maintainer's decisions, the evidence and a
-proposed implementation are in [PROTECTED.md](PROTECTED.md). Read it
-before anything else. The implementation sketch there is not agreed in
-detail: confirm it with the maintainer before building.
+**Milestone 3: Oathkeeper's Mercy.** While the oath holds, the player has
+a power that finishes a hostile enemy who is down and protected; the mod
+takes back the one kill count that adds. Decisions P13 to P15 in
+[PROTECTED.md](PROTECTED.md) set this direction. P7 (accept
+alias-protected enemies as a limit) was rejected, its experiment was run
+as P10, and P1 to P6 are superseded. The feature, its Creation Kit steps,
+checklist and results are on the branch `feature/oathkeepers-mercy`, in
+`docs/MERCY.md`. Next action: finish that checklist and review that
+branch. Open: P16, the order of the translation work.
+
+The experiment's script is on the branch `experiment/bleedout-finish`
+(`3bb0068`, `b38badc`, `19baa9b`), with the later alias-protection test
+script beside it. These are test builds and are not to be merged.
 
 This replaces the Alduin-only patch that earlier documents name as the
 next milestone. Alduin is now the first test case of the general rule, not
@@ -69,6 +78,30 @@ Facts from the test sessions that a new session cannot see:
   sworn, zero kills). Save A was made with an earlier build; saves made
   before commit `ffc807c` carry two variables the script no longer has,
   which the game drops on load.
+
+State left by the experiment sessions of 2026-12-27 and 2026-12-28:
+
+- **The controller installed in `Data` is `2acc0eb`** from
+  `feature/oathkeepers-mercy`, source and compiled script, not main's
+  `ffc807c`. It replaced the experiment build `19baa9b`. The installed
+  `PacifistMode.esp` also has that branch's new records. The `ffc807c`
+  source and compiled script are backed up in
+  `Skyrim Pacifist Mod\BleedoutExperiment\backup-ffc807c`.
+- The throwaway plugin `PacifistAliasTest.esp` and its script are in
+  `Data`, switched off in the load order.
+- Papyrus logging is switched on in `Skyrim.ini` (`bEnableLogging`,
+  `bEnableTrace`, `bLoadDebugInformation`); the original file is beside
+  it as `Skyrim.ini.before-papyrus-logging.bak`. Logs are written to
+  `Documents\My Games\Skyrim Special Edition\Logs\Script`.
+- New manual saves in Sovngarde from that session: one before Tsun, one
+  outside the Hall of Valor before clearing the mist (made 1:44 PM
+  Pacific, the start point of the passing run). The Skuldafn saves of
+  2026-12-17 are still present.
+- The in-game Print Screen key writes `ScreenShotN.png` into the game
+  folder; that is how the maintainer captured the test boxes.
+- An agent session running on the PC itself can read those screenshots
+  and the installed files, and place a `.psc` in the source folder. The
+  maintainer still compiles and plays.
 
 ## Working with the maintainer
 
