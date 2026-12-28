@@ -117,7 +117,41 @@ The scan script and its full output are on the maintainer's PC in
 
 ## Open decisions for the maintainer
 
-- [ ] **P7. Alias-protected enemies.** The survey suggests most blocking
+- [ ] **P8. Add data patches for alias-protected enemies?** Raised by the
+  maintainer on 2026-12-28: for every quest in the Anniversary Edition
+  content that keeps a hostile enemy Protected, make sure Protected is
+  not set, as the first Alduin experiment did by editing one call. A
+  plugin can untick Protected on a quest alias; a script cannot. This
+  **reverses decision 1** ("one general rule, not a patch per quest")
+  for the alias cases, which is the maintainer's to reverse. Options:
+  (a) both: keep the bleedout rule for protection set on a base or by a
+  script (Alduin), and add a patch plugin that unticks Protected on the
+  aliases of hostile enemies; (b) patches only, including an edited
+  `MQ305` script; (c) no patches, and alias-protected enemies stay out
+  of reach. Recommendation: (a). The patch is the only known way to
+  reach Hendraheim, and the bleedout rule already covers Alduin without
+  replacing a vanilla script. Costs: each patched quest record overrides
+  the whole quest, so it conflicts with any other mod that edits that
+  quest; the patch needs the Creations as masters, so it should be a
+  separate plugin from the core; and each patched quest needs its own
+  check that an enemy dying early does not break a scene. Blocks: the
+  design.
+- [ ] **P9. A data patch cannot follow the oath.** An alias flag is fixed
+  in the plugin; no vanilla script can switch it. A patch therefore
+  applies whether or not the oath holds, which **bends the rule** "the
+  protection change applies only while the oath holds". Options: (a)
+  accept that for the patch plugin only: anyone who installs it has
+  those enemies killable by allies at all times; the runtime rule still
+  follows the oath; (b) do not accept it, which rules out P8 (a) and
+  (b). Recommendation: (a), with the patch as a separate, optional
+  plugin that says so plainly. Blocks: P8.
+- [x] **P7. Alias-protected enemies: accept as a limit?** **Decided
+  2026-12-28: not accepted.** The maintainer plays for a clear quest
+  log; a mod under which Hendraheim cannot be completed does not meet
+  the goal. The proposed Hendraheim run was withdrawn (no save near it,
+  and it would most likely only confirm that the base-flag rule does
+  nothing there). Superseded by P8 and P9. The original entry follows.
+- **P7 as first written.** The survey suggests most blocking
   enemies are protected on a quest alias, which clearing the base flag
   is not expected to lift, and a plain `Kill()` did not kill Alduin.
   Options: (a) accept them as a limit of this milestone and build P1 for
