@@ -23,6 +23,13 @@ milestone; the decisions that led to it are P10 to P16 in
   - `2eaa825`: after `Kill(player)`, `Game.IncrementStat("Animals
     Killed", -1)` put the counter back, and the game's General Stats
     page showed all six kill counters at 0.
+- In-game ways to kill without credit do not help here. The maintainer
+  reports (2026-12-28, from their own earlier play in the unmodded game,
+  not a test of this project) that a dismissed follower, the bleed from
+  the Targe of the Blooded, and falls all kill ordinary enemies without
+  raising the player's counters, and that **none of the three kills a
+  protected enemy**. They remain good ways to deal with ordinary enemies
+  under the oath, which judges only the counters.
 - Not measured: the same on a person (Hendraheim's warrior is one), and
   on an enemy protected by its base record in the game's data.
 
