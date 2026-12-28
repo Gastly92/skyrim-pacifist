@@ -117,8 +117,20 @@ The scan script and its full output are on the maintainer's PC in
 
 ## Open decisions for the maintainer
 
-- [ ] **P14. Who chooses the enemy to finish: the mod, or the player
-  with a power?** With P13 the rule no longer needs to know why an
+- [ ] **P15. Name and shape of the power.** The maintainer wants the
+  power to be a flavourful part of the mod: a spell that fires out to
+  hit foes, usable only by those sworn to the oath, named something
+  like "Divines' Mercy" or "Oathkeeper's Mercy". Proposed, not agreed:
+  name **Oathkeeper's Mercy** (it ties the power to the oath and suits
+  a character of any faith); a lesser power, no cost, an aimed bolt;
+  given when the oath is sworn and taken away when it is broken or
+  forsaken; its effect is not flagged hostile, so striking a friend is
+  no assault and does nothing; it acts only on a target that is hostile
+  to the player, in bleedout, and not Essential, and otherwise says in
+  a short line that mercy is not needed. Blocks: the build.
+- [x] **P14, decided 2026-12-28: (a), a power the player casts.**
+- **P14 as first written.** Who chooses the enemy to finish: the mod, or the player
+  with a power? With P13 the rule no longer needs to know why an
   enemy is protected: a hostile, non-Essential enemy that is in
   bleedout and does not die is protected by something, and
   `Kill(player)` finishes it whatever set the protection (measured for
