@@ -117,7 +117,28 @@ The scan script and its full output are on the maintainer's PC in
 
 ## Open decisions for the maintainer
 
-- [ ] **P12. A data patch that the mod makes follow the oath?** P9
+- [ ] **P13. Finish with `Kill(player)` and take the count back?** The
+  maintainer's idea (2026-12-28): since a script kill naming the player
+  does finish an alias-protected enemy, have the script lower the kill
+  counter again straight afterwards. Vanilla has
+  `Game.IncrementStat(name, amount)`; whether it accepts a negative
+  amount is not known, and no vanilla script uses one. This **changes
+  two of the rules that do not bend**: "nothing the mod does may raise
+  an in-game kill counter" (it would raise one for a moment) and "never
+  reset stats" (it would write to a statistic). Only the maintainer can
+  change those. Other things to weigh: the game would still treat the
+  player as the killer in every way other than the counter (a quest
+  that asks who killed, a bounty when the target is a person, an
+  achievement tied to a kill), and the oath controller must not judge
+  the player in the moment between the kill and the correction.
+  Options: (a) measure it on the wolf rig first (test build `2eaa825`
+  on `experiment/bleedout-finish`, in an unsaved game), then decide on
+  the rules with the result in hand; (b) not. Recommendation: (a).
+  Blocks: the design.
+- [x] **P12, decided 2026-12-28: not pursued.** The maintainer does not
+  want to go through the quests ticking boxes. Entry kept for the
+  record.
+- **P12 as first written.** A data patch that the mod makes follow the oath? P9
   rejected a data patch because it would apply whether or not the oath
   holds. This variant answers that objection. A separate patch plugin
   unticks Protected on the quest aliases of hostile enemies and, in the
