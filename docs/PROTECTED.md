@@ -61,23 +61,119 @@ What it does not establish:
 Papyrus logging was switched on in `Skyrim.ini` for these runs. The game
 created the `Logs` folder but wrote no log file. Cause unknown.
 
+## Survey of the game's data (2026-12-28)
+
+A read-only scan of the maintainer's installed plugin files: `Skyrim.esm`,
+`Update.esm`, the three DLC files and all 75 Creations listed in
+`Skyrim.ccc` (80 files). It reads actor records, quest aliases and placed
+actor references. It is a count of what the data says, not a test of game
+behaviour. Where a base takes its flags from a template ("Use Base
+Data"), the scan follows the template; the game may not, and for Alduin
+it did not: the scan reads `MQ304Alduin` as Unique through its template
+`AlduinBase`, while the game reported that base as not Unique. The scan
+found one placed reference of `MQ304Alduin`. Checked against known cases: Lydia's base reads Protected and
+Unique; `MQ304Alduin` reads not Protected (his is switched on by script);
+Kematu, Madanach and the Ebony Warrior read Protected on their aliases.
+
+| | Count |
+| --- | --- |
+| Actor bases | 7115 |
+| Bases with Protected | 161 (118 Unique, 43 not) |
+| Bases with Essential | 403 |
+| Quest reference aliases | 16346, in 2522 quests |
+| Aliases with Protected ticked | 214, in 67 quests |
+| Aliases with Essential ticked | 272 |
+
+Findings that bear on the rule:
+
+- **Most bases with Protected are friendly:** housecarls, hirelings,
+  Raven Rock guards, quest givers. Few are enemies (the Ebony Warrior,
+  the Vaermina dream devotees, the Pelagius atronachs and a handful
+  more).
+- **Enemies a quest wants kept alive are mostly protected on a quest
+  alias, not on the base.** Examples: Kematu (`MS08`), Boethiah's
+  champion (`DA02`), the Ebony Warrior (alias as well as base), the
+  Hendraheim warrior (`ccEEJSSE004_Quest`, alias `Warrior`; his base is
+  Unique and **not** Protected), and the camp bandits, rieklings and
+  Forsworn of several Creations. The maintainer named Hendraheim as a
+  quest that blocked a no-kill character.
+- Of the 84 Protected aliases that point at a known base, only 5 have a
+  base that is also Protected.
+- Only 8 Protected bases are both not Unique and shared (several placed
+  references, or used as a template).
+- Scripts that switch Protected **on** at run time, from the vanilla
+  sources: Alduin (`MQ305`), and otherwise friendly characters (the
+  Helgen torturer, Verulus, the three College students, Gulum-Ei,
+  Sinding, Valdr, Ralis, some Creation guards).
+
+What it means: the bleedout rule (P1) reaches Alduin and enemies whose
+base is Protected. It is **not expected to reach alias-protected
+enemies**, which the data suggests are the larger group of blocking
+enemies, Hendraheim included. That expectation is untested: no
+alias-protected enemy has been tried on the PC.
+
+The scan script and its full output are on the maintainer's PC in
+`Skyrim Pacifist Mod\ProtectedSurvey`. They are not in the repository.
+
 ## Open decisions for the maintainer
 
+- [ ] **P7. Alias-protected enemies.** The survey suggests most blocking
+  enemies are protected on a quest alias, which clearing the base flag
+  is not expected to lift, and a plain `Kill()` did not kill Alduin.
+  Options: (a) accept them as a limit of this milestone and build P1 for
+  the rest; (b) before building, run the existing test build against one
+  alias-protected enemy (the Hendraheim warrior or Kematu) to measure
+  what the game reports and whether anything a vanilla script can do
+  finishes them without a counter rising. Recommendation: (b). One run
+  decides whether the design needs a second mechanism, and Hendraheim is
+  the maintainer's own example. Blocks: the shape of the real feature.
+
 - [ ] **P1. Adopt "clear Protected at bleedout" as the rule?** While the
-  oath holds: when a hostile, non-Essential, non-teammate actor is in
-  bleedout, clear Protected on its base; set it back when that actor is
-  dead or no longer in bleedout, and whenever the oath stops holding.
-  Options: (a) this rule; (b) the earlier sketch, clearing Protected for
-  as long as the enemy is hostile, limited to Unique bases.
-  Recommendation: (a). It worked on Alduin, needs no Unique check, makes
-  no kill call, and has the flag off for seconds instead of the whole
-  fight. Blocks: writing the real feature.
-- [ ] **P2. Shared bases under P1.** The change is still made on a base.
-  With the flag off only while one hostile actor is down, is that
-  acceptable for a base that other actors share, or must shared bases
-  still be skipped? Test 1a as written forbids any change to a shared
-  base. Recommendation: decide after measuring how long the flag is
-  really off. Blocks: test 1a's pass condition.
+  oath holds, the mod acts on an actor only if all of these are true at
+  that moment: it is in bleedout, hostile to the player, not a teammate,
+  not Essential (actor or base), **and its base is Protected**. The mod
+  then records that base and clears Protected on it.
+  - An actor whose base is not Protected is never changed, so the mod
+    can never give an actor protection it did not have.
+  - The mod restores only bases it recorded, and only if the flag is
+    still as the mod left it and the base is not Essential. Essential is
+    never set or cleared.
+  - A recorded base is restored when its actor is dead, recovers from
+    bleedout, stops being hostile, becomes a teammate, or is no longer
+    loaded or tracked; and all are restored whenever the oath stops
+    holding (forsaking, judgement, a reload into another state).
+
+  Options: adopt it, or not. The earlier sketch (clear for the whole
+  fight, Unique bases only) is not a live alternative: the maintainer
+  judged the Unique check fragile and Alduin's base is not Unique.
+  Recommendation: adopt, as far as it reaches. It worked on Alduin and
+  makes no kill call. **Adopting P1 does not settle P2**, and P7 limits
+  what it reaches. Blocks: writing the real feature.
+- [ ] **P2. Relax the shared-base safety boundary?** The prerequisites
+  below and test 1a forbid any change to a base that another actor
+  shares, and that stays the default. How long the flag is off cannot
+  make a shared base safe: one moment without protection can let a
+  different friendly or quest-owned actor on that base die, and that
+  cannot be undone. The Alduin run showed that he died; it did not show
+  that his base was safe to change. Dropping the Unique check does not
+  establish that a base belongs to one actor.
+  The difficulty: the only test a vanilla script has for "one actor per
+  base" is the Unique flag, and Alduin's base fails it although the data
+  shows a single placed reference. So the options are:
+  (a) keep the boundary: change Unique bases only. Alduin is then **not**
+  covered by this rule.
+  (b) relax it: change any Protected base while its actor is in
+  bleedout, accepting that another actor on the same base is unprotected
+  for that window. Requires its own collateral-effect test before use.
+  (c) keep the boundary but allow named exceptions verified one by one
+  (Alduin's base first). That is a list in the plugin, not a patch per
+  quest, but it is no longer one rule for everything.
+  Default until decided: (a). The author's view is that (a) defeats the
+  milestone's first case and (c) is the narrowest way to cover Alduin
+  without relaxing the boundary; the reviewer asked that (a) stay the
+  default. The survey found 8 Protected bases in the installed game that
+  are both not Unique and shared. Blocks: whether Alduin is covered, and
+  test 1a's pass condition.
 - [ ] **P3. How enemies are found.** (a) Random sampling in the script,
   no new records, may miss an enemy for a few seconds in a crowd; (b) a
   small finder quest with aliases in the plugin, several enemies at once,
@@ -240,6 +336,25 @@ per-reference way is found.
 ## PC tests, once something is built
 
 Run the isolated tests 1a and 1b first. Do not start with Alduin.
+
+**Proposed changes to 1a and 1b if P1 is adopted (not agreed).** As
+written below, both tests only swear the oath and wait. Under P1 nothing
+happens until the hostile actor is in bleedout, so 1a would pass without
+testing anything and 1b would look for a removal before its trigger. If
+P1 is adopted, both must instead:
+
+1. Have a non-team attacker drive the hostile actor into bleedout.
+2. Read the Protected and Essential flags of every reference involved
+   **during** the bleedout window, not only afterwards. In 1a that
+   includes the friendly reference on the shared base.
+3. Verify restoration separately for each way out: the actor dies; it
+   recovers from bleedout; it stops being hostile or becomes a teammate;
+   the player leaves so it is no longer loaded; the oath is forsaken; a
+   kill is judged; a save from before the oath is loaded.
+4. Read the flags back independently of the mod's own report.
+
+1a's pass condition is unchanged unless P2 relaxes it: the friendly
+reference must never lose protection.
 
 ### 1a. Shared base: must be left alone (negative test)
 
