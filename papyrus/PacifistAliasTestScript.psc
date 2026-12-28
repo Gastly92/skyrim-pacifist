@@ -119,7 +119,8 @@ Function Tick()
 			Tried = True
 			Finished = True
 			RunSameMoment(target, player)
-		EndIf	EndIf
+		EndIf
+	EndIf
 EndFunction
 
 Function RunSameMoment(Actor akTarget, Actor akPlayer)
@@ -149,7 +150,9 @@ Function RunSameMoment(Actor akTarget, Actor akPlayer)
 	; Watch closely, with no pause, so that the second kill lands while the
 	; controller is still correcting the first. Gives up after two minutes.
 	Float limit = Utility.GetCurrentRealTime() + 120.0
+	Int looks = 0
 	While !akTarget.IsDead() && Utility.GetCurrentRealTime() < limit
+		looks += 1
 	EndWhile
 	If !akTarget.IsDead()
 		Note("Same-moment test: no mercy in two minutes. No result; load the save again.")
