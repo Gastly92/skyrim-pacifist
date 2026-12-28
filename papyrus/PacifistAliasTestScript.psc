@@ -11,11 +11,11 @@ and someone other than the player has put it in bleedout, can a vanilla
 script call finish it, and do any of the player's statistics move?
 
 It forces one nearby hostile actor into the alias, waits for it to be
-downed, then tries three calls in turn, stopping at the first that kills:
-  1. script damage (DamageActorValue)
-  2. a deferred kill (StartDeferredKill, damage, EndDeferredKill)
-  3. Kill(player)
-and shows the statistics before and after each. It runs once per load of a
+downed, then tries two calls in turn, stopping at the first that kills:
+  1. Kill naming another nearby actor as the killer
+  2. Kill naming the enemy itself as the killer
+(the build at 79991ad tried script damage, a deferred kill and Kill(player);
+see docs/PROTECTED.md, P10, for what those did) and shows the statistics before and after each. It runs once per load of a
 save: to repeat, load the save again. Run it on a save with no oath sworn,
 so the PacifistMode controller is not also acting.}
 
@@ -127,53 +127,58 @@ Function Tick()
 EndFunction
 
 Function RunSequence(Actor akTarget, Actor akPlayer, Bool abBleeding, Float afHealth)
-	Note("Alias test: enemy is down (bleedout " + YesNo(abBleeding) + ", health " + (afHealth as Int) + "). Trying three calls. Wait for the box.")
+	Note("Alias test: enemy is down (bleedout " + YesNo(abBleeding) + ", health " + (afHealth as Int) + "). Trying two calls. Wait for the box.")
+
+	; Measured on 79991ad: script damage and a deferred kill did not kill an
+	; alias-protected wolf; Kill(player) did, and Animals Killed rose. This
+	; build never names the player. It tries Kill naming another actor.
+
+	; Find someone else nearby to name as the killer.
+	Actor other = None
+	Int i = 0
+	While i < 12 && !other
+		Actor found = Game.FindRandomActorFromRef(akTarget, 3000.0)
+		If found && found != akPlayer && found != akTarget && !found.IsDead()
+			other = found
+		EndIf
+		i += 1
+	EndWhile
 
 	Int[] s0 = ReadStats()
 
-	; 1. Script damage. No attacker is named.
-	akTarget.DamageActorValue("Health", 100000.0)
-	Utility.Wait(2.0)
-	Bool dead1 = akTarget.IsDead()
+	; 1. Script kill that names another actor as the killer.
+	Bool dead1 = False
+	If other
+		akTarget.Kill(other)
+		Utility.Wait(2.0)
+		dead1 = akTarget.IsDead()
+	EndIf
 	Int[] s1 = ReadStats()
 
-	; 2. Deferred kill: hold the death, damage, release it.
+	; 2. Script kill that names the enemy itself as the killer.
 	Bool dead2 = dead1
 	If !dead1
-		akTarget.StartDeferredKill()
-		Utility.Wait(0.5)
-		akTarget.DamageActorValue("Health", 100000.0)
-		Utility.Wait(0.5)
-		akTarget.EndDeferredKill()
+		akTarget.Kill(akTarget)
 		Utility.Wait(2.0)
 		dead2 = akTarget.IsDead()
 	EndIf
 	Int[] s2 = ReadStats()
 
-	; 3. Script kill that names the player as the killer.
-	Bool dead3 = dead2
-	If !dead2
-		akTarget.Kill(akPlayer)
-		Utility.Wait(2.0)
-		dead3 = akTarget.IsDead()
-	EndIf
-	Int[] s3 = ReadStats()
-
-	String text = "Alias test result\n\n"
+	String text = "Alias test result 2\n\n"
 	text += "Enemy " + akTarget.GetFormID() + ", Protected by quest alias only.\n"
 	text += "Down: bleedout " + YesNo(abBleeding) + ", health " + (afHealth as Int) + ".\n\n"
-	text += "1. Script damage: dead " + YesNo(dead1) + ". " + Diff(s0, s1) + "\n\n"
+	If other
+		text += "1. Kill naming bystander " + other.GetFormID() + ": dead " + YesNo(dead1) + ". " + Diff(s0, s1) + "\n\n"
+	Else
+		text += "1. Kill naming a bystander: not tried, nobody else nearby.\n\n"
+	EndIf
 	If dead1
-		text += "2. Deferred kill: not tried.\n\n"
+		text += "2. Kill naming itself: not tried.\n\n"
 	Else
-		text += "2. Deferred kill: dead " + YesNo(dead2) + ". " + Diff(s1, s2) + "\n\n"
+		text += "2. Kill naming itself: dead " + YesNo(dead2) + ". " + Diff(s1, s2) + "\n\n"
 	EndIf
-	If dead2
-		text += "3. Kill naming you: not tried.\n\n"
-	Else
-		text += "3. Kill naming you: dead " + YesNo(dead3) + ". " + Diff(s2, s3) + "\n\n"
-	EndIf
-	text += "Overall: " + Diff(s0, s3)
+	text += "The player was never named.\n"
+	text += "Overall: " + Diff(s0, s2)
 
 	Debug.Trace("PacifistAliasTest: " + text)
 	Debug.MessageBox(text)
