@@ -7,10 +7,10 @@ milestone; the decisions that led to it are P10 to P16 in
 
 ## Status
 
-- **Written, not compiled, not tested.** Nothing here has run in the
-  game. The scripts compile only in the Creation Kit on the maintainer's
-  PC, and the records in "Creation Kit setup" below do not exist yet.
-- What it rests on was measured on the PC with throwaway test builds
+- **Built, compiled and partly tested on the maintainer's PC**
+  (2026-12-28). It worked on a quest-protected wolf and on Alduin. See
+  "Results" for what was run, on which commit, and what was not.
+- What it rests on was first measured on the PC with throwaway test builds
   (branch `experiment/bleedout-finish`), on a wolf protected only by a
   quest alias:
   - `79991ad`, `22f3cf4`: script damage, a deferred kill, `Kill` naming a
@@ -19,8 +19,8 @@ milestone; the decisions that led to it are P10 to P16 in
   - `2eaa825`: after `Kill(player)`, `Game.IncrementStat("Animals
     Killed", -1)` put the counter back, and the game's General Stats
     page showed all six kill counters at 0.
-- Not measured: the same on a person, on an enemy protected by its base
-  record or by a script (Alduin), and anything with the real power.
+- Not measured: the same on a person (Hendraheim's warrior is one), and
+  on an enemy protected by its base record in the game's data.
 
 ## How it behaves
 
@@ -156,7 +156,7 @@ save; make new saves.
 Oath sworn.
 
 - [ ] Cast at a villager: nothing happens to them, no bounty, corner
-      note "Mercy is not needed here."
+      note "Your mercy has no effect here."
 - [ ] Cast at a hostile wolf that is still standing: same note, the wolf
       is unharmed.
 
@@ -211,7 +211,7 @@ plugin was read back and matches.
   The maintainer's words: "looking good"; which of the checklist lines
   they watched (the note, no judgement box, the oath still holding) is
   to be confirmed.
-- M4 and M5 not run.
+- M4 and M5 were run later, on `2acc0eb`; see below.
 
 Observed, not part of the checklist:
 
@@ -220,12 +220,36 @@ Observed, not part of the checklist:
   the key repeatedly and counted). It happens after "Keep the oath"
   too, so it is not caused by the mercy power; it looks like a recovery
   time on the shared shout and power slot. Cause not confirmed.
-- A power shows no swirl in the hand while aiming, because it is not
-  cast from a hand.
+- The power showed no swirl in the hand while aiming. Later the same day
+  Casting Art was added to the effect and it does (see "Decided" below).
 - The trace line's "before" counters show the value after the
   correction's bookkeeping (Animals 1), because the log line reads the
   same array the correction updates. The statistics themselves are
-  right. To be fixed in the log line.
+  right. Fixed in `2acc0eb`; the Alduin line below prints correctly.
+
+### 2026-12-28, controller `2acc0eb`
+
+Compiled by the maintainer with no source changes; the effect script is
+unchanged since `2b77d67`. The plugin is the one committed with these
+results, with the casting art added.
+
+- **M1, reload line: pass.** Saves with the oath sworn were loaded and the
+  power was there. The Sovngarde save was made before the power existed
+  and received it on load (ScreenShot20, ScreenShot21).
+- **M4: pass** (maintainer's report: judged, forsook, power gone). Script
+  log: `kill detected, slain an animal`, Animals 1, at 14:51:18; oath
+  forsaken after judgement at 14:51:22. The mod did not take the
+  player's own kill back.
+- **M5, Alduin: the fight passes; the return to Skyrim is still to be
+  reported.** The wolf rig was switched off. The heroes downed him and
+  the maintainer cast the power. Script log at 15:06:25: `mercy ... dead
+  TRUE, count taken back TRUE, before People 1, Animals 6, Creatures 2,
+  Undead 27, Daedra 0, Automatons 0`, and no kill-detected line. General
+  Stats before (ScreenShot22) and after (ScreenShot23) are identical, and
+  the oath still holds (ScreenShot24). Maintainer's report: no damage
+  dealt to Alduin, the note "You grant them mercy." appeared, and
+  Dragonslayer completed.
+- Not run: M2's line for a hostile enemy that is still standing.
 
 ### Decided after these runs (2026-12-28)
 
