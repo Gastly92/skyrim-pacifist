@@ -92,7 +92,7 @@ notes. No title, no buttons, **Owner Quest** empty.
 | ID | Text |
 | --- | --- |
 | `PacifistModeMercyGrantedMsg` | `You grant them mercy.` |
-| `PacifistModeMercyRefusedMsg` | `Mercy is not needed here.` |
+| `PacifistModeMercyRefusedMsg` | `Your mercy has no effect here.` |
 
 ### 2. Magic effect
 
@@ -106,6 +106,9 @@ Object Window → **Magic → Magic Effect** → **New**.
 - Projectile: `TurnUndeadProjectile`.
 - Hit Shader: `HealFXS`. (Alternatives to try: `HealMysticFXS`,
   `TurnUnFXShader`.)
+- Casting Art: `TurnUndeadHandEffects`. Casting Light:
+  `MagicLightTurnUndeadHand01`. These give the swirl and light in the
+  hands.
 - Magic Item Description:
   `Release a beaten foe whom your oath forbids you to strike down.`
 - Scripts → **Add** → `PacifistModeMercyEffectScript` → **Properties** →
@@ -226,9 +229,17 @@ Observed, not part of the checklist:
 
 ### Decided after these runs (2026-12-28)
 
-- Oathkeeper's Mercy becomes a **Restoration spell held in the hands**,
-  not a lesser power, so that it has a swirl while aiming and no
-  recovery wait. The maintainer wants it to **need both hands**, as
-  master spells do. Records only; the scripts give the player whatever
-  the record is. Cost stays 0. Not yet done; "Creation Kit setup" above
-  still describes the power.
+- First the maintainer chose to make Oathkeeper's Mercy a two-handed
+  Restoration spell, to get a swirl while aiming. **Superseded the same
+  day:** the maintainer asked whether the swirl could simply be added to
+  the power, tried it, and it works. **It stays a lesser power**, with
+  Casting Art `TurnUndeadHandEffects` and Casting Light
+  `MagicLightTurnUndeadHand01` added to its effect (now in "Creation
+  Kit setup"). No school, no both-hands requirement.
+- The maintainer's report of the power with the art, on controller
+  `2acc0eb`: it shows the glow and effect in the hands; it can be held
+  in both hands and charged; on release only one hand fires, because of
+  the recovery wait, so a double cast does not happen.
+- The maintainer confirmed for M3 on `2b77d67`: the note "You grant
+  them mercy." appeared, no judgement box came in ten seconds, and the
+  oath power still said the oath holds.
