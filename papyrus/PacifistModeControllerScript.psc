@@ -461,6 +461,7 @@ Function GrantMercy(Actor akTarget)
 		Return
 	EndIf
 	MercyBefore = before
+	String beforeText = Describe(before)
 	MercyCounting = True
 	akTarget.Kill(player)
 
@@ -482,7 +483,7 @@ Function GrantMercy(Actor akTarget)
 	MercyCounting = False
 	MercyRunning = False
 
-	Debug.Trace("PacifistMode: mercy on " + akTarget + ", dead " + dead + ", count taken back " + taken + ", before " + Describe(before))
+	Debug.Trace("PacifistMode: mercy on " + akTarget + ", dead " + dead + ", count taken back " + taken + ", before " + beforeText)
 
 	If dead
 		If PacifistModeMercyGrantedMsg

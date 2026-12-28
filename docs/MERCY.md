@@ -187,4 +187,48 @@ the wolf rig's help.
 
 ## Results
 
-None yet.
+### 2026-12-28, commit `2b77d67` (wolf rig `da9be6c`)
+
+Compiled by the maintainer in the Creation Kit with no source changes;
+records made as in "Creation Kit setup", with the refusal note's text
+changed by the maintainer to `Your mercy has no effect here.` The saved
+plugin was read back and matches.
+
+- **M1: pass** (maintainer's report; ScreenShot17 shows the power and
+  its description after swearing). The power appears on swearing, goes
+  on forsaking and returns on swearing again. The reload line of M1 was
+  not run.
+- **M2: pass for a villager** (maintainer's report): bolt, glow on the
+  target, the refusal note, villager unharmed and not hostile, no
+  bounty. The standing hostile wolf line of M2 was not run.
+- **M3: pass.** Zero-kill save, oath sworn. Script log: wolf 635099
+  quest-protected at 14:31:32, down at 14:32:52, `mercy ... dead TRUE,
+  count taken back TRUE` at 14:32:56, and no kill-detected line after
+  it. General Stats afterwards (ScreenShot19): all six kill counters 0.
+  The maintainer's words: "looking good"; which of the checklist lines
+  they watched (the note, no judgement box, the oath still holding) is
+  to be confirmed.
+- M4 and M5 not run.
+
+Observed, not part of the checklist:
+
+- After any use of the oath power it is greyed out in the Magic menu
+  and does not respond for about five seconds (the maintainer pressed
+  the key repeatedly and counted). It happens after "Keep the oath"
+  too, so it is not caused by the mercy power; it looks like a recovery
+  time on the shared shout and power slot. Cause not confirmed.
+- A power shows no swirl in the hand while aiming, because it is not
+  cast from a hand.
+- The trace line's "before" counters show the value after the
+  correction's bookkeeping (Animals 1), because the log line reads the
+  same array the correction updates. The statistics themselves are
+  right. To be fixed in the log line.
+
+### Decided after these runs (2026-12-28)
+
+- Oathkeeper's Mercy becomes a **Restoration spell held in the hands**,
+  not a lesser power, so that it has a swirl while aiming and no
+  recovery wait. The maintainer wants it to **need both hands**, as
+  master spells do. Records only; the scripts give the player whatever
+  the record is. Cost stays 0. Not yet done; "Creation Kit setup" above
+  still describes the power.
