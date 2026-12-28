@@ -39,7 +39,11 @@ Edition. Start with
   need Windows, and say plainly what
   does.
 - Never reset stats or alter or delete
-  saves, in code or in test steps.
+  saves, in code or in test steps. One
+  exception, decided 2026-12-28 (P13 in
+  docs/PROTECTED.md): the mod may take
+  back a kill count that its own script
+  kill just added, and nothing more.
 - Vanilla Papyrus only: no SKSE and no
   native plugins, so the same scripts
   can work on PC and Xbox.

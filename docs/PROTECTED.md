@@ -117,7 +117,17 @@ The scan script and its full output are on the maintainer's PC in
 
 ## Open decisions for the maintainer
 
-- [ ] **P13. Finish with `Kill(player)` and take the count back?** The
+- [x] **P13, decided 2026-12-28: yes, change the rules.** After the
+  measurement below, the maintainer agreed to reword two rules: "nothing
+  the mod does may raise an in-game kill counter" becomes "nothing the
+  mod does may leave an in-game kill counter raised", and "never reset
+  stats" becomes "never change a statistic, except to take back a count
+  the mod itself just caused". Next: run the same test on a hostile
+  person before any design, to see Murders, bounty and People Killed;
+  then design the feature (which enemies, automatic or a power, how the
+  controller ignores its own momentary rise). P1 to P6 need restating
+  against this direction. The original entry follows.
+- **P13 as first written.** Finish with `Kill(player)` and take the count back? The
   maintainer's idea (2026-12-28): since a script kill naming the player
   does finish an alias-protected enemy, have the script lower the kill
   counter again straight afterwards. Vanilla has
@@ -395,7 +405,11 @@ Made by the maintainer in the authoring session on 2026-12-27.
 
 1. **One general rule, not a patch per quest.**
 2. **Nothing the mod does may raise an in-game kill counter.** Any
-   approach that does is not an option.
+   approach that does is not an option. **Changed by the maintainer on
+   2026-12-28 (decision P13):** nothing the mod does may *leave* an
+   in-game kill counter raised. The mod may finish a downed protected
+   enemy with a script kill that names the player, provided it takes
+   back, straight away, exactly the count that kill added.
 3. **It applies only while the oath holds.**
 4. **Direction: while the oath holds, Protected is removed** from enemies,
    so the game lets others kill them by its own rules.
