@@ -117,7 +117,31 @@ The scan script and its full output are on the maintainer's PC in
 
 ## Open decisions for the maintainer
 
-- [ ] **P11. How to reach alias-protected enemies, given P10.** The
+- [ ] **P12. A data patch that the mod makes follow the oath?** P9
+  rejected a data patch because it would apply whether or not the oath
+  holds. This variant answers that objection. A separate patch plugin
+  unticks Protected on the quest aliases of hostile enemies and, in the
+  same alias, adds a marker faction belonging to the mod. The mod then
+  keeps those enemies protected itself whenever the oath does **not**
+  hold, by putting any nearby marked actor into a Protected alias of
+  its own, and lets them go while the oath holds. No list in script and
+  no touching another quest's stages: the quest's own death script
+  still fires, because the enemy never leaves its quest alias. What is
+  already measured: an actor placed in the mod's own Protected alias is
+  protected (the wolf, 79991ad). Untested: the rest. Costs: the patch
+  is per-quest data work and overrides each patched quest record, so it
+  conflicts with other mods that edit those quests; it needs the
+  Creations it patches as masters, hence a separate plugin; the mod can
+  re-protect only a fixed number of marked enemies at once (as many
+  aliases as it is given); there is a moment after such an enemy loads
+  before the mod re-protects it; and anyone who installs the patch
+  without the core mod gets it always on. Options: (a) pursue it,
+  starting with one quest (Hendraheim) as the test; (b) not, which
+  leaves P11 (b) or (c). Recommendation: (a). Blocks: the design.
+- [x] **P11, decided 2026-12-28: (a) rejected.** The maintainer does not
+  want the mod setting other quests' stages or keeping a tracking
+  table. Entry kept below for the record.
+- **P11 as first written.** How to reach alias-protected enemies, given P10. The
   maintainer has rejected a limit (P7) and an always-on data patch
   (P9), and P10 found no uncredited finishing call. What is left:
   (a) **take the enemy out of its quest alias from script while the
