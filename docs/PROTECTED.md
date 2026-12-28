@@ -117,7 +117,33 @@ The scan script and its full output are on the maintainer's PC in
 
 ## Open decisions for the maintainer
 
-- [ ] **P8. Add data patches for alias-protected enemies?** Raised by the
+- [ ] **P10. Measure whether a script can finish an alias-protected
+  enemy without a counter rising.** The maintainer's idea (2026-12-28):
+  a power, cast like a spell, that finishes an enemy in bleedout without
+  the kill being attributed to the player; or a power that removes
+  Protected from the actor it touches. The second meets the same wall as
+  the automatic rule: a script can clear the base flag but not an alias
+  flag, so it would work on Alduin and not on Hendraheim (its one gain
+  is that the player picks the target). The first is the right shape if
+  the engine allows it. Known: only the player can kill a Protected
+  actor, and `Kill()` with no killer did not kill Alduin. Unknown, and
+  measurable: whether `Kill(player)` from a script, a deferred kill
+  (`StartDeferredKill` / `EndDeferredKill`), or script damage kills an
+  alias-protected actor in bleedout, and whether the six counters then
+  move. Proposal: a throwaway test plugin with one quest and one alias
+  marked Protected; the test script forces a wolf near Riverwood into
+  the alias, villagers down it, and the script tries each call in turn
+  and reports the counters. Options: (a) run it; (b) not. Recommendation:
+  (a). It is the one remaining way to reach Hendraheim under the oath,
+  and the rig is what isolated tests 1a and 1b need anyway. If a call
+  kills with no counter change, note that the game may still treat the
+  player as the killer in other ways (a quest's own check, a bounty);
+  those would need their own look. Blocks: the design.
+- [x] **P9, decided 2026-12-28: not accepted.** The maintainer does not
+  want a change that applies whether or not the oath holds. That rules
+  out P8 (a) and (b): no data patches. Entries kept below for the
+  record.
+- **P8 as first written (closed by P9).** Raised by the
   maintainer on 2026-12-28: for every quest in the Anniversary Edition
   content that keeps a hostile enemy Protected, make sure Protected is
   not set, as the first Alduin experiment did by editing one call. A
@@ -136,7 +162,7 @@ The scan script and its full output are on the maintainer's PC in
   separate plugin from the core; and each patched quest needs its own
   check that an enemy dying early does not break a scene. Blocks: the
   design.
-- [ ] **P9. A data patch cannot follow the oath.** An alias flag is fixed
+- **P9 as first written.** A data patch cannot follow the oath. An alias flag is fixed
   in the plugin; no vanilla script can switch it. A patch therefore
   applies whether or not the oath holds, which **bends the rule** "the
   protection change applies only while the oath holds". Options: (a)
