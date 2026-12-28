@@ -90,7 +90,7 @@ Function Tick()
 		; Died before the sequence ran: most likely the player killed it.
 		slot.Clear()
 		Tried = False
-		Note("Alias test: the enemy died before it was downed. Looking for another.")
+		Note("Alias test: the protected enemy is dead. Looking for another.")
 		Return
 	EndIf
 
@@ -124,7 +124,8 @@ Function Tick()
 		; seconds the test downs it itself with script damage, which
 		; 79991ad showed does not kill an alias-protected actor.
 		Held += 1
-		If !bleeding && health > 0.0 && Held >= 10
+		; Switched off in the protect-only build: others must down it.
+		If False && !bleeding && health > 0.0 && Held >= 10
 			Note("Alias test: downing the enemy by script.")
 			target.DamageActorValue("Health", 100000.0)
 			Utility.Wait(2.0)
@@ -138,10 +139,11 @@ Function Tick()
 			EndIf
 		EndIf
 
+		; Protect-only build: the rig keeps the enemy protected and does
+		; nothing else. Finishing it is left to Oathkeeper's Mercy.
 		If bleeding || health <= 0.0
 			Tried = True
-			RunSequence(target, player, bleeding, health)
-			Finished = True
+			Note("Alias test: the protected enemy is down. Use Oathkeeper's Mercy on it.")
 		EndIf
 	EndIf
 EndFunction
