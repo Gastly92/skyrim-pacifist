@@ -136,8 +136,25 @@ The scan script and its full output are on the maintainer's PC in
   or P9. Recommendation: (a), starting by reading how the Hendraheim
   quest detects the warrior's death, which needs nothing from the
   maintainer. Blocks: the design.
-- [x] **P10 (run; closed 2026-12-28, see the conclusion at its end).** Measure whether a script can finish an alias-protected
-  enemy without a counter rising.** The maintainer's idea (2026-12-28):
+  **Hendraheim read on 2026-12-28** (read-only, from
+  `cceejsse004-hall.esl` and the scripts in its archive; data, not game
+  behaviour). Quest `ccEEJSSE004_Quest`, local id `C4F`. Alias 0,
+  `Warrior`, is Protected and holds Eydvina Shield-Hearth. The quest
+  does need her dead: the vanilla `defaultAliasOnDeathScript` on that
+  alias sets stage 80 ("search her body for a key") when she dies, and
+  it does not look at who killed her. Nothing else sets stage 80. The
+  fight starts at stage 70, set when the player takes her gear or by
+  the scene. So for this quest, (a) would be: at bleedout under the
+  oath, clear alias 0; once an ally has killed her, put her back in
+  alias 0 and, because the alias script was not attached when she
+  died, set stage 80 from the mod. That makes the list entry per enemy
+  "plugin, quest, alias, stage to set on death", and means the mod
+  advances another quest's stage. Whether the quest then runs cleanly
+  to its end is untested. It also needs someone other than the player
+  to fight her at her house.
+- [x] **P10 (run; closed 2026-12-28, see the conclusion at its end).**
+  Measure whether a script can finish an alias-protected
+  enemy without a counter rising. The maintainer's idea (2026-12-28):
   a power, cast like a spell, that finishes an enemy in bleedout without
   the kill being attributed to the player; or a power that removes
   Protected from the actor it touches. The second meets the same wall as
