@@ -13,9 +13,10 @@ milestone; the decisions that led to it are P10 to P16 in
 - **The controller changed after review**, first in `abae90f`, last in
   `3474742`: it is stricter about which count it takes back. `abae90f`
   passed M2 to M4, and `3474742` passed M5 (Alduin) and the M6 cases
-  listed under "Results". It has changed once more since, because a vampire
-  or a dremora raises **two** counters for one kill and `3474742` would
-  have taken back neither. **That version is not compiled or tested.**
+  listed under "Results". It changed once more in `be5bb1c`, because a
+  vampire or a dremora raises **two** counters for one kill and `3474742`
+  would have taken back neither. `be5bb1c` has passed the vampire runs.
+  Still to run on it: the wolf (M3) and Alduin (M5) again.
 - What it rests on was first measured on the PC with throwaway test builds
   (branch `experiment/bleedout-finish`), on a wolf protected only by a
   quest alias:
@@ -387,6 +388,26 @@ after clearing the mist.
   at 3. The note "You grant them mercy." is in ScreenShot43. Straight
   after, and again back in Skyrim, all six counters are as before and the
   oath holds (ScreenShot44 to ScreenShot47). No judgement in the log.
+
+### 2026-12-28, a vampire, controller `be5bb1c` (rig `f00a36d`)
+
+Compiled by the maintainer with no source changes. A spawned level 1
+vampire (`00107a9f`), protected by the rig and downed by villagers. God
+mode on. Oath sworn, six counters 0 before.
+
+- **Ordinary mercy: pass.** 16:45:52: `seen People 1 ... Undead 1; taken
+  back People 1 ... Undead 1`. All six at 0 (ScreenShot50, ScreenShot51)
+  and the oath holds. **Murders, Assaults and bounty did not change**: the
+  rig compares them too, and reported only People and Undead, then
+  nothing. This is the first target that counts as a person.
+- **Save in the middle of it: pass.** Save22 was made before the
+  correction. After loading it (16:47:28) both counts were taken back once,
+  the oath holds, and there was no judgement (maintainer's report and the
+  log).
+- **A skeleton killed in the same moment: pass.** 16:48:34: `seen People 1
+  ... Undead 2; taken back People 1 ... Undead 1`. Judged for "one of the
+  undead" (ScreenShot52); Undead 1, the rest 0 (ScreenShot53).
+- Not run: a dremora as the target; an ordinary living person.
 
 ### Decided after these runs (2026-12-28)
 

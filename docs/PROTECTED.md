@@ -132,14 +132,13 @@ The scan script and its full output are on the maintainer's PC in
 - [ ] **P17. Accept what the correction cannot prove?** Vanilla Papyrus
   does not say which death raised a counter. The mod takes a count back
   only when its target died, the player is named as the killer, and the
-  counter is one that the target's own kind raises. Two cases are left.
-  Both need a real kill within about a second of a mercy, and neither has
-  been seen:
-  - **The game counts nothing for the mercy kill**, and the real kill is
-    of the same kind. That count would be taken back, and the player not
+  counter is one that the target's own kind raises. Two cases are left,
+  and neither has been seen:
+  - **The game counts nothing for the mercy kill**, and a real kill of the
+    same kind lands within about a second. That count would be taken back, and the player not
     judged. Every mercy measured so far was counted.
   - **The game counts the mercy more than about a second late.** Its count
-    then stays, and the player is judged.
+    then stays, and the player is judged, even without a real kill.
 
   `GetKiller()` does not settle it: it is documented as naming the player
   for followers' kills too. Kills in the same moment were measured on
