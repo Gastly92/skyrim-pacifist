@@ -129,34 +129,27 @@ The scan script and its full output are on the maintainer's PC in
   (on success and on refusal). The maintainer's "both" did not clearly
   answer P16's order; the power was built first as the recommended
   default, with its text as Message records.
-- [ ] **P17. Accept the one case the correction cannot tell apart?**
-  Vanilla Papyrus does not say which death raised a counter. The mod takes
-  a count back only when its target died, the player is named as the
-  killer, and exactly one count was added. One case is left: the game
-  counts nothing for the mercy kill, and the player's own kill adds one
-  within the same few seconds. That count would be taken back wrongly.
-  It is not known to happen. Two related points, raised in review:
-  - **The mercy's count arrives late.** If the player's own kill is
-    counted first, that count is taken back and the mercy's count stays.
-    By design one count is left over, so the player is still judged, but
-    if the two were different kinds the wrong counter stays raised.
-  - **`GetKiller()` is not proof.** It is documented as naming the player
-    for followers' kills too, so it narrows the case and does not settle
-    it.
+- [ ] **P17. Accept what the correction cannot prove?** Vanilla Papyrus
+  does not say which death raised a counter. The mod takes a count back
+  only when its target died, the player is named as the killer, and the
+  counter is one that the target's own kind raises. Two cases are left.
+  Both need a real kill within about a second of a mercy, and neither has
+  been seen:
+  - **The game counts nothing for the mercy kill**, and the real kill is
+    of the same kind. That count would be taken back, and the player not
+    judged. Every mercy measured so far was counted.
+  - **The game counts the mercy more than about a second late.** Its count
+    then stays, and the player is judged.
 
-  - **When both kills are seen at once.** On `abae90f` neither was taken
-    back, so the mercy's count stayed on the record. The maintainer called
-    that a bug. The script now takes back one count of the target's own
-    kind; measured on `3474742` with both counts in view, the right one was
-    taken back and the player was judged for the other. What is left: a target whose kind is not clear
-    from its keywords (vampires, dremora) while a kill of another kind
-    lands in the same moment. Then both stay, and the player is judged.
-
-  Two same-moment kills were tested and both were judged; late credit was
-  not seen. See M6 in [MERCY.md](MERCY.md).
-  (a) Accept it as a documented limit;
-  (b) do not accept it, which means giving up taking the count back, and
-  with it the power. Recommendation: (a). Blocks: merging the power.
+  `GetKiller()` does not settle it: it is documented as naming the player
+  for followers' kills too. Kills in the same moment were measured on
+  `3474742` and handled correctly; see M6 in [MERCY.md](MERCY.md).
+  One kill can also raise two counters (a vampire, a dremora). The mod
+  takes back both, reading P13's "exactly the kill count its own script
+  kill just added" as all of what that one kill added.
+  (a) Accept these as documented, theoretical limits; (b) do not accept
+  them, which means giving up taking the count back, and with it the
+  power. Recommendation: (a). Blocks: merging the power.
 - [ ] **P16. Translation support for the mod's text.** Decided by the
   maintainer on 2026-12-28: the mod should definitely support
   translation. That means player-facing text lives in Message records

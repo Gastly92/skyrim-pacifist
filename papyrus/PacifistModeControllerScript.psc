@@ -12,9 +12,9 @@ with a script kill in the player's name and then takes back the one kill count
 that added (decision P13 in docs/PROTECTED.md).
 
 This script never touches saves. It reads stats, and changes one in a single
-place only: GrantMercy lowers by one the kill counter that its own kill has
-just raised, and only when that kill can be told apart from any other. When
-in doubt it changes nothing, and the oath judges the count.}
+place only: GrantMercy lowers by one each kill counter that its own kill has
+just raised (one for most enemies, two for a vampire or a dremora). A count
+it cannot tie to that kill is left alone, and the oath judges it.}
 
 ; ---------------------------------------------------------------------------
 ; Properties filled in the Creation Kit
@@ -57,9 +57,6 @@ Int Property RUN_ACTIVE = 1 AutoReadOnly     ; oath holds
 Int Property RUN_JUDGED = 2 AutoReadOnly     ; a kill was recorded; awaiting the choice or the death
 
 Int Property MERCY_MAX_TICKS = 10 AutoReadOnly ; a mercy kill still open after this is given up
-
-Int Property RISE_NONE = -1 AutoReadOnly      ; no counter rose
-Int Property RISE_UNCLEAR = -2 AutoReadOnly   ; several counters rose and none is known to be the target's
 
 Int Property SMITE_ISSUED = 0 AutoReadOnly    ; Kill() was called
 Int Property SMITE_PROTECTED = 1 AutoReadOnly ; not attempted: a protection flag is set
@@ -463,10 +460,10 @@ EndFunction
 ; 79991ad and 22f3cf4). The kill adds one to a kill counter; that one is taken
 ; back at once (measured on 2eaa825), so the oath is not broken by it.
 ;
-; It is taken back only if the target is dead, the game names the player as its
-; killer, and FindMercyRise can say which counter holds it. Never more than one
-; count is taken. If a kill of the player's own lands in the same moment, that
-; count is left over after the correction, and CheckCounters judges it.
+; It is taken back only if the target is dead and the game names the player as
+; its killer, and only from the counters that a kill of the target's own kind
+; raises (KindsOf), by one each. If a kill of the player's own lands in the same
+; moment, its count is left over after the correction, and CheckCounters judges it.
 Function GrantMercy(Actor akTarget)
 	If MercyRunning
 		Return
@@ -479,9 +476,9 @@ Function GrantMercy(Actor akTarget)
 	Actor player = Game.GetPlayer()
 	Bool allowed = RunState == RUN_ACTIVE && CanReceiveMercy(akTarget, player)
 	Int[] before
-	Int kind = -1
+	Int[] kinds
 	If allowed
-		kind = KindOf(akTarget)
+		kinds = KindsOf(akTarget)
 		before = ReadCounters()
 	EndIf
 
@@ -510,33 +507,36 @@ Function GrantMercy(Actor akTarget)
 	Bool dead = akTarget.IsDead()
 	Actor killer = akTarget.GetKiller()
 
-	; Find the one counter this kill raised, waiting up to about a second
-	; for the game to count it.
-	Int rise = RISE_NONE
+	; Wait up to about a second for the game to count the kill, then take it
+	; back, unless this kill was given up in the meantime.
 	Int[] seen = before
+	Int[] taken = new Int[6]
 	If dead && killer == player
+		Bool counted = False
 		tries = 0
-		While tries < 5 && rise == RISE_NONE
+		While tries < 5 && !counted
 			If tries > 0
 				Utility.Wait(0.2)
 			EndIf
 			seen = ReadCounters()
-			rise = FindMercyRise(before, seen, kind)
+			counted = IsCounted(before, seen, kinds)
 			tries += 1
 		EndWhile
-	EndIf
 
-	; Take it back, unless this kill was given up in the meantime.
-	Bool taken = False
-	If rise >= 0 && MercyCounting && MercyEpoch == epoch
-		Game.IncrementStat(CounterName(rise), -1)
-		taken = True
+		Int i = 0
+		While i < 6
+			If kinds[i] > 0 && seen[i] > before[i] && MercyCounting && MercyEpoch == epoch
+				Game.IncrementStat(CounterName(i), -1)
+				taken[i] = 1
+			EndIf
+			i += 1
+		EndWhile
 	EndIf
 	If MercyEpoch == epoch
 		MercyCounting = False
 		MercyRunning = False
 	EndIf
-	Debug.Trace("PacifistMode: mercy on " + akTarget + ", dead " + dead + ", killer " + killer + ", kind " + kind + ", rise " + rise + ", count taken back " + taken + ", before " + beforeText + "; seen " + Describe(seen))
+	Debug.Trace("PacifistMode: mercy on " + akTarget + ", dead " + dead + ", killer " + killer + ", before " + beforeText + "; seen " + Describe(seen) + "; taken back " + Describe(taken))
 
 	If dead
 		If PacifistModeMercyGrantedMsg
@@ -567,64 +567,70 @@ Bool Function CanReceiveMercy(Actor akTarget, Actor akPlayer)
 	Return True
 EndFunction
 
-; The index of the counter that holds the mercy kill's count.
-; One counter rose: that one, by however much. Several rose, because the player
-; made another kill in the same moment: the one for the target's own kind.
-; Then at least one count is left after the correction, so it is judged.
-; RISE_NONE if nothing rose, RISE_UNCLEAR if the target's kind does not settle it.
-Int Function FindMercyRise(Int[] aiBefore, Int[] aiAfter, Int aiKind)
-	Int found = RISE_NONE
-	Int counters = 0
+; True once every counter that a kill of this kind raises has gone up.
+; For a target of no known kind, true once exactly one counter has gone up; that
+; counter is then marked in aiKinds as the target's.
+Bool Function IsCounted(Int[] aiBefore, Int[] aiAfter, Int[] aiKinds)
+	Int known = 0
+	Int missing = 0
+	Int rose = 0
+	Int last = 0
 	Int i = 0
 	While i < 6
+		If aiKinds[i] > 0
+			known += 1
+			If aiAfter[i] <= aiBefore[i]
+				missing += 1
+			EndIf
+		EndIf
 		If aiAfter[i] > aiBefore[i]
-			counters += 1
-			found = i
+			rose += 1
+			last = i
 		EndIf
 		i += 1
 	EndWhile
-	If counters <= 1
-		Return found
+	If known > 0
+		Return missing == 0
 	EndIf
-	If aiKind >= 0 && aiAfter[aiKind] > aiBefore[aiKind]
-		Return aiKind
+	If rose == 1
+		aiKinds[last] = 1
+		Return True
 	EndIf
-	Return RISE_UNCLEAR
+	Return False
 EndFunction
 
-; Which counter a kill of this actor should raise, from the ActorType keywords
-; in Skyrim.esm. Most kinds also carry ActorTypeCreature, so that one counts only
-; when it stands alone. -1 if none or several fit (vampires, dremora).
-Int Function KindOf(Actor akTarget)
-	Int found = -1
+; Which counters a kill of this actor raises, from the ActorType keywords in
+; Skyrim.esm: 1 for each that it raises, in counter order. Measured: a wolf and
+; a hare raise Animals, a skeleton Undead, Alduin Creatures, a vampire People and
+; Undead, a dremora People and Daedra. Most kinds also carry ActorTypeCreature,
+; which counts only when it stands alone.
+Int[] Function KindsOf(Actor akTarget)
+	Int[] kinds = new Int[6]
 	Int matches = 0
 	If HasType(akTarget, 0x00013794)     ; ActorTypeNPC
-		found = 0
+		kinds[0] = 1
 		matches += 1
 	EndIf
 	If HasType(akTarget, 0x00013798)     ; ActorTypeAnimal
-		found = 1
+		kinds[1] = 1
 		matches += 1
 	EndIf
 	If HasType(akTarget, 0x00013796)     ; ActorTypeUndead
-		found = 3
+		kinds[3] = 1
 		matches += 1
 	EndIf
 	If HasType(akTarget, 0x00013797)     ; ActorTypeDaedra
-		found = 4
+		kinds[4] = 1
 		matches += 1
 	EndIf
 	If HasType(akTarget, 0x0001397A)     ; ActorTypeDwarven
-		found = 5
+		kinds[5] = 1
 		matches += 1
 	EndIf
-	If matches == 1
-		Return found
-	EndIf
 	If matches == 0 && HasType(akTarget, 0x00013795)     ; ActorTypeCreature
-		Return 2
+		kinds[2] = 1
 	EndIf
-	Return -1
+	Return kinds
 EndFunction
 
 Bool Function HasType(Actor akTarget, Int aiKeywordID)

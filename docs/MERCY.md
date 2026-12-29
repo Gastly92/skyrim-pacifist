@@ -13,7 +13,9 @@ milestone; the decisions that led to it are P10 to P16 in
 - **The controller changed after review**, first in `abae90f`, last in
   `3474742`: it is stricter about which count it takes back. `abae90f`
   passed M2 to M4, and `3474742` passed M5 (Alduin) and the M6 cases
-  listed under "Results". No script has changed since `3474742`.
+  listed under "Results". It has changed once more since, because a vampire
+  or a dremora raises **two** counters for one kill and `3474742` would
+  have taken back neither. **That version is not compiled or tested.**
 - What it rests on was first measured on the PC with throwaway test builds
   (branch `experiment/bleedout-finish`), on a wolf protected only by a
   quest alias:
@@ -60,10 +62,11 @@ milestone; the decisions that led to it are P10 to P16 in
 - **The oath is not broken by it.** While the kill is made and
   corrected, the controller's counter check stands aside. The count is
   taken back only if the target is dead, the game names the player as its
-  killer, and the script can say which counter holds it: the only one that
-  rose or, if several rose, the one for the target's own kind. At most one
-  count is taken. A player who makes a kill of their own in the same
-  moment has that count left over and is judged.
+  killer, and only from the counters that a kill of the target's own kind
+  raises, by one each. That is one counter for most enemies and two for a
+  vampire (People, Undead) or a dremora (People, Daedra). A player who
+  makes a kill of their own in the same moment has that count left over
+  and is judged.
 - **A save in the middle.** The load itself corrects nothing. The script
   that was making the kill is expected to be stored in the save and to
   carry on from the same line; one save made between the kill and the
@@ -79,10 +82,10 @@ Limits:
   than the counter. For a hostile enemy that is not expected to matter;
   it is not measured.
 - Vanilla Papyrus does not say which death raised a counter. If the game
-  counted **nothing** for the mercy kill, and the player's own kill raised
-  a counter by one within the same few seconds, that count would be taken
-  back wrongly. This is not known to happen: every mercy kill measured so
-  far was counted. Whether to accept it is decision P17 in
+  counted **nothing** for the mercy kill, and the player's own kill of the
+  same kind landed within about a second, that count would be taken back
+  wrongly. This is theoretical: every mercy kill measured so far was
+  counted. Whether to accept it is decision P17 in
   [PROTECTED.md](PROTECTED.md).
 - Only the six kill counters are corrected. If such a kill moves any
   other statistic, that is not undone.
@@ -93,12 +96,12 @@ Limits:
   effect; passes the struck actor to the controller.
 - `PacifistModeControllerScript`: three new optional properties (the
   power and two messages); `GrantMercy`, `CanReceiveMercy`,
-  `FindMercyRise`, `KindOf`, `AbandonMercy`, `WaitForMercy`, `SyncMercyPower`;
+  `KindsOf`, `IsCounted`, `AbandonMercy`, `WaitForMercy`, `SyncMercyPower`;
   `CheckCounters` stands aside while a mercy kill is in flight and repeats
   a reading that one overlapped; the oath menu waits for one to finish;
   the power is synced on init, load, swearing, forsaking and judgement.
-  `GrantMercy` is the only place the mod changes a stat, by one at most
-  for each mercy kill.
+  `GrantMercy` is the only place the mod changes a stat, by one for each
+  counter its own kill raised.
 - If the three new properties are left empty the oath behaves exactly as
   before.
 
@@ -364,6 +367,14 @@ Both scripts compiled by the maintainer with no source changes.
   undead" only (ScreenShot39); Undead 1, the rest 0 (ScreenShot40).
 - Not run: a mercy that fails; a save before the target dies or after the
   correction; a real kill together with a mid-mercy save; a given-up kill.
+
+### 2026-12-28, which counters a kill raises (no oath, no script involved)
+
+From Save16, the maintainer killed two spawned enemies by hand:
+
+- A vampire (`00107a9f`): **People 1 and Undead 1** (ScreenShot48).
+- Then a dremora (`00023a95`): **People 2 and Daedra 1**, Undead still 1
+  (ScreenShot49). One kill, two counters each time.
 
 ### 2026-12-28, M5 Alduin again, controller `3474742`
 
