@@ -9,13 +9,18 @@ no reference filled.
 It keeps one nearby hostile actor Protected through the alias until someone
 else has put it in bleedout. The player then uses Oathkeeper's Mercy on it.
 
-This build tests a real kill in the same moment (M6 in docs/MERCY.md). When
-the protected enemy is down it places one harmless creature beside the player:
-a hare, or a skeleton if the player is sneaking. The instant the mercy kills
-the enemy, it kills that creature in the player's name. The oath must then
-judge the player, whatever the mercy takes back. This build changes no
-statistic itself, but the kill it makes is real and stays on the record:
-never save after it. It runs once per load. Results go to the script log.}
+This build has two tests (M6 in docs/MERCY.md). Which one runs depends on the
+player when the protected enemy goes down:
+
+- Crouching: a real kill in the same moment. A harmless skeleton is placed
+  beside the player and killed in the player's name the instant the mercy
+  kills the enemy. The oath must judge the player for the skeleton only.
+- Standing: a save in the middle of a mercy. The instant the mercy kills the
+  enemy, the game is asked for a new save. Loading that save must not judge
+  the player, and the kill counters must end where they started.
+
+It changes no statistic itself, but the skeleton is a real kill: never save
+after that test. It runs once per load. Results go to the script log.}
 Bool Busy            ; a tick is running
 Bool Finished        ; the sequence has run; nothing more is done
 Bool Tried           ; the sequence was started on the current target
@@ -118,20 +123,19 @@ Function Tick()
 		If bleeding || health <= 0.0
 			Tried = True
 			Finished = True
-			RunSameMoment(target, player)
+			If player.IsSneaking()
+				RunSameMoment(target, player)
+			Else
+				RunMidSave(target)
+			EndIf
 		EndIf
 	EndIf
 EndFunction
 
 Function RunSameMoment(Actor akTarget, Actor akPlayer)
-	; 0006DC9D EncHare (animal, like the wolf), 0002D1DE EncSkeleton01Melee1H (undead)
-	Bool different = akPlayer.IsSneaking()
-	String kind = "hare"
-	Int victimID = 0x0006DC9D
-	If different
-		kind = "skeleton"
-		victimID = 0x0002D1DE
-	EndIf
+	; 0002D1DE EncSkeleton01Melee1H (undead; the wolf is an animal)
+	String kind = "skeleton"
+	Int victimID = 0x0002D1DE
 
 	Actor victim = akPlayer.PlaceAtMe(Game.GetForm(victimID)) as Actor
 	If !victim
@@ -172,6 +176,43 @@ Function RunSameMoment(Actor akTarget, Actor akPlayer)
 	Int[] s2 = ReadStats()
 	Debug.Trace("PacifistAliasTest: same-moment test, six seconds later: " + Diff(s0, s2))
 EndFunction
+; Everything after RequestSave runs twice: once in this game, and again when the
+; new save is loaded, because the save stores this script where it stood. If the
+; controller's "mercy on" line also appears again after loading, the save was
+; made while the mercy was still being corrected, which is the case wanted.
+Function RunMidSave(Actor akTarget)
+	Int[] s0 = ReadStats()
+	Note("Mid-save test: ready. Use Oathkeeper's Mercy on the kneeling enemy now.")
+
+	Float limit = Utility.GetCurrentRealTime() + 120.0
+	Int looks = 0
+	While !akTarget.IsDead() && Utility.GetCurrentRealTime() < limit
+		looks += 1
+	EndWhile
+	If !akTarget.IsDead()
+		Note("Mid-save test: no mercy in two minutes. No result; load the save again.")
+		Return
+	EndIf
+	Game.RequestSave()
+	Debug.Trace("PacifistAliasTest: mid-save test, save requested. " + Diff(s0, ReadStats()))
+	Utility.Wait(12.0)
+	Debug.Trace("PacifistAliasTest: mid-save test, twelve seconds later: " + Diff(s0, ReadStats()) + " Oath state " + OathState() + ".")
+	Note("Mid-save test: finished. Oath state " + OathState() + ".")
+EndFunction
+
+; Asks the PacifistMode controller (quest 000D64 in PacifistMode.esp).
+String Function OathState()
+	PacifistModeControllerScript controller = Game.GetFormFromFile(0x00000D64, "PacifistMode.esp") as PacifistModeControllerScript
+	If !controller
+		Return "unknown"
+	ElseIf controller.IsOathActive()
+		Return "holds"
+	ElseIf controller.IsJudged()
+		Return "judged"
+	EndIf
+	Return "none"
+EndFunction
+
 Int[] Function ReadStats()
 	Int[] values = new Int[9]
 	values[0] = Game.QueryStat("People Killed")
