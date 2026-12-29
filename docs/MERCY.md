@@ -10,10 +10,10 @@ milestone; the decisions that led to it are P10 to P16 in
 - **Controller `2acc0eb` was compiled and tested on the maintainer's PC**
   (2026-12-28). It worked on a quest-protected wolf and on Alduin. See
   "Results" for what was run, on which commit, and what was not.
-- **The controller changed after review, in `abae90f`.** It is stricter
-  about which count it takes back. That version is compiled and has passed
-  M2 to M4. Still to run on it: M6, then M5 (Alduin) again. M6 comes first
-  because it is an isolated test.
+- **The controller changed after review**, first in `abae90f`, last in
+  `3474742`: it is stricter about which count it takes back. `abae90f`
+  passed M2 to M4, and `3474742` passed the M6 cases listed under
+  "Results". Still to run on `3474742`: M5 (Alduin) again.
 - What it rests on was first measured on the PC with throwaway test builds
   (branch `experiment/bleedout-finish`), on a wolf protected only by a
   quest alias:
@@ -66,9 +66,10 @@ milestone; the decisions that led to it are P10 to P16 in
   moment has that count left over and is judged.
 - **A save in the middle.** The load itself corrects nothing. The script
   that was making the kill is expected to be stored in the save and to
-  carry on from the same line. If it does not, the kill is given up after
-  about ten seconds, nothing is taken back, and a raised counter is judged.
-  Not tested.
+  carry on from the same line; one save made between the kill and the
+  correction did so (M6, `3474742`). If it does not, the kill is given up
+  after about ten seconds, nothing is taken back, and a raised counter is
+  judged. That fallback is not tested.
 
 Limits:
 
@@ -344,8 +345,25 @@ Save18: oath sworn, six counters 0, wolves at the village.
   only (ScreenShot36); Undead 1, the rest 0 (ScreenShot37).
 - **Not shown by these runs:** whether the script had both kills in view
   when it chose, which is the case that failed on `abae90f`, or only the
-  wolf's. The log line did not say. It now prints the counters the script
-  saw; not compiled yet.
+  wolf's. The log line did not say; `3474742` adds it.
+
+### 2026-12-28, M6 mid-save and same-moment, controller `3474742` (rig `f00a36d`)
+
+Both scripts compiled by the maintainer with no source changes.
+
+- **Save between the kill and the correction: pass.** The rig asked for a
+  save the instant the wolf died; the game made a new one, Save19, at
+  16:08:26. The log has the save before the controller's `mercy on` line,
+  and that line appears again after Save19 is loaded (16:09:13), so the
+  saved script carried on and took the count back once. Afterwards: all
+  six counters 0 (ScreenShot38), the oath holds, and no judgement at any
+  point (maintainer's report and the log).
+- **Skeleton with both kills in view: pass.** 16:11:06: `kind 1, rise 1,
+  count taken back TRUE ... seen People 0, Animals 1, Creatures 0, Undead
+  1`. This is the case that failed on `abae90f`. Judged for "one of the
+  undead" only (ScreenShot39); Undead 1, the rest 0 (ScreenShot40).
+- Not run: a mercy that fails; a save before the target dies or after the
+  correction; a real kill together with a mid-mercy save; a given-up kill.
 
 ### Decided after these runs (2026-12-28)
 
