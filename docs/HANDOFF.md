@@ -1,7 +1,7 @@
 # Handoff: where the work stands
 
 Read this first, then the documents it links. It records what is not
-written anywhere else. Updated 2026-12-28.
+written anywhere else. Updated 2026-12-29.
 
 ## State
 
@@ -22,13 +22,16 @@ written anywhere else. Updated 2026-12-28.
 
 **Milestone 3: Oathkeeper's Mercy.** While the oath holds, the player has
 a power that finishes a hostile enemy who is down and protected; the mod
-takes back the one kill count that adds. Decisions P13 to P15 in
+takes back what that one kill adds to the counters. Decisions P13 to P15 in
 [PROTECTED.md](PROTECTED.md) set this direction. P7 (accept
 alias-protected enemies as a limit) was rejected, its experiment was run
-as P10, and P1 to P6 are superseded. The feature, its Creation Kit steps,
-checklist and results are on the branch `feature/oathkeepers-mercy`, in
-`docs/MERCY.md`. Next action: finish that checklist and review that
-branch. Open: P16, the order of the translation work.
+as P10, and P1 to P6 are superseded. The feature is built and works on a
+quest-protected wolf and on Alduin; behaviour, Creation Kit steps,
+checklist and results are in [MERCY.md](MERCY.md). Next actions: the
+open review findings are answered (P17 is decided: accepted), then the pull
+request is reviewed and merged. After that, a first use on a person,
+Hendraheim's warrior being the case the maintainer cares about, watching
+Murders and bounty. Also open: P16, the order of the translation work.
 
 The experiment's script is on the branch `experiment/bleedout-finish`
 (`3bb0068`, `b38badc`, `19baa9b`), with the later alias-protection test
@@ -81,14 +84,18 @@ Facts from the test sessions that a new session cannot see:
 
 State left by the experiment sessions of 2026-12-27 and 2026-12-28:
 
-- **The controller installed in `Data` is `2acc0eb`** from
+- **The controller installed in `Data` is `be5bb1c`** from
   `feature/oathkeepers-mercy`, source and compiled script, not main's
   `ffc807c`. It replaced the experiment build `19baa9b`. The installed
   `PacifistMode.esp` also has that branch's new records. The `ffc807c`
   source and compiled script are backed up in
   `Skyrim Pacifist Mod\BleedoutExperiment\backup-ffc807c`.
-- The throwaway plugin `PacifistAliasTest.esp` and its script are in
-  `Data`, switched off in the load order.
+- The throwaway plugin `PacifistAliasTest.esp` and its script (`f00a36d`)
+  are in `Data`, switched off in the load order.
+- Test saves: Save16 (Riverwood, no oath, zero kills), Save18 (the same,
+  oath sworn, wolves at the village), Save19 (made in the middle of a
+  mercy), Save14 and Save20 (Sovngarde, oath sworn, before Alduin). Copies
+  of 14, 16, 17 and 18 are in `Skyrim Pacifist Mod\SavesBackup`.
 - Papyrus logging is switched on in `Skyrim.ini` (`bEnableLogging`,
   `bEnableTrace`, `bLoadDebugInformation`); the original file is beside
   it as `Skyrim.ini.before-papyrus-logging.bak`. Logs are written to

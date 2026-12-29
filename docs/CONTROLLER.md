@@ -2,7 +2,9 @@
 
 This is milestone 2 of the [plan](PLAN.md): the vanilla Papyrus controller
 that tracks the six kill counters and keeps the run state. It does not
-include the Alduin patch or the optional crime and weapon rules.
+include the optional crime and weapon rules. The controller has since
+gained a power for enemies the game protects, with one more script and
+four more records: see [MERCY.md](MERCY.md) for its setup and tests.
 
 ## Status
 
@@ -31,7 +33,8 @@ records as the player's is judged: the player must accept death or forsake
 the oath.
 
 - **Counters:** People, Animals, Creatures, Undead, Daedra and Automatons
-  Killed, read with `Game.QueryStat`. The script only reads them.
+  Killed, read with `Game.QueryStat`. The script changes one only to take
+  back the count its own mercy kill just added ([MERCY.md](MERCY.md)).
 - **State:** One value stored in the quest script, so it is saved in each
   save: Inactive (no oath), Active (oath holds) or Judged (a kill was
   recorded and the choice below has not led to a death or to forsaking). A
@@ -314,12 +317,12 @@ Save the plugin and close the Creation Kit.
 
 ### 8. Enable it
 
-Enable `PacifistMode.esp` in the load order you test with. The three `.pex`
-files stay loose in `Data\Scripts` for PC testing. Packaging for Xbox is a
+Enable `PacifistMode.esp` in the load order you test with. The mod's `.pex`
+files (three here, a fourth from [MERCY.md](MERCY.md)) stay loose in `Data\Scripts` for PC testing. Packaging for Xbox is a
 later step and is not covered here.
 
 To remove it after testing: quit the game, disable the ESP, and move the
-three `PacifistMode*.pex` files out of `Data\Scripts`. Do not continue a
+`PacifistMode*.pex` files out of `Data\Scripts`. Do not continue a
 real playthrough on a save made with the test build.
 
 ## If you change a script later

@@ -118,6 +118,60 @@ The scan script and its full output are on the maintainer's PC in
 
 ## Open decisions for the maintainer
 
+- **Built, 2026-12-28.** Oathkeeper's Mercy is written on branch
+  `feature/oathkeepers-mercy`; design, Creation Kit steps and test
+  checklist are in [MERCY.md](MERCY.md). The current controller,
+  `be5bb1c`, passed on a quest-protected wolf, a vampire and Alduin, with
+  a kill in the same moment and with a save written mid-kill. Not tested
+  on any version: an ordinary living person as the target, and quests that
+  need the player to be the killer. On the open point in P15, the maintainer chose **both** corner notes
+  (on success and on refusal). The maintainer's "both" did not clearly
+  answer P16's order; the power was built first as the recommended
+  default, with its text as Message records.
+- [x] **P17, decided 2026-12-29: (a), accept.** The maintainer's main aim
+  is that the kill statistics in the journal stay at 0; the spirit of the
+  oath comes second. The first case below keeps the journal clean, so it
+  is fine. In the second the journal shows a kill, but the judgement box
+  comes up, and the player can accept it and go back to an earlier save.
+  Following the same priority, two choices in the controller stay as they
+  are, though the review of `97f5831` asked for stricter ones:
+  - **A target with none of the ActorType keywords the mod reads** is not
+    refused. The one counter that goes up is taken back. If the mercy's own
+    count is missing or late, a real kill of **any** kind in that moment
+    could be taken back instead. A scan of the game, its expansions and the
+    Creations (2026-12-29) found one such enemy among the protected ones it
+    could identify: the mounted riekling boss of the Netch Leather Creation
+    (`ccBGSSSE041_Quest`, alias `RieklingH03`). Refusing him could leave
+    that quest stuck. 130 of the 214 protected aliases have no actor the
+    scan could resolve, so others are possible. No mounted riekling has
+    been tried in the game.
+  - **A target expected to raise two counters** has what was seen taken
+    back even if only one went up. The pairs measured are a vampire and a
+    dremora; for others, such as Karstaag (undead and daedra), the second
+    counter is an assumption, and insisting on it could leave a kill on the
+    journal.
+
+  The original entry follows.
+- **P17 as first written. Accept what the correction cannot prove?** Vanilla Papyrus
+  does not say which death raised a counter. The mod takes a count back
+  only when its target died, the player is named as the killer, and the
+  counter is one that the target's own kind raises. Two cases are left,
+  and neither has been seen:
+  - **The game counts nothing for the mercy kill**, and a real kill of the
+    same kind lands within about a second. That count would be taken back, and the player not
+    judged. Every mercy measured so far was counted.
+  - **The game counts the mercy more than about a second late.** Its count
+    then stays, and the player is judged, even without a real kill.
+
+  `GetKiller()` does not settle it: it is documented as naming the player
+  for followers' kills too. Kills in the same moment were measured on
+  `3474742` and handled correctly; see M6 in [MERCY.md](MERCY.md).
+  One kill can also raise two counters (a vampire, a dremora). The mod
+  takes back both, reading P13's "exactly the kill count its own script
+  kill just added" as all of what that one kill added.
+  (a) Accept these as documented, theoretical limits; (b) do not accept
+  them, which means giving up taking the count back, and with it the
+  power. Recommendation: (a). Blocks: merging the power.
 - [ ] **P16. Translation support for the mod's text.** Decided by the
   maintainer on 2026-12-28: the mod should definitely support
   translation. That means player-facing text lives in Message records
