@@ -1,0 +1,167 @@
+# Quest audit: endings that break a no-kill run
+
+Documentation only. Nothing here is built or agreed. It answers the
+maintainer's question of 2026-12-28: how to handle Harkon and Miraak, and
+which other quests in the Anniversary Edition have the same problem.
+
+**Every finding below was read from the game's files. None has been tested
+in the game**, except where a line says so.
+
+## What was read
+
+- The 80 official plugin files on the maintainer's PC: `Skyrim.esm`,
+  `Update.esm`, the three expansions, and the 75 Creations listed in
+  `Skyrim.ccc`. The protected-enemy lists come from the survey in
+  [PROTECTED.md](PROTECTED.md).
+- Every compiled script in the game's and the Creations' archives: 15,169
+  scripts, all readable. The search looked for a kill made in a named
+  actor's name, a spell cast by the player from a script, deaths held back
+  by a script ("deferred kill"), and death scripts that ask whether the
+  player was the killer.
+
+It cannot find everything. See "What this audit can miss".
+
+## The four kinds of problem
+
+| Kind | What happens | Does Oathkeeper's Mercy help? |
+| --- | --- | --- |
+| **A. Forced credit** | The game's own script kills the enemy in the player's name | No |
+| **B. Only the player can finish them** | The enemy is Protected | Yes, if hostile, down and not Essential |
+| **C. The quest asks who the killer was** | An ally's kill does not count for the quest | No: these are not Protected, so they die instead of going down |
+| **D. Killing is the point** | The quest is a murder or a sacrifice | Not meant to |
+
+Oathkeeper's Mercy is the power in pull request #11.
+
+## A. Forced credit
+
+| Quest | What the script does | Avoidable? |
+| --- | --- | --- |
+| **Dragonborn finale**, Miraak (`DLC2MQ06`) | At 10% health, after three dragon deaths, his death scene starts whoever hurt him. The script then has the player cast `DLC2KillMiraakSpell` on him: 9,001 Health damage. The maintainer reports the player is credited | No |
+| **Dawnguard finale**, Harkon's court (`DLC1VQ08` stage 60) | On the Dawnguard side only, `Kill(player)` on 12 named vampires and 2 death hounds, to clear any still alive as the fight starts | Only if others have killed all 14 first |
+| **Dawnguard finale**, Harkon himself | Held alive at 0 health, then released. **No killer is named**, so who is credited is not known; it may be whoever hit last. The maintainer recalls the player being credited | Unknown: measure first |
+| **Old Friends** (Dragonborn), Ildari (`DLC2TT2`) | Essential until the player pulls out her heart stone, which runs `KillEssential(player)`. Her death sets stage 500 | No. Mercy refuses her because she is Essential |
+| **Dwarven puzzle dungeon** (Creation `ccTWBSSE001`), spider boss | Breaking the generators hurts the boss; at 0 health the script runs `Kill(player)`, whoever broke them | Perhaps, if allies can kill the boss directly. Not known |
+| **Moss Mother Cavern**, Valdr (`dunMossMotherQST` stage 50) | If the spriggans are cleared and he was never healed, `Kill(player)` | Yes: heal him first |
+| **Lost Valley Redoubt**, the Briarheart (stage 90) | If the hagravens' scene ends without the ritual completing, `Kill(player)` | Probably: let the ritual finish |
+
+Miraak's script also holds a dragon's death and finishes it with script
+damage that names nobody. That should not be credited; not tested.
+
+## B. Protected enemies whose death moves the quest
+
+Mercy is meant for these. Each has a script on its quest alias that moves
+the quest when the enemy dies. The power takes any of them only once
+hostile and down.
+
+| Where | Enemy |
+| --- | --- |
+| Skyrim | Kematu (`MS08`, one of two outcomes); the camp boss in the Companions' `CR09`; Boethiah's champion (`DA02`) |
+| Dragonborn | the Ebony Warrior |
+| Hendraheim | Eydvina, the warrior |
+| Saints & Seducers | the two bandits carrying notes; the arcane blacksmith |
+| Netch Leather | the riekling chief and the four hunting rieklings |
+| Spell Knight Armor | the three Forsworn |
+| Bow of Shadows | the assassin |
+| Orcish Scaled Armor | the Thalmor spy |
+
+**Probable gap: the white stag in Ill Met by Moonlight (`DA05`).** It is
+Protected, its death brings the next step, and it is not aggressive. If it
+never turns hostile, no ally can finish it and Mercy refuses it.
+
+Protected with no death script found, so not known whether they must die:
+the necromancer in the bone wolf Creation, Bjormund in the Dragonplate
+Creation, and the other six camp bandits in Saints & Seducers.
+
+## C. Quests that ask whether the player was the killer
+
+| Quest | Effect if someone else makes the kill |
+| --- | --- |
+| Rejoining the College, rogue wizard (`MGRRogue`) | The target's death script sets stage 20 only for the player's kill. **Possible dead end**: the quest's own stage scripts were not found, so another route is not ruled out |
+| Lost Legacy (Dragonborn, `DLC2SV01`), Vahlok and two minibosses | The scene that translates each word wall starts only for the player's kill. Vahlok's death still sets stage 50. **Possible dead end** for the minibosses |
+| The Staff of Magnus, Estormo (`MG07`) | Stage 70 is set only for the player's kill. The objective to return to the College already shows before it, so it probably does not block |
+
+Mercer Frey has a script of this kind among the game's files, but it is
+not attached to him. He is not a case.
+
+## D. Killing is the point
+
+Recorded so nobody mistakes them for bugs: the Dark Brotherhood line (the
+bride's statue and Astrid's end both name the player as killer) and
+Boethiah's sacrifice (the friend on the pillar, and the conduit). Clavicus
+Vile's quest offers sparing Barbas. Weapons that kill in the player's name
+when the player uses them: Mehrunes' Razor and the Wabbajack.
+
+## Handling the campaign endings
+
+Options, for kind A:
+
+1. **Get there first, with a kill that names nobody.** While the oath
+   holds, the mod finishes the enemy just before the game's script does.
+   If it works, no counter rises, so the present rules stand unchanged.
+2. **Take the count back afterwards**, as Mercy does. This needs a new
+   exception: the rule allows taking back only what the mod's *own* script
+   kill added, and these kills are the game's.
+3. **Accept the kill** and let the oath forgive it. The record is no
+   longer clean.
+
+**Recommendation: 1.** How it would look:
+
+- **Miraak:** once his death scene is running, end the deferred kill and
+  call `Kill()` with no killer, before the spell lands. The rest of the
+  game's sequence does not check whether he is alive.
+- **Harkon:** measure who is credited first. If it is the last to hit, an
+  ally's last hit may be enough and nothing needs building. If not, do the
+  same as for Miraak; his script already handles an early death and still
+  finishes the quest.
+- **Harkon's court:** the same call on those still alive, before stage 60.
+- **Ildari:** hardest. The heart stone comes from the same script that
+  makes the kill, so finishing her first may lose the stone.
+
+What it costs:
+
+- It is special handling for named fights. The maintainer has ruled out
+  setting other quests' stages and keeping a table for every quest
+  (P11). This sets no stage, but it does read which fight is running.
+- The timing is untested, and so is whether an unnamed kill goes
+  uncredited in these scenes. A plain `Kill()` did not kill Alduin.
+- The expansions need not become required files: a vanilla script can look
+  a record up by file name.
+
+## Open decisions
+
+- [ ] **Q1. Special handling for the campaign endings?** (a) Yes, for
+  Miraak, Harkon and his court only; (b) also Ildari and the puzzle
+  boss; (c) no named fights. Recommendation: (a), because both finales
+  stop a clean record and the others are optional quests. Blocks: any
+  work on kind A.
+- [ ] **Q2. The white stag.** Should Mercy also accept a Protected animal
+  a quest needs dead, though it is not hostile? Recommendation: test the
+  quest first. Blocks: nothing yet.
+
+## Tests to run first
+
+Not started. Each on a save that can be thrown away.
+
+1. **Harkon:** an ally makes the last hit; compare the six counters before
+   and after. Then the player makes it.
+2. **Harkon's court:** start the fight with some of them alive and see
+   which counters rise. Vampires raise two each (People and Undead,
+   measured 2026-12-28).
+3. **Miraak:** confirm which counters rise when the player never hits him.
+4. **The white stag:** does it ever turn hostile, and can an ally finish
+   it?
+
+## What this audit can miss
+
+- Conditions kept in dialogue, scenes or the game's event system rather
+  than in scripts.
+- A script that stores the killer and checks it later.
+- Quests with no ally available, where the player is simply the only one
+  there to fight. This is probably the most common obstacle in play, and
+  files cannot show it.
+- Enemies protected on their own record rather than by a quest were
+  counted by the earlier survey but not read one by one here.
+- Creations not installed on this PC, and later game updates.
+
+The scan scripts and raw output are on the maintainer's PC in
+`Skyrim Pacifist Mod\QuestAudit`. They are not in the repository.
