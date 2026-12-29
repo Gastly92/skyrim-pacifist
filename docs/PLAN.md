@@ -1,6 +1,27 @@
 # Skyrim Pacifist: feasibility and implementation plan
 
-## Goal
+## The maintainer's two goals
+
+Stated by the maintainer on 2026-12-29. Later design choices follow these;
+the first comes before the second.
+
+1. **Keep a chosen category of the journal's statistics at 0.** The player
+   picks the category, such as kills or crime. The oath gives it a story and
+   the boon rewards it. What the journal shows matters more than the spirit
+   of the oath.
+2. **Still be able to empty the quest log while playing this way.** Some
+   quests are forced on the player, the three main stories (Skyrim,
+   Dawnguard and Dragonborn) above all. The mod must offer a way to finish
+   them that keeps the first goal.
+
+Which oaths and boons there will be is still open: see "Undecided: more
+oaths" below.
+
+## Goal of v1
+
+> Written before Oathkeeper's Mercy. "Lowering the tracked counters" below
+> now has one exception, decision P13 in [PROTECTED.md](PROTECTED.md): the
+> mod may take back what its own script kill just added.
 
 Allow a player to finish Skyrim's main quest without the game recording a kill
 against them, without exploits, console commands, or lowering the tracked

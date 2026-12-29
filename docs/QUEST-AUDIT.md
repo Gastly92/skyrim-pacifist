@@ -1,6 +1,7 @@
 # Quest audit: endings that break a no-kill run
 
-Documentation only. Nothing here is built or agreed. It answers the
+Documentation only. Nothing here is built. Agreed: Q1, under "Decisions",
+and the limits on it. It answers the
 maintainer's question of 2026-12-28: how to handle Harkon and Miraak, and
 which other quests in the Anniversary Edition have the same problem.
 
@@ -134,7 +135,7 @@ What it costs:
 ### Limits on any such handling
 
 Agreed by the maintainer on 2026-12-29, for whatever is built under Q1.
-They do not decide Q1, and they approve no implementation.
+They approve no implementation.
 
 - It acts only while the oath holds. Without the oath, the game runs
   exactly as it does unmodded.
@@ -181,9 +182,13 @@ guards. The alternative is for the oath to forgive that one trespass.
 Not done: a search for other quests that force a crime. This audit only
 looked for kills.
 
-## Open decisions
+## Decisions
 
-- [ ] **Q1. Special handling for the campaign endings?** (a) Yes, for
+- [x] **Q1, decided 2026-12-29: (a), Miraak, Harkon and his court, as the
+  only special cases.** The maintainer's reason: these stories are forced on
+  the player, and otherwise an oath holder cannot clear them from the quest
+  log. See the two goals in [PLAN.md](PLAN.md). The original entry follows.
+- **Q1 as first written. Special handling for the campaign endings?** (a) Yes, for
   Miraak, Harkon and his court only; (b) also Ildari and the puzzle
   boss; (c) no named fights. Recommendation: (a), because both finales
   stop a clean record and the others are optional quests. A yes allows
@@ -207,7 +212,7 @@ Not started. Each on a save that can be thrown away.
 4. **The white stag:** does it ever turn hostile, and can an ally finish
    it?
 
-Only if Q1 is a yes, for each finale the mod then handles:
+Then, for each finale the mod handles:
 
 5. **The whole ending plays:** dialogue, rewards, objectives and the way
    out, compared with an unmodded run.
