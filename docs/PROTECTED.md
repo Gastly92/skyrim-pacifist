@@ -147,7 +147,8 @@ The scan script and its full output are on the maintainer's PC in
   - **When both kills are seen at once.** On `abae90f` neither was taken
     back, so the mercy's count stayed on the record. The maintainer called
     that a bug. The script now takes back one count of the target's own
-    kind (not tested yet). What is left: a target whose kind is not clear
+    kind; two runs on `3e3eaf5` ended correctly (see MERCY.md for what
+    they do not show). What is left: a target whose kind is not clear
     from its keywords (vampires, dremora) while a kill of another kind
     lands in the same moment. Then both stay, and the player is judged.
 

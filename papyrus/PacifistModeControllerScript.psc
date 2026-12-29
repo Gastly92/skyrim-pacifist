@@ -513,13 +513,15 @@ Function GrantMercy(Actor akTarget)
 	; Find the one counter this kill raised, waiting up to about a second
 	; for the game to count it.
 	Int rise = RISE_NONE
+	Int[] seen = before
 	If dead && killer == player
 		tries = 0
 		While tries < 5 && rise == RISE_NONE
 			If tries > 0
 				Utility.Wait(0.2)
 			EndIf
-			rise = FindMercyRise(before, ReadCounters(), kind)
+			seen = ReadCounters()
+			rise = FindMercyRise(before, seen, kind)
 			tries += 1
 		EndWhile
 	EndIf
@@ -534,7 +536,7 @@ Function GrantMercy(Actor akTarget)
 		MercyCounting = False
 		MercyRunning = False
 	EndIf
-	Debug.Trace("PacifistMode: mercy on " + akTarget + ", dead " + dead + ", killer " + killer + ", kind " + kind + ", rise " + rise + ", count taken back " + taken + ", before " + beforeText)
+	Debug.Trace("PacifistMode: mercy on " + akTarget + ", dead " + dead + ", killer " + killer + ", kind " + kind + ", rise " + rise + ", count taken back " + taken + ", before " + beforeText + "; seen " + Describe(seen))
 
 	If dead
 		If PacifistModeMercyGrantedMsg

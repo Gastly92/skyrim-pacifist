@@ -323,13 +323,29 @@ mercy kills the protected wolf. Oath sworn, all six counters 0 before.
   undead" (ScreenShot32). **The mercy's own count stayed on the record**
   (Animals 1, Undead 1, ScreenShot33). The maintainer called this a bug,
   and it breaks the rule in P13. The controller now takes back the count
-  of the target's own kind. That change is not compiled or tested; this
-  run must be repeated on it.
+  of the target's own kind; the repeat on it is below.
 - The maintainer found "an animal, one of the undead" wrong to read. The
-  judgement text now joins the last item with "and". Not compiled yet.
+  judgement text now joins the last item with "and". Compiled; no run
+  has shown that text yet.
 - Which of the two happens depends on timing, not on the kind.
 - Not run: a mercy that fails, the save cases, and the counter loop
   overlapping a mercy on purpose.
+
+### 2026-12-28, M6 same-moment kills again, controller `3e3eaf5` (rig `1d97a9e`)
+
+Compiled by the maintainer with no source changes. Both runs start from
+Save18: oath sworn, six counters 0, wolves at the village.
+
+- **Hare: pass.** 15:59:16, Animals 2 straight after both kills, one taken
+  back. Judged for "an animal" (ScreenShot34); Animals 1, the rest 0
+  (ScreenShot35).
+- **Skeleton: pass.** 16:00:51, Animals 1 and Undead 1 straight after both
+  kills; the Animals count was taken back. Judged for "one of the undead"
+  only (ScreenShot36); Undead 1, the rest 0 (ScreenShot37).
+- **Not shown by these runs:** whether the script had both kills in view
+  when it chose, which is the case that failed on `abae90f`, or only the
+  wolf's. The log line did not say. It now prints the counters the script
+  saw; not compiled yet.
 
 ### Decided after these runs (2026-12-28)
 
