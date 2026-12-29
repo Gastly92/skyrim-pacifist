@@ -83,6 +83,10 @@ Creation, and the other six camp bandits in Saints & Seducers.
 Mercer Frey has a script of this kind among the game's files, but it is
 not attached to him. He is not a case.
 
+The maintainer reports (2026-12-28) completing the **whole Thieves Guild
+questline** as a pacifist in vanilla play, without this mod. That agrees
+with the finding on Mercer. How Mercer died in that run is not recorded.
+
 ## D. Killing is the point
 
 Recorded so nobody mistakes them for bugs: the Dark Brotherhood line (the
