@@ -12,8 +12,8 @@ milestone; the decisions that led to it are P10 to P16 in
   "Results" for what was run, on which commit, and what was not.
 - **The controller changed after review**, first in `abae90f`, last in
   `3474742`: it is stricter about which count it takes back. `abae90f`
-  passed M2 to M4, and `3474742` passed the M6 cases listed under
-  "Results". Still to run on `3474742`: M5 (Alduin) again.
+  passed M2 to M4, and `3474742` passed M5 (Alduin) and the M6 cases
+  listed under "Results". No script has changed since `3474742`.
 - What it rests on was first measured on the PC with throwaway test builds
   (branch `experiment/bleedout-finish`), on a wolf protected only by a
   quest alias:
@@ -364,6 +364,18 @@ Both scripts compiled by the maintainer with no source changes.
   undead" only (ScreenShot39); Undead 1, the rest 0 (ScreenShot40).
 - Not run: a mercy that fails; a save before the target dies or after the
   correction; a real kill together with a mid-mercy save; a given-up kill.
+
+### 2026-12-28, M5 Alduin again, controller `3474742`
+
+Wolf rig switched off. From Save14 (oath sworn), with a new Save20 made
+after clearing the mist.
+
+- **M5: pass.** Before: People 1, Animals 6, Creatures 2, Undead 27, Daedra
+  0, Automatons 0, oath holds (ScreenShot41, ScreenShot42). Script log at
+  16:22:21: `kind 2, rise 2, count taken back TRUE`, with Creatures seen
+  at 3. The note "You grant them mercy." is in ScreenShot43. Straight
+  after, and again back in Skyrim, all six counters are as before and the
+  oath holds (ScreenShot44 to ScreenShot47). No judgement in the log.
 
 ### Decided after these runs (2026-12-28)
 
