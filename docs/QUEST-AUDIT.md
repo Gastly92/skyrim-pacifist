@@ -131,6 +131,37 @@ What it costs:
 - The expansions need not become required files: a vanilla script can look
   a record up by file name.
 
+## For the crime oath: crimes a quest forces
+
+A note for later. The oath to commit no crime is an idea in
+[PLAN.md](PLAN.md); it is not agreed or built.
+
+The maintainer reports (2026-12-28) that in vanilla play the Thieves Guild
+questline can be finished with almost no crime. The one exception is an
+**unavoidable trespass at the wizards' tower**. They expect it to need
+special handling, as Protected enemies did, and perhaps a few other quests
+too.
+
+What the game's files say, taking this to be Calcelmo's quarters in
+Markarth during Hard Answers (`TG06`). Not tested in the game:
+
+- The area is three cells, `MarkarthWizardsQuarters01` to `03`. All are
+  private and owned by the court wizard's faction.
+- The first, the museum, is made public if the player gets permission
+  (stage 1 of `dunMarkarthWizardsQuarters`).
+- No stage of that quest makes the other two public. When Hard Answers
+  sets the area up, its script has the comment "Clear ownership to
+  prevent trespass warnings", but the only line under it that touches a
+  cell is switched off.
+
+Possible handling: while the crime oath holds and the quest needs the
+player there, make those cells public with `SetPublic(True)`, the call the
+game itself uses for the museum, and undo it afterwards. Unknown: whether
+that stops the trespass from being counted, and what it does to the
+guards. The alternative is for the oath to forgive that one trespass.
+
+Not done: a search for other quests that force a crime. This audit only
+looked for kills.
 ## Open decisions
 
 - [ ] **Q1. Special handling for the campaign endings?** (a) Yes, for
