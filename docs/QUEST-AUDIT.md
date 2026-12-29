@@ -131,6 +131,24 @@ What it costs:
 - The expansions need not become required files: a vanilla script can look
   a record up by file name.
 
+### Limits on any such handling
+
+Agreed by the maintainer on 2026-12-29, for whatever is built under Q1.
+They do not decide Q1, and they approve no implementation.
+
+- It acts only while the oath holds. Without the oath, the game runs
+  exactly as it does unmodded.
+- It acts only on the named actors, and only inside the specific vanilla
+  death sequence, once that sequence is confirmed to be running.
+- It sets no quest stage.
+- It never kills anyone who would have survived. Harkon's court is the
+  case to watch: the game clears them on the Dawnguard side only.
+- **If the scene or the timing is uncertain, it does nothing.** The game's
+  own kill then happens, and the oath judges it as usual.
+- Clean counters are not enough to call it working. The whole ending must
+  play too: a death that comes early may upset Miraak's death scene or the
+  clearing of the court even though no script checks for it.
+
 ## For the crime oath: crimes a quest forces
 
 A note for later. The oath to commit no crime is an idea in
@@ -162,13 +180,16 @@ guards. The alternative is for the oath to forgive that one trespass.
 
 Not done: a search for other quests that force a crime. This audit only
 looked for kills.
+
 ## Open decisions
 
 - [ ] **Q1. Special handling for the campaign endings?** (a) Yes, for
   Miraak, Harkon and his court only; (b) also Ildari and the puzzle
   boss; (c) no named fights. Recommendation: (a), because both finales
-  stop a clean record and the others are optional quests. Blocks: any
-  work on kind A.
+  stop a clean record and the others are optional quests. A yes allows
+  experiments within "Limits on any such handling"; the implementation is
+  approved separately, with their results in hand. Blocks: any work on
+  kind A.
 - [ ] **Q2. The white stag.** Should Mercy also accept a Protected animal
   a quest needs dead, though it is not hostile? Recommendation: test the
   quest first. Blocks: nothing yet.
@@ -185,6 +206,15 @@ Not started. Each on a save that can be thrown away.
 3. **Miraak:** confirm which counters rise when the player never hits him.
 4. **The white stag:** does it ever turn hostile, and can an ally finish
    it?
+
+Only if Q1 is a yes, for each finale the mod then handles:
+
+5. **The whole ending plays:** dialogue, rewards, objectives and the way
+   out, compared with an unmodded run.
+6. **The six counters** are the same before and after.
+7. **Without the oath,** the same fight runs as it does unmodded.
+8. **Nobody else is affected:** other actors in the fight live or die as
+   they do unmodded.
 
 ## What this audit can miss
 
