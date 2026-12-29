@@ -15,8 +15,8 @@ milestone; the decisions that led to it are P10 to P16 in
   passed M2 to M4, and `3474742` passed M5 (Alduin) and the M6 cases
   listed under "Results". It changed once more in `be5bb1c`, because a
   vampire or a dremora raises **two** counters for one kill and `3474742`
-  would have taken back neither. `be5bb1c` has passed the vampire runs.
-  Still to run on it: the wolf (M3) and Alduin (M5) again.
+  would have taken back neither. `be5bb1c` has passed the vampire runs,
+  the wolf (M3) again and Alduin (M5) again.
 - What it rests on was first measured on the PC with throwaway test builds
   (branch `experiment/bleedout-finish`), on a wolf protected only by a
   quest alias:
@@ -408,6 +408,29 @@ mode on. Oath sworn, six counters 0 before.
   ... Undead 2; taken back People 1 ... Undead 1`. Judged for "one of the
   undead" (ScreenShot52); Undead 1, the rest 0 (ScreenShot53).
 - Not run: a dremora as the target; an ordinary living person.
+
+### 2026-12-28, M3 the wolf again, controller `be5bb1c` (rig `f00a36d`)
+
+From Save18 (oath sworn, six counters 0).
+
+- **M3: pass.** Script log at 16:51:19: Animals seen at 1 and taken back
+  1. The maintainer reports the test passed, with no further detail; the
+  log shows no judgement.
+
+### 2026-12-29, M5 Alduin again, controller `be5bb1c`
+
+Wolf rig switched off. From Save20, stopped after the mercy; the return
+to Skyrim was not repeated.
+
+- **M5: pass.** Before: People 1, Animals 6, Creatures 2, Undead 27, Daedra
+  0, Automatons 0 (ScreenShot54). Script log at 13:16:58: he is dead,
+  Creatures seen at 3 and taken back 1. The note "You grant them mercy."
+  is in ScreenShot55. Eleven seconds later all six counters are as before
+  (ScreenShot56). No judgement in the log.
+- Not reported for this run: what the oath power says afterwards.
+- The maintainer saw Alduin's health bar this time without having swung at
+  him, and thinks a fireball that hurt them nearby may be why. The cause
+  was not looked into; the result was the same.
 
 ### Decided after these runs (2026-12-28)
 

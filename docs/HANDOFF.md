@@ -1,7 +1,7 @@
 # Handoff: where the work stands
 
 Read this first, then the documents it links. It records what is not
-written anywhere else. Updated 2026-12-28.
+written anywhere else. Updated 2026-12-29.
 
 ## State
 
@@ -22,7 +22,7 @@ written anywhere else. Updated 2026-12-28.
 
 **Milestone 3: Oathkeeper's Mercy.** While the oath holds, the player has
 a power that finishes a hostile enemy who is down and protected; the mod
-takes back the one kill count that adds. Decisions P13 to P15 in
+takes back what that one kill adds to the counters. Decisions P13 to P15 in
 [PROTECTED.md](PROTECTED.md) set this direction. P7 (accept
 alias-protected enemies as a limit) was rejected, its experiment was run
 as P10, and P1 to P6 are superseded. The feature is built and works on a
@@ -84,7 +84,7 @@ Facts from the test sessions that a new session cannot see:
 
 State left by the experiment sessions of 2026-12-27 and 2026-12-28:
 
-- **The controller installed in `Data` is `3474742`** from
+- **The controller installed in `Data` is `be5bb1c`** from
   `feature/oathkeepers-mercy`, source and compiled script, not main's
   `ffc807c`. It replaced the experiment build `19baa9b`. The installed
   `PacifistMode.esp` also has that branch's new records. The `ffc807c`
