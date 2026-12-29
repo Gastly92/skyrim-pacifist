@@ -86,8 +86,12 @@ Limits:
   counted **nothing** for the mercy kill, and the player's own kill of the
   same kind landed within about a second, that count would be taken back
   wrongly. This is theoretical: every mercy kill measured so far was
-  counted. Whether to accept it is decision P17 in
-  [PROTECTED.md](PROTECTED.md).
+  counted. If the game counted the mercy **later** than that, the count
+  would stay and the player would be judged. Both are accepted: decision
+  P17 in [PROTECTED.md](PROTECTED.md).
+- A target with none of the ActorType keywords the mod reads has the one
+  counter that went up taken back, so there the same limit covers a real
+  kill of any kind. One protected enemy like this is known; see P17.
 - Only the six kill counters are corrected. If such a kill moves any
   other statistic, that is not undone.
 
@@ -427,7 +431,7 @@ to Skyrim was not repeated.
   Creatures seen at 3 and taken back 1. The note "You grant them mercy."
   is in ScreenShot55. Eleven seconds later all six counters are as before
   (ScreenShot56). No judgement in the log.
-- Not reported for this run: what the oath power says afterwards.
+- The oath power says the oath still holds (maintainer's report).
 - The maintainer saw Alduin's health bar this time without having swung at
   him, and thinks a fireball that hurt them nearby may be why. The cause
   was not looked into; the result was the same.

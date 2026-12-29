@@ -28,7 +28,7 @@ alias-protected enemies as a limit) was rejected, its experiment was run
 as P10, and P1 to P6 are superseded. The feature is built and works on a
 quest-protected wolf and on Alduin; behaviour, Creation Kit steps,
 checklist and results are in [MERCY.md](MERCY.md). Next actions: the
-maintainer decides P17 (accept the rare same-moment cases), then the pull
+open review findings are answered (P17 is decided: accepted), then the pull
 request is reviewed and merged. After that, a first use on a person,
 Hendraheim's warrior being the case the maintainer cares about, watching
 Murders and bounty. Also open: P16, the order of the translation work.
