@@ -1,5 +1,5 @@
-Scriptname PacifistModeControllerScript extends PacifistModeOathScript
-{The Oath to Take No Life. Attach to PacifistModeQuest. What it shares with the
+Scriptname PacifistModeLifeOathScript extends PacifistModeOathScript
+{The Oath to Take No Life. Attach to PacifistModeLifeQuest. What it shares with the
 other oaths (swearing, watching, judgement, loading) is in
 PacifistModeOathScript.
 

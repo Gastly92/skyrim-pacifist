@@ -39,11 +39,19 @@ Edition. Start with
   need Windows, and say plainly what
   does.
 - Never reset stats or alter or delete
-  saves, in code or in test steps. One
-  exception, decided 2026-12-28 (P13 in
-  docs/PROTECTED.md): the mod may take
-  back a kill count that its own script
-  kill just added, and nothing more.
+  saves, in code or in test steps. Two
+  exceptions, and nothing more:
+  - Decided 2026-12-28 (P13 in
+    docs/PROTECTED.md): the mod may take
+    back a kill count that its own
+    script kill just added.
+  - Decided 2026-12-29 (docs/OATHS.md):
+    while the crime oath holds, the mod
+    may take these back to 0:
+    Trespasses, Total Lifetime Bounty,
+    Largest Bounty, Times Jailed, Days
+    Jailed, Fines Paid and Jail Escapes.
+    Never a counter of a real crime.
 - Vanilla Papyrus only: no SKSE and no
   native plugins, so the same scripts
   can work on PC and Xbox.

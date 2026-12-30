@@ -5,6 +5,17 @@
 > true: swearing with kills on record, the choice between death and forsaking,
 > waiting to ask again, counters in the boxes, and the record tables and
 > Creation Kit steps below.
+>
+> This page and [MERCY.md](MERCY.md) keep the names of their time. Renamed since:
+>
+> | Here | Now |
+> | --- | --- |
+> | `PacifistModeControllerScript` | `PacifistModeLifeOathScript` |
+> | `PacifistModeQuest` | `PacifistModeLifeQuest` |
+> | `PacifistModePower` | `PacifistModeLifePower` |
+> | `PacifistModeMenuEffect` | `PacifistModeLifeEffect` |
+> | `PacifistModeMenuInactiveMsg` | `PacifistModeLifeSwearMsg` |
+> | `PacifistModeMenuActiveMsg` | `PacifistModeLifeHoldsMsg` |
 
 This is milestone 2 of the [plan](PLAN.md): the vanilla Papyrus controller
 that tracks the six kill counters and keeps the run state. It does not

@@ -3,8 +3,8 @@ Scriptname PacifistModeMercyEffectScript extends ActiveMagicEffect
 bolt strikes an actor, asks the controller to grant mercy to that actor. The
 controller decides whether anything happens.}
 
-PacifistModeControllerScript Property Controller Auto
-{Fill with PacifistModeQuest.}
+PacifistModeLifeOathScript Property Controller Auto
+{Fill with PacifistModeLifeQuest.}
 
 Event OnEffectStart(Actor akTarget, Actor akCaster)
 	If Controller && akCaster == Game.GetPlayer()

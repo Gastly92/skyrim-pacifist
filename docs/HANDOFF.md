@@ -8,16 +8,18 @@ written anywhere else. Updated 2026-12-29.
 - **The life oath and Oathkeeper's Mercy are merged** (pull requests #5 and #11),
   as is the quest audit (#12). Last tested controller: `be5bb1c`.
 - **The crime oath, and the life oath rebuilt on a shared base, are on the branch
-  `feature/crime-oath`.** Nothing on it has been run in the game. How it works,
-  every decision, installation and the checklist: [OATHS.md](OATHS.md).
+  `feature/crime-oath`.** Checks O2, C1 and C2 passed in the game on `5f83070`.
+  After that the life oath's records and script were renamed and the crime oath's
+  take-back was changed; that build has not been run. How it works, every decision, installation and the
+  checklist: [OATHS.md](OATHS.md).
 - `Data/PacifistMode.esp` on that branch was extended by a script, not in the
   Creation Kit.
 - The compiled `.pex` files are deliberately not in the repository.
 
 ## Next step
 
-Install the branch on the PC and run the checklist in OATHS.md, **C1 first**: the
-crime oath's boon depends on Trespasses going back to 0.
+Compile the current build on the PC, repeat C1 and C2, then run the rest of the
+checklist in OATHS.md.
 
 After that, none started:
 

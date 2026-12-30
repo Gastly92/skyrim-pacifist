@@ -13,7 +13,13 @@ Message Property ForgivenMsg Auto
 {Corner note (not a message box) shown when marks were taken back. Optional.}
 
 Bool MarksSeen = False  ; the last check found false marks and left them
-Bool Forgiving = False  ; TakeBackMarks is running
+Bool Forgiving = False  ; TakeBackMarks is running, perhaps on a thread that a
+                        ; loaded save has brought back
+Int ForgiveEpoch = 0    ; goes up when a take-back starts or is given up. A
+                        ; given-up one can no longer change anything.
+Int ForgiveTicks = 0    ; polling ticks the current take-back has taken
+
+Int Property FORGIVE_MAX_TICKS = 10 AutoReadOnly ; one still open after this is given up
 
 String Function OathName()
 	Return "Oath to Commit No Crime"
@@ -99,19 +105,26 @@ Function TakeBackMarks()
 	EndIf
 	Forgiving = True
 	MarksSeen = False
+	ForgiveTicks = 0
+	ForgiveEpoch += 1
+	Int epoch = ForgiveEpoch
 
 	String taken = ""
 	Int i = 0
 	While i < MarkCount() && IsOathHeld()
 		; Always by exactly what is there, so the result is 0.
 		Int mark = Game.QueryStat(MarkStat(i))
-		If mark != 0
+		; The query can yield, so check again that this is still the only
+		; take-back running before using what it read.
+		If mark != 0 && ForgiveEpoch == epoch && IsOathHeld()
 			Game.IncrementStat(MarkStat(i), -mark)
 			taken += " " + MarkStat(i) + " " + mark + ";"
 		EndIf
 		i += 1
 	EndWhile
-	Forgiving = False
+	If ForgiveEpoch == epoch
+		Forgiving = False
+	EndIf
 
 	If taken != ""
 		Debug.Trace("PacifistMode: " + OathName() + ": taken back" + taken)
@@ -122,12 +135,39 @@ Function TakeBackMarks()
 EndFunction
 
 Function OnForsaking()
-	; Marks made under the oath do not outlive it.
+	; Marks made under the oath do not outlive it. The oath ends only once no
+	; take-back is running, because one stops when the oath does.
+	WaitUntilForgiven()
 	TakeBackMarks()
+	WaitUntilForgiven()
+EndFunction
+
+; Bounded: OnTick gives an unfinished one up after FORGIVE_MAX_TICKS.
+Function WaitUntilForgiven()
+	Int tries = 0
+	While Forgiving && tries < 75
+		Utility.Wait(0.2)
+		tries += 1
+	EndWhile
+EndFunction
+
+Function OnTick()
+	If Forgiving
+		; Normally over well within one tick. If its thread is gone, give it up
+		; so that later marks can still be taken back.
+		ForgiveTicks += 1
+		If ForgiveTicks >= FORGIVE_MAX_TICKS
+			ForgiveEpoch += 1
+			Forgiving = False
+			Debug.Trace("PacifistMode: " + OathName() + ": unfinished take-back given up")
+		EndIf
+	EndIf
 EndFunction
 
 Function OnLoaded()
-	Forgiving = False
+	; A save can be written during a take-back. Its thread is stored in the save
+	; and carries on from the same line, so Forgiving is left alone: a second
+	; take-back beside it could subtract the same marks twice.
 	MarksSeen = False
 EndFunction
 

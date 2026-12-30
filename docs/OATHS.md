@@ -85,7 +85,10 @@ counters, the box names the first in the order above.
 - **Known limits.** A kill the engine holds back may still land later, as
   before. A quicksave made in the tenth of a second between pressing the button
   and dying might kill once more when loaded. When one act breaks both oaths,
-  each shows its box before the death.
+  each judges on its own and the first death ends it, so the second box may
+  never show. A loaded save is kept from killing by a half-second wait that lets
+  the load be noticed first. That is a margin, not a guarantee; B4 to B6 test
+  both.
 - **All player-facing text is in the plugin**, as Message records, so it can be
   translated. This settles P16 in [PROTECTED.md](PROTECTED.md).
 
@@ -96,14 +99,18 @@ mod was installed at `be5bb1c`, no oath sworn.
 
 | Finding | Evidence |
 | --- | --- |
-| Total Lifetime Bounty, Largest Bounty and Times Jailed can be lowered to 0 while a 3,000 bounty is owed, and stay there | Console `ModPCMiscStat`, screenshots 64 and 65. The mod uses `Game.IncrementStat`; that is not tested on these |
+| Total Lifetime Bounty, Largest Bounty and Times Jailed can be lowered to 0 while a 3,000 bounty is owed, and stay there | Console `ModPCMiscStat`, screenshots 64 and 65. The mod uses `Game.IncrementStat`; for the two bounty records see C2, for Times Jailed it is not tested |
 | The Reach bounty clears by itself at the end of the mine; the lowered counters did not return or go below 0; Days Jailed, Fines Paid and Jail Escapes stayed 0 | Screenshot 66 |
 | Cidhna Mine can be finished without a credited kill: say "Madanach says hello" to Grisvar, and another prisoner killed him. People Killed, Assaults and Murders were 0 afterwards | Maintainer's report, one run |
 | Duach gives the skooma on a successful Persuade without raising Persuasions. Skooma to Borkul raises no Bribes | Screenshot 62; maintainer's report |
 | The Tower Stone leaves Locks Picked alone, so it is the way through locks | Maintainer's report |
 | Brawling does not raise Assaults | Maintainer's report |
+| One trespass in Calcelmo's museum, caught by a guard and the 5 gold fine paid, raised only Trespasses (1), Total Lifetime Bounty, Largest Bounty and Fines Paid (5 each) on the Crime tab | Screenshots 67 to 69 |
+| Those four can then be lowered to 0 | Console `ModPCMiscStat`; maintainer's report |
 
-Trespasses going back to 0 has **not** been tried in any way yet.
+The mod's own script lowers Trespasses, Total Lifetime Bounty, Largest Bounty and
+Fines Paid too: C1 and C2 below, on `5f83070`. The jail counters have not been
+tried from the script yet.
 
 ## Installing the test build
 
@@ -114,7 +121,7 @@ Trespasses going back to 0 has **not** been tried in any way yet.
    **Set as Active File**. Load it. Note any warning that names `PacifistMode`.
 4. **Gameplay → Papyrus Script Manager** → filter `PacifistMode`. Compile
    `PacifistModeOathScript` first, then the other five.
-5. Open `PacifistModeQuest` and `PacifistModeCrimeQuest` → **Scripts** →
+5. Open `PacifistModeLifeQuest` and `PacifistModeCrimeQuest` → **Scripts** →
    **Properties**. Every property should be filled except `PollInterval`.
    `DeedMsgs` has 8 entries on the first and 7 on the second.
 6. Close the Creation Kit without saving, unless something had to be fixed.
@@ -126,12 +133,18 @@ Trespasses going back to 0 has **not** been tried in any way yet.
 Write down the commit. Tick only what you saw yourself. **Clean** means the
 character has every counter of that oath at 0.
 
+Results so far are the maintainer's, 2026-12-30, on `5f83070`, compiled on their
+PC, with a new character made by `coc Riverwood` from the main menu. After that
+the life oath's records and script were renamed, and the crime oath's
+take-back was guarded against running twice, so **repeat C1 and C2 on the newer
+build**.
+
 ### O. Both oaths
 
 - [ ] O1. A new character has two powers: *Oath to Take No Life* and *Oath to
       Commit No Crime*. Nothing from the mod is in the journal.
-- [ ] O2. Each offers its own oath, with no numbers in the box. **Not now**
-      closes it.
+- [x] O2. Each offers its own oath, with no numbers in the box. **Not now**
+      closes it. *Screenshots 71 and 72.*
 - [ ] O3. Swear both. Mercy appears with the life oath.
 - [ ] O4. Forsake one: the other still holds. Swear it again: allowed.
 - [ ] O5. Save, load: both still hold, and no box appears.
@@ -147,11 +160,14 @@ character has every counter of that oath at 0.
 
 ### C. Crime oath
 
-- [ ] C1. **First, and most important.** Under the oath, enter a private room
+- [x] C1. **First, and most important.** Under the oath, enter a private room
       until Trespasses rises. Within a few seconds it reads 0 again, the corner
-      note appears, and the oath holds.
-- [ ] C2. Stay until a bounty comes, then pay the guard. Afterwards the whole
-      Crime page reads 0 and the oath holds.
+      note appears, and the oath holds. *Calcelmo's museum. Screenshot 73; the
+      log says "taken back Trespasses 1".*
+- [x] C2. Stay until a bounty comes, then pay the guard. Afterwards the whole
+      Crime page reads 0 and the oath holds. *5 gold paid. Screenshots 74 and
+      75, the log, and the maintainer's report of a clean Crime page. The corner
+      note showed three times: trespass, bounty, fine.*
 - [ ] C3. Steal something unseen: judged, "taken what was not yours", then death.
 - [ ] C4. The same for a picked lock, a picked pocket and hitting a townsperson.
 - [ ] C5. Swear, then `setstage MS02 0`. In the mine the jail and bounty records
@@ -163,6 +179,9 @@ character has every counter of that oath at 0.
 - [ ] C8. With a bounty owed and no oath, use the power: refused in words.
 - [ ] C9. Holding **both** oaths, use mercy on a downed protected **person**.
       Record Murders, Assaults and any bounty.
+- [ ] C10. Trespass, save as soon as the corner note appears or just before,
+      and load that save a few times. Every record ends at 0, none below 0.
+- [ ] C11. Trespass and forsake the oath at once. Trespasses reads 0 afterwards.
 
 ### B. A broken oath and saves
 
@@ -174,6 +193,12 @@ character has every counter of that oath at 0.
 - [ ] B3. `setessential 7 1`, then break an oath: after the button, a box says
       the Divines cannot claim you but the oath is broken. `setessential 7 0`:
       nothing more happens.
+- [ ] B4. Holding **both** oaths, kill a townsperson: at least one box, one
+      death. Record whether the second box showed.
+- [ ] B5. Load the save from before B4 several times without repeating the deed:
+      both oaths hold and nothing kills.
+- [ ] B6. Save while a judgement is being carried out, if it can be hit, and
+      load it several times: never a death, only the quiet box.
 
 ## Later oaths
 

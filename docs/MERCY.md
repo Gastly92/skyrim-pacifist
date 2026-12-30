@@ -5,7 +5,8 @@
 > mercy logic was not changed, but the script it lives in was, so the results
 > below belong to earlier commits. `CheckCounters`, `WaitForMercy` and
 > `SyncMercyPower` are now `CheckDeeds`, `WaitUntilSettled` and `SyncPowers`.
-> Mercy is the life oath's only boon (decided 2026-12-29).
+> Mercy is the life oath's only boon (decided 2026-12-29). Several names have
+> changed since: see the table at the top of [CONTROLLER.md](CONTROLLER.md).
 
 The power that lets an oath holder release a beaten enemy the game will
 not let anyone else kill. It is the answer to the Protected-enemies

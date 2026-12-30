@@ -1,6 +1,6 @@
 Scriptname PacifistModeOathScript extends Quest Hidden
 {The part every Pacifist Mode oath shares. Do not attach this script itself:
-attach one that extends it, such as PacifistModeControllerScript (take no
+attach one that extends it, such as PacifistModeLifeOathScript (take no
 life) or PacifistModeCrimeOathScript (commit no crime), one quest per oath.
 
 An oath names the counters it forbids, its "deeds". It can be sworn only while
