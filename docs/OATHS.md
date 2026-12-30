@@ -258,7 +258,7 @@ possible oaths. **Ideas, not agreed designs. Do not build from this.**
 | --- | --- | --- |
 | Plain speech | Persuasions, Bribes, Intimidations | Some quests offer only these or a brawl |
 | Clean body | Diseases Contracted, Days as a Vampire, Days as a Werewolf, Necks Bitten, Vampirism Cures, Werewolf Transformations, Mauls | The Companions' story makes the player transform |
-| No combat | Brawls Won, Critical Strikes, Sneak Attacks, Backstabs, Weapons Disarmed, perhaps Poisons Used | See below |
+| No combat | Brawls Won, Critical Strikes, Sneak Attacks, Backstabs, Weapons Disarmed | See below |
 | Simple living | Hours Slept, Hours Waiting, Food Eaten, Books Read, Skill Books Read, Training Sessions, Horses Owned | Depends on the character: Survival Mode needs sleep and food; skill books and training are how a no-crime character reaches 100 Pickpocket; some keep the unicorn |
 
 Order: no combat is next (maintainer, 2026-12-30), then plain speech and clean
@@ -272,15 +272,21 @@ Notes for **no combat** (in design, nothing built):
   fists, and never one from before the oath. AGENTS.md gets this exception in
   the change that builds it.
 - Decided: the power works only in an agreed brawl.
-- Planned unless the maintainer objects: Poisons Used is left out.
+- Decided: it breaks on five counters only: Brawls Won, Critical Strikes, Sneak
+  Attacks, Backstabs and Weapons Disarmed. Ordinary blows do not break it.
+- Decided: Weapons Disarmed stays in although Unrelenting Force can raise it.
+  Timing the shout is part of the challenge.
+- Planned, no objection so far: Poisons Used is left out.
+- The maintainer does fight in these playthroughs: foes are brought down with
+  the targe, and shouted off heights. The name must not promise otherwise.
+  Proposed, not agreed: "Oath to Seek No Glory", with "Oathkeeper's Peace" for
+  the boon. They do not recall a bash ever counting as a critical strike.
 - Favorite Weapon is on the same journal page. It is a name, so a script cannot
   read it. From the maintainer's play: it fills in when a weapon connects, not
   when it is drawn or swung. For most weapons that takes a living creature;
   Nettlebane on the Eldergleam's roots also does it. Staffs: not known.
-- Proposed, not agreed: also break when the player's weapon hits a living
-  creature, noticed through a perk that reacts to weapon hits. Not tried. Fists
-  would not count. Nettlebane on the roots would not break the oath, but would
-  still fill in the line, and no way to empty it is known.
+- Decided: the oath ignores Favorite Weapon. No way to set it back to "None" is
+  known, and the maintainer may accept seeing Nettlebane there.
 - Read in the game's scripts, not tried. Brawls run through one quest,
   `DGIntimidateQuest`, which knows the opponent, so no list of people is needed.
   The opponent's kneeling (bleedout) moves it to the win. Brawls Won rises in a
@@ -294,7 +300,6 @@ Notes for **no combat** (in design, nothing built):
   hits, or when he kneels. It is still the C7 check for Assaults.
 - Nettlebane must be used on the roots around the Eldergleam. The maintainer has
   found no way past them without it.
-- Unrelenting Force can raise Weapons Disarmed.
 
 ## Considered and turned down
 
