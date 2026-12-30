@@ -45,7 +45,9 @@ the first version of the life oath and is kept as the record of it;
 | **Commit No Crime** | Murders, Assaults, Horses Stolen, Pockets Picked, Items Pickpocketed, Items Stolen, Locks Picked | Trespass and false accusation are taken off the record |
 
 A rabbit raises Animals Killed as well as Bunnies Slaughtered (maintainer), so
-Bunnies Slaughtered is not watched separately. When one act raises several
+Bunnies Slaughtered is not watched separately. (Decided
+2026-12-30: it will be, as the ninth counter. The maintainer thinks trampling a
+rabbit on horseback may raise it alone. Not built or tested.) When one act raises several
 counters, the box names the first in the order above.
 
 ### The crime oath's reasoning
@@ -259,7 +261,6 @@ possible oaths. **Ideas, not agreed designs. Do not build from this.**
 | Plain speech | Persuasions, Bribes, Intimidations | Some quests offer only these or a brawl |
 | Clean body | Diseases Contracted, Days as a Vampire, Days as a Werewolf, Necks Bitten, Vampirism Cures, Werewolf Transformations, Mauls | The Companions' story makes the player transform |
 | No combat | Brawls Won, Critical Strikes, Sneak Attacks, Backstabs, Weapons Disarmed | See below |
-| Simple living | Hours Slept, Hours Waiting, Food Eaten, Books Read, Skill Books Read, Training Sessions, Horses Owned | Depends on the character: Survival Mode needs sleep and food; skill books and training are how a no-crime character reaches 100 Pickpocket; some keep the unicorn |
 
 Order: no combat is next (maintainer, 2026-12-30), then plain speech and clean
 body.
@@ -307,6 +308,7 @@ Recorded so they are not proposed again.
 
 | Idea | Why not |
 | --- | --- |
+| An oath of simple living (Hours Slept, Hours Waiting, Food Eaten, Books Read, Skill Books Read, Training Sessions, Horses Owned) | Dropped 2026-12-30: the maintainer means to play on Survival Mode, which needs sleep and food |
 | Taking marks back because they were "done to you", judged case by case; or the player declaring "I kept my oath" | The maintainer disliked both. The rule above needs neither: no crime was counted, so the mark is false |
 | A power or automatic step that clears quests or reminders from the journal | Needs a list of quests: a script cannot ask which quests are active, or which is selected |
 | Making stolen quest items the player's own, paying for them, or putting them in the inventory | Special handling, or simply not right |
