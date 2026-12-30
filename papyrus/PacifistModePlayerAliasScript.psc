@@ -1,10 +1,10 @@
 Scriptname PacifistModePlayerAliasScript extends ReferenceAlias
-{Attach to the player alias on PacifistModeQuest. Asks the controller to
-reconcile whenever a save is loaded.}
+{Attach to the player alias on each oath's quest. Tells that oath whenever a
+save is loaded.}
 
 Event OnPlayerLoadGame()
-	PacifistModeControllerScript controller = GetOwningQuest() as PacifistModeControllerScript
-	If controller
-		controller.HandleGameLoaded()
+	PacifistModeOathScript oath = GetOwningQuest() as PacifistModeOathScript
+	If oath
+		oath.HandleGameLoaded()
 	EndIf
 EndEvent

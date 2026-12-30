@@ -92,7 +92,10 @@ with the finding on Mercer. How Mercer died in that run is not recorded.
 
 Recorded so nobody mistakes them for bugs: the Dark Brotherhood line (the
 bride's statue and Astrid's end both name the player as killer) and
-Boethiah's sacrifice (the friend on the pillar, and the conduit). Clavicus
+Boethiah's sacrifice (the friend on the pillar, and the conduit).
+**Correction (2026-12-29):** the Dark Brotherhood does not have to break a run.
+The maintainer has finished it without a credited kill or crime by turning on
+Astrid when she kidnaps the player. Clavicus
 Vile's quest offers sparing Barbas. Weapons that kill in the player's name
 when the player uses them: Mehrunes' Razor and the Wabbajack.
 
@@ -179,8 +182,22 @@ game itself uses for the museum, and undo it afterwards. Unknown: whether
 that stops the trespass from being counted, and what it does to the
 guards. The alternative is for the oath to forgive that one trespass.
 
-Not done: a search for other quests that force a crime. This audit only
-looked for kills.
+**Settled 2026-12-29:** none of that is needed. The crime oath takes every
+trespass off the record ([OATHS.md](OATHS.md)). The maintainer adds that passing
+through the wall with a bucket counts one trespass instead of two.
+
+A later search of the scripts for bounties and jail (2026-12-29), read from
+files except the mine, which was played:
+
+| Where | What it does |
+| --- | --- |
+| Cidhna Mine (`MS02`), after The Forsworn Conspiracy | Guards add a 1,000 bounty and jail the player. The game clears the bounty at the end |
+| Commander Maro's ambush (`DB09`) | 1,500 bounty. Avoided by turning on Astrid |
+| The Heart of Dibella (`T01`) | A bounty, it seems only if caught |
+| A dead-body random event (`WIDeadBody01`) | 100 bounty, or jail. What starts it is not known |
+| Someone objecting to a dropped item | 10 bounty, depending on the answer |
+
+The crime oath covers all of these with one rule and names none of them.
 
 ## Decisions
 
