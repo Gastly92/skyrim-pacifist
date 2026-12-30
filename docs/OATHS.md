@@ -265,12 +265,27 @@ possible oaths. **Ideas, not agreed designs. Do not build from this.**
 Order: no combat is next (maintainer, 2026-12-30), then plain speech and clean
 body.
 
-Being discussed (2026-12-30): **one oath for all the remaining counters** instead
-of three. It would watch fifteen: the five of no combat, Persuasions, Bribes and
-Intimidations, and all seven of clean body. The maintainer wants Diseases
-Contracted in it. The Companions' story could then not be finished under it.
-Proposed name, not agreed: "Oath to Leave No Mark".
+**The rule for every later oath (maintainer, 2026-12-30): the mod must not force
+the player to avoid a questline.** The life and crime oaths let nearly every
+quest be finished; the known exceptions are planned work.
 
+Being discussed: two more oaths, not one. The maintainer has not agreed the
+split or any name yet.
+
+- What you do to others: the five of no combat, Persuasions, Bribes and
+  Intimidations.
+- What gets into your blood: Diseases Contracted, which the maintainer wants
+  tracked, and the werewolf and vampire counters.
+- Open: the Companions' story makes the player a werewolf, and Harkon's side of
+  Dawnguard makes them a vampire. Breaking on that would go against the rule.
+- Not known: whether becoming a werewolf or catching vampirism raises Diseases
+  Contracted. The maintainer thinks both do. To be tested.
+- Joining the Companions swaps the reminder to speak with their leader for "Talk
+  to the Companions leaders for work", which returns even after their last quest
+  (read in `CompanionsHousekeepingScript`). Lines that give the first reminder:
+  Adrianne "What can you tell me about Whiterun?", Jon Battle-Born "Any place I
+  can find work?", Eorlund "Who are the Companions?", Njada and Torvar "Who's in
+  charge around here?".
 - Vampire Transformations is not tracked. Dawnguard's script raises it, but
   `ModPCMiscStat "Vampire Transformations" 1` showed nothing in the journal
   (maintainer, 2026-12-30). Days as a Vampire should catch a Vampire Lord.
