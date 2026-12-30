@@ -265,6 +265,12 @@ possible oaths. **Ideas, not agreed designs. Do not build from this.**
 Order: no combat is next (maintainer, 2026-12-30), then plain speech and clean
 body.
 
+Being discussed (2026-12-30): **one oath for all the remaining counters** instead
+of three. It would watch fifteen: the five of no combat, Persuasions, Bribes and
+Intimidations, and all seven of clean body. The maintainer wants Diseases
+Contracted in it. The Companions' story could then not be finished under it.
+Proposed name, not agreed: "Oath to Leave No Mark".
+
 Notes for **no combat** (in design, nothing built):
 
 - Decided: its boon is a power that makes an opponent yield without a blow.
