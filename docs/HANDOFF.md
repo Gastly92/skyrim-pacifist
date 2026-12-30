@@ -5,54 +5,32 @@ written anywhere else. Updated 2026-12-29.
 
 ## State
 
-- **Milestone 2, the oath controller, is merged** (pull request #5). In
-  the game it is the *Oath to Take No Life*. Behaviour, limits and
-  decisions: [CONTROLLER.md](CONTROLLER.md). What was tested, on which
-  commit, and what was not: [CONTROLLER-TEST.md](CONTROLLER-TEST.md).
-- The last compiled controller **on main** is commit `ffc807c`; nothing
-  later on main changed a script. That is not what is installed on the
-  PC: see "State left by the experiment sessions" below.
-- `Data/PacifistMode.esp` in the repository is the plugin from the
-  maintainer's PC. The compiled `.pex` files are deliberately not in the
-  repository; the maintainer keeps them on the PC.
-- The older v1 rules in [PLAN.md](PLAN.md) are partly superseded; the note
-  at the top of that section says how.
+- **The life oath and Oathkeeper's Mercy are merged** (pull requests #5 and #11),
+  as is the quest audit (#12). Last tested controller: `be5bb1c`.
+- **The crime oath, and the life oath rebuilt on a shared base, are on the branch
+  `feature/crime-oath`.** Nothing on it has been run in the game. How it works,
+  every decision, installation and the checklist: [OATHS.md](OATHS.md).
+- `Data/PacifistMode.esp` on that branch was extended by a script, not in the
+  Creation Kit.
+- The compiled `.pex` files are deliberately not in the repository.
 
 ## Next step
 
-**Milestone 3: Oathkeeper's Mercy.** While the oath holds, the player has
-a power that finishes a hostile enemy who is down and protected; the mod
-takes back what that one kill adds to the counters. Decisions P13 to P15 in
-[PROTECTED.md](PROTECTED.md) set this direction. P7 (accept
-alias-protected enemies as a limit) was rejected, its experiment was run
-as P10, and P1 to P6 are superseded. The feature is built and works on a
-quest-protected wolf and on Alduin; behaviour, Creation Kit steps,
-checklist and results are in [MERCY.md](MERCY.md). Next actions: the
-open review findings are answered (P17 is decided: accepted), then the pull
-request is reviewed and merged. After that, a first use on a person,
-Hendraheim's warrior being the case the maintainer cares about, watching
-Murders and bounty. Also open: P16, the order of the translation work.
+Install the branch on the PC and run the checklist in OATHS.md, **C1 first**: the
+crime oath's boon depends on Trespasses going back to 0.
 
-The experiment's script is on the branch `experiment/bleedout-finish`
-(`3bb0068`, `b38badc`, `19baa9b`), with the later alias-protection test
-script beside it. These are test builds and are not to be merged.
+After that, none started:
 
-This replaces the Alduin-only patch that earlier documents name as the
-next milestone. Alduin is now the first test case of the general rule, not
-a patch of his own. The edited `MQ305` fragment from the experiment is not
-to be shipped.
+- Later oaths: see "Later oaths" in OATHS.md.
+- Miraak, then Harkon and his court: the only agreed special cases. See
+  [QUEST-AUDIT.md](QUEST-AUDIT.md).
+- Mercy on a person, Hendraheim's warrior being the case the maintainer cares
+  about, watching Murders and bounty (C9 in the checklist).
+- Xbox build and packaging. It must decide whether to blank the Windows user and
+  computer names that the compiler writes into each `.pex`.
 
-Other work, none started and none agreed in detail:
-
-- Remaining controller tests: the "Unverified" list in the checklist.
-  Scripted-scene items J1 and J2 are wanted before any public release.
-- The blessing for oath holders: an idea only, recorded in the plan. Do
-  not build it without a design from the maintainer.
-- Optional crime and weapon rules. The maintainer has since raised the
-  idea of making these separate oaths, each with its own blessing: see
-  "Undecided: more oaths" in the [plan](PLAN.md). An idea only.
-- Xbox build and packaging. It must decide whether to blank the Windows
-  user and computer names that the compiler writes into each `.pex`.
+The branch `experiment/bleedout-finish` holds test builds and is not to be
+merged.
 
 ## Open questions for the maintainer
 

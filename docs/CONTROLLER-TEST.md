@@ -1,5 +1,9 @@
 # Pacifist Mode controller: test checklist
 
+> **Superseded (2026-12-30).** Use the checklist in
+> [OATHS.md](OATHS.md#test-checklist). This one describes the first version of
+> the life oath; its results are kept as the record.
+
 Run this on the PC after the [Creation Kit setup](CONTROLLER.md#creation-kit-setup).
 Part of it has been run: see [Results so far](#results-so-far-2026-12-26),
 which also says which source revision each result belongs to. Tick boxes
@@ -267,6 +271,14 @@ again. Either answer did nothing and the reload went ahead. Cause: the
 real-time gap check read the pause as a possible load. Harmless, but
 confusing. The script now does not ask while the player is dead. The
 maintainer recompiled and reported it working correctly the same day.
+
+Third session (2026-12-29), controller `be5bb1c`, a new game:
+
+| Item | Result |
+| --- | --- |
+| The power is present on a new character | Passed. The menu cannot be opened while the character is bound; the power is listed once their hands are cut free |
+| Six counters at zero; swearing gives the clean-hands text and adds mercy | Passed. Log: "oath sworn", all six at 0 |
+| The rest of the escape from Helgen | Not run, by choice |
 
 ### Which source revision each result belongs to
 

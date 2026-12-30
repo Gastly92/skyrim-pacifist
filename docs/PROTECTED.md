@@ -172,7 +172,8 @@ The scan script and its full output are on the maintainer's PC in
   (a) Accept these as documented, theoretical limits; (b) do not accept
   them, which means giving up taking the count back, and with it the
   power. Recommendation: (a). Blocks: merging the power.
-- [ ] **P16. Translation support for the mod's text.** Decided by the
+- [x] **P16. Translation support for the mod's text.** (Done 2026-12-30: all
+  player-facing text is in Message records, see [OATHS.md](OATHS.md).) Decided by the
   maintainer on 2026-12-28: the mod should definitely support
   translation. That means player-facing text lives in Message records
   in the plugin, not in strings built in script. Still to agree is the

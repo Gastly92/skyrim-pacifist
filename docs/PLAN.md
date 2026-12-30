@@ -14,8 +14,11 @@ the first comes before the second.
    Dawnguard and Dragonborn) above all. The mod must offer a way to finish
    them that keeps the first goal.
 
-Which oaths and boons there will be is still open: see "Undecided: more
-oaths" below.
+The oaths themselves, and everything decided about them, are in
+[OATHS.md](OATHS.md). Roadmap set by the maintainer on 2026-12-29: the
+new-game check (done), the life oath's boon (mercy, done), the crime oath
+(built 2026-12-30, untested), then more oaths from the character log. The
+Harkon and Miraak checks come later.
 
 ## Goal of v1
 
@@ -65,6 +68,10 @@ SKSE-extended source folder.
 
 ## v1: Pacifist Mode rules
 
+> **Changed again on 2026-12-29.** A zero record is required after all, and
+> breaking an oath means death: see [OATHS.md](OATHS.md). The note below and the
+> bullets under it are kept as history.
+>
 > **Superseded in part (2026-12-26, maintainer's decision).** The
 > controller is an oath, not a zero-kill-only mode with a permanent Failed
 > state. It can be sworn on any save, with or without earlier kills, and
@@ -115,7 +122,8 @@ SKSE-extended source folder.
   bounty changes as an extra signal, not as the sole definition of crime.
   Verify witnessed vs. unwitnessed cases, as well as bounty payment, arrest
   and scripted/quest-driven bounties. A crime Skyrim does not record is out
-  of scope. Allow lockpicking by default: Locks Picked counts lawful picks
+  of scope. (Overruled 2026-12-29: Locks Picked breaks the crime oath; the
+  Tower Stone is the way through locks.) Allow lockpicking by default: Locks Picked counts lawful picks
   too. A strict no-lockpicking rule may watch that counter; allowing lockpicking
   does not exempt independent trespass, theft, or bounty changes.
 - **Weapons:** Separate attacks from equipping, and decide whether unarmed
@@ -235,6 +243,9 @@ SKSE-extended source folder.
 
 ## Undecided: a blessing for oath holders
 
+> **Settled 2026-12-29** for the life oath: its boon is Oathkeeper's Mercy, with
+> no tiers. Faster skill growth stays an idea only.
+
 An idea to settle later, not part of the controller PR. Nothing is built.
 
 - While the oath holds, the mod could grant a power, ability or item. A
@@ -257,6 +268,11 @@ An idea to settle later, not part of the controller PR. Nothing is built.
   zero-kill campaign.
 
 ## Undecided: more oaths, each with its own blessing
+
+> **Mostly settled 2026-12-29**, see [OATHS.md](OATHS.md): oaths are independent
+> (O2), breaking any of them means death (O3), and each has its own power (O5).
+> The crime oath's boon is taking back trespass and false accusation, not gold.
+> O1 has candidates there. O4 stays open for later oaths.
 
 The maintainer's idea (2026-12-27), recorded to settle later. Nothing is
 built and nothing here is agreed beyond the idea itself. It is not
@@ -296,14 +312,14 @@ built:
 Open questions for the maintainer:
 
 - [ ] **O1.** Which oaths, beyond no kills and no crime?
-- [ ] **O2.** Are oaths independent (hold any combination, break one and
+- [x] **O2.** Are oaths independent (hold any combination, break one and
   keep the others), or tiers of one vow?
-- [ ] **O3.** What happens when a different oath is broken: the same
+- [x] **O3.** What happens when a different oath is broken: the same
   choice between death and forsaking, or something milder for a lesser
   oath?
 - [ ] **O4.** What each oath's blessing is, and whether holding several
   oaths gives more than the sum.
-- [ ] **O5.** One power with a menu of oaths, or one power per oath?
+- [x] **O5.** One power with a menu of oaths, or one power per oath?
 
 Notes for whoever designs it:
 
