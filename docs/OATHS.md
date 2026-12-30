@@ -261,15 +261,31 @@ possible oaths. **Ideas, not agreed designs. Do not build from this.**
 | No combat | Brawls Won, Critical Strikes, Sneak Attacks, Backstabs, Weapons Disarmed, perhaps Poisons Used | See below |
 | Simple living | Hours Slept, Hours Waiting, Food Eaten, Books Read, Skill Books Read, Training Sessions, Horses Owned | Depends on the character: Survival Mode needs sleep and food; skill books and training are how a no-crime character reaches 100 Pickpocket; some keep the unicorn |
 
-Proposed order: plain speech, clean body, no combat.
+Order: no combat is next (maintainer, 2026-12-30), then plain speech and clean
+body.
 
-Notes for **no combat**:
+Notes for **no combat** (in design, nothing built):
 
-- Idea for its boon, liked by the maintainer but not settled: a power that makes
-  an opponent yield without a blow. Ordinary brawls run through one script
-  (`DGIntimidateQuest`): the opponent's kneeling wins it, winning raises Brawls
-  Won, losing only ends it. A Companions job requires winning a brawl, which is
+- Decided: its boon is a power that makes an opponent yield without a blow.
+- Decided: winning a brawl that way still raises Brawls Won, so the mod may take
+  back that one mark, as mercy does with its own kill. Never a brawl won with
+  fists, and never one from before the oath. AGENTS.md gets this exception in
+  the change that builds it.
+- Planned unless the maintainer objects: it breaks on counters only, not on
+  every blow; ordinary blows are not in the journal. Poisons Used is left out.
+- Not settled: whether the power works only in an agreed brawl, or on any
+  opponent.
+- Read in the game's scripts, not tried. Brawls run through one quest,
+  `DGIntimidateQuest`, which knows the opponent, so no list of people is needed.
+  The opponent's kneeling (bleedout) moves it to the win. Brawls Won rises in a
+  later step, so the mod must wait for the mark instead of judging it.
+- Any magic effect the player puts on the opponent counts as cheating and ends
+  the brawl. The power must act through a script, not as a spell on them.
+- Losing a brawl only ends it. A Companions job requires winning one, which is
   why the maintainer has never finished that line.
+- Test it with a brawl. Vilkas's trial is a separate quest whose scripts never
+  touch Brawls Won; the maintainer remembers the same. It passes after three
+  hits, or when he kneels. It is still the C7 check for Assaults.
 - Nettlebane must be used on the roots around the Eldergleam. The maintainer has
   found no way past them without it.
 - Unrelenting Force can raise Weapons Disarmed.
