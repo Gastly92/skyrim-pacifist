@@ -274,10 +274,18 @@ split or any name yet.
 
 - What you do to others: the five of no combat, Persuasions, Bribes and
   Intimidations.
-- What gets into your blood: Diseases Contracted, which the maintainer wants
-  tracked, and the werewolf and vampire counters.
-- Open: the Companions' story makes the player a werewolf, and Harkon's side of
-  Dawnguard makes them a vampire. Breaking on that would go against the rule.
+- **Purity** (the maintainer's word, not yet a name): Diseases Contracted, Days as
+  a Vampire, Necks Bitten, Vampirism Cures and Mauls break it. Vampirism is a
+  choice, or carelessness; Dawnguard can be finished without it.
+- The Companions' ritual forces the werewolf form, and nothing else found gives
+  it. Direction agreed in principle, subject to the tests: the **first** Werewolf
+  Transformation is taken back once and remembered in the save, for good; any
+  later one breaks the oath. Days as a Werewolf is taken back, because the cure
+  comes only at the end of that story and a limit would be a trap.
+- To test before building: the ritual raises Werewolf Transformations by exactly
+  one; a script can lower both werewolf counters; which diseases count. If the
+  first two fail, do not watch those two counters at all.
+- Known risk: Hircine's cursed ring can change a werewolf at random.
 - Not known: whether becoming a werewolf or catching vampirism raises Diseases
   Contracted. The maintainer thinks both do. To be tested.
 - Joining the Companions swaps the reminder to speak with their leader for "Talk
