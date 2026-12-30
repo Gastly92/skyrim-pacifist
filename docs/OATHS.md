@@ -271,10 +271,16 @@ Notes for **no combat** (in design, nothing built):
   back that one mark, as mercy does with its own kill. Never a brawl won with
   fists, and never one from before the oath. AGENTS.md gets this exception in
   the change that builds it.
-- Planned unless the maintainer objects: it breaks on counters only, not on
-  every blow; ordinary blows are not in the journal. Poisons Used is left out.
-- Not settled: whether the power works only in an agreed brawl, or on any
-  opponent.
+- Decided: the power works only in an agreed brawl.
+- Planned unless the maintainer objects: Poisons Used is left out.
+- Favorite Weapon is on the same journal page. It is a name, so a script cannot
+  read it. From the maintainer's play: it fills in when a weapon connects, not
+  when it is drawn or swung. For most weapons that takes a living creature;
+  Nettlebane on the Eldergleam's roots also does it. Staffs: not known.
+- Proposed, not agreed: also break when the player's weapon hits a living
+  creature, noticed through a perk that reacts to weapon hits. Not tried. Fists
+  would not count. Nettlebane on the roots would not break the oath, but would
+  still fill in the line, and no way to empty it is known.
 - Read in the game's scripts, not tried. Brawls run through one quest,
   `DGIntimidateQuest`, which knows the opponent, so no list of people is needed.
   The opponent's kneeling (bleedout) moves it to the win. Brawls Won rises in a
@@ -289,7 +295,6 @@ Notes for **no combat** (in design, nothing built):
 - Nettlebane must be used on the roots around the Eldergleam. The maintainer has
   found no way past them without it.
 - Unrelenting Force can raise Weapons Disarmed.
-- Favorite Weapon is a name, not a number.
 
 ## Considered and turned down
 
