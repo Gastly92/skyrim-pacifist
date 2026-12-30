@@ -8,9 +8,8 @@ written anywhere else. Updated 2026-12-29.
 - **The life oath and Oathkeeper's Mercy are merged** (pull requests #5 and #11),
   as is the quest audit (#12). Last tested controller: `be5bb1c`.
 - **The crime oath, and the life oath rebuilt on a shared base, are on the branch
-  `feature/crime-oath`.** Checks O2, C1 and C2 passed in the game on `5f83070`.
-  After that the life oath's records and script were renamed and the crime oath's
-  take-back was changed; that build has not been run. How it works, every decision, installation and the
+  `feature/crime-oath`.** Most of the checklist passed in the game on `eea19e8`,
+  2026-12-30. Still open: L3, C6, C7, C10 and B6. How it works, every decision, installation and the
   checklist: [OATHS.md](OATHS.md).
 - `Data/PacifistMode.esp` on that branch was extended by a script, not in the
   Creation Kit.
@@ -18,16 +17,15 @@ written anywhere else. Updated 2026-12-29.
 
 ## Next step
 
-Compile the current build on the PC, repeat C1 and C2, then run the rest of the
-checklist in OATHS.md.
+Run the open checks in OATHS.md. `eea19e8` is installed and compiled on the PC.
 
 After that, none started:
 
 - Later oaths: see "Later oaths" in OATHS.md.
 - Miraak, then Harkon and his court: the only agreed special cases. See
   [QUEST-AUDIT.md](QUEST-AUDIT.md).
-- Mercy on a person, Hendraheim's warrior being the case the maintainer cares
-  about, watching Murders and bounty (C9 in the checklist).
+- Mercy on an ordinary living person, Hendraheim's warrior being the case the
+  maintainer cares about. C9 passed on a vampire, which counts as a person.
 - Xbox build and packaging. It must decide whether to blank the Windows user and
   computer names that the compiler writes into each `.pex`.
 

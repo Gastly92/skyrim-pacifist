@@ -88,7 +88,12 @@ counters, the box names the first in the order above.
   each judges on its own and the first death ends it, so the second box may
   never show. A loaded save is kept from killing by a half-second wait that lets
   the load be noticed first. That is a margin, not a guarantee; B4 to B6 test
-  both.
+  both. Forsaking the crime oath waits for a take-back in progress, but for no
+  more than about fifteen seconds. If one were stuck for good, the oath would
+  still end, and a trespass, bounty or jail mark could stay on the record. No
+  record is expected to go below 0 that way: a take-back stops when the oath ends, and an
+  old one is given up if the oath is sworn again. This has not been provoked or
+  tested.
 - **All player-facing text is in the plugin**, as Message records, so it can be
   translated. This settles P16 in [PROTECTED.md](PROTECTED.md).
 
@@ -99,7 +104,7 @@ mod was installed at `be5bb1c`, no oath sworn.
 
 | Finding | Evidence |
 | --- | --- |
-| Total Lifetime Bounty, Largest Bounty and Times Jailed can be lowered to 0 while a 3,000 bounty is owed, and stay there | Console `ModPCMiscStat`, screenshots 64 and 65. The mod uses `Game.IncrementStat`; for the two bounty records see C2, for Times Jailed it is not tested |
+| Total Lifetime Bounty, Largest Bounty and Times Jailed can be lowered to 0 while a 3,000 bounty is owed, and stay there | Console `ModPCMiscStat`, screenshots 64 and 65. The mod uses `Game.IncrementStat`; for that see C2 and C5 |
 | The Reach bounty clears by itself at the end of the mine; the lowered counters did not return or go below 0; Days Jailed, Fines Paid and Jail Escapes stayed 0 | Screenshot 66 |
 | Cidhna Mine can be finished without a credited kill: say "Madanach says hello" to Grisvar, and another prisoner killed him. People Killed, Assaults and Murders were 0 afterwards | Maintainer's report, one run |
 | Duach gives the skooma on a successful Persuade without raising Persuasions. Skooma to Borkul raises no Bribes | Screenshot 62; maintainer's report |
@@ -109,8 +114,8 @@ mod was installed at `be5bb1c`, no oath sworn.
 | Those four can then be lowered to 0 | Console `ModPCMiscStat`; maintainer's report |
 
 The mod's own script lowers Trespasses, Total Lifetime Bounty, Largest Bounty and
-Fines Paid too: C1 and C2 below, on `5f83070`. The jail counters have not been
-tried from the script yet.
+Fines Paid too: C1 and C2 below. Times Jailed as well: C5. Days Jailed and Jail
+Escapes have not come up yet.
 
 ## Installing the test build
 
@@ -136,27 +141,39 @@ character has every counter of that oath at 0.
 Results so far are the maintainer's, 2026-12-30, on `5f83070`, compiled on their
 PC, with a new character made by `coc Riverwood` from the main menu. After that
 the life oath's records and script were renamed, and the crime oath's
-take-back was guarded against running twice, so **repeat C1 and C2 on the newer
-build**.
+take-back was guarded against running twice: `eea19e8`, also compiled on their PC.
+O1, O3 to O5, L1, L2, L4, L5, C1 to C5, C8, C9, C11 and
+B1 to B5 passed on `eea19e8`. Later commits on this branch changed only documents.
+
+Characters made that way all share one character ID, and the game's Load list did
+not show their new saves although the files were written. Use the console
+instead: `save oathtest`, `load oathtest`.
 
 ### O. Both oaths
 
-- [ ] O1. A new character has two powers: *Oath to Take No Life* and *Oath to
+- [x] O1. A new character has two powers: *Oath to Take No Life* and *Oath to
       Commit No Crime*. Nothing from the mod is in the journal.
 - [x] O2. Each offers its own oath, with no numbers in the box. **Not now**
       closes it. *Screenshots 71 and 72.*
-- [ ] O3. Swear both. Mercy appears with the life oath.
-- [ ] O4. Forsake one: the other still holds. Swear it again: allowed.
-- [ ] O5. Save, load: both still hold, and no box appears.
+- [x] O3. Swear both. Mercy appears with the life oath. *Maintainer's report.*
+- [x] O4. Forsake one: the other still holds. Swear it again: allowed. *Crime
+      oath forsaken: Mercy stayed. Life oath forsaken: Mercy went, and came back
+      on swearing again. Maintainer's report and the log.*
+- [x] O5. Save, load: both still hold, and no box appears. *Named save.*
 
 ### L. Life oath
 
-- [ ] L1. Kill an animal under the oath: one box naming an animal, one button,
-      then death. The game reloads.
-- [ ] L2. Pluck a butterfly's wings under the oath: judged, "plucked the wings".
+- [x] L1. Kill an animal under the oath: one box naming an animal, one button,
+      then death. The game reloads. *A chicken in
+      Riverwood. Screenshot 94 and the log. It also raised Assaults, so the crime
+      oath broke a second later: a village's animals count as its people.*
+- [x] L2. Pluck a butterfly's wings under the oath: judged, "plucked the wings".
+      *Screenshot 95 and the log.*
 - [ ] L3. Trap a soul in something another actor kills: judged, "trapped a soul".
-- [ ] L4. Without the oath, kill an animal, then use the power: refused in words.
-- [ ] L5. Mercy still works on a downed protected enemy, and the oath holds.
+- [x] L4. Without the oath, kill an animal, then use the power: refused in words.
+      *Maintainer's report.*
+- [x] L5. Mercy still works on a downed protected enemy, and the oath holds.
+      *See C9.*
 
 ### C. Crime oath
 
@@ -167,36 +184,60 @@ build**.
 - [x] C2. Stay until a bounty comes, then pay the guard. Afterwards the whole
       Crime page reads 0 and the oath holds. *5 gold paid. Screenshots 74 and
       75, the log, and the maintainer's report of a clean Crime page. The corner
-      note showed three times: trespass, bounty, fine.*
-- [ ] C3. Steal something unseen: judged, "taken what was not yours", then death.
-- [ ] C4. The same for a picked lock, a picked pocket and hitting a townsperson.
-- [ ] C5. Swear, then `setstage MS02 0`. In the mine the jail and bounty records
+      note showed three times: trespass, bounty, fine. Repeated on `eea19e8`:
+      screenshots 76 to 80 and the log.*
+- [x] C3. Steal something unseen: judged, "taken what was not yours", then death.
+      *Bread in the Riverwood inn. Screenshots 81 and 82; the log names Items
+      Stolen. After loading the save from before it, the log shows no judgement.*
+- [x] C4. The same for a picked lock, a picked pocket and hitting a townsperson.
+      *Townsperson: screenshot 93 and the log. Lock and pocket: maintainer's
+      report and the log (Locks Picked, Pockets Picked).*
+- [x] C5. Swear, then `setstage MS02 0`. In the mine the jail and bounty records
       go back to 0 and the oath holds. The Reach bounty stays until the end of
-      the quest.
+      the quest. *Times Jailed 1 and both bounty records of 3,000 taken back;
+      still 0 more than two minutes later. Screenshots 85 to 89 and the log. The
+      quest was not finished on this build.*
 - [ ] C6. Win a fist fight someone agreed to: the oath holds.
 - [ ] C7. Spar with Vilkas when joining the Companions. Record whether Assaults
       rises.
-- [ ] C8. With a bounty owed and no oath, use the power: refused in words.
-- [ ] C9. Holding **both** oaths, use mercy on a downed protected **person**.
-      Record Murders, Assaults and any bounty.
+- [x] C8. With a bounty owed and no oath, use the power: refused in words.
+      *Screenshot 91.*
+- [x] C9. Holding **both** oaths, use mercy on a downed protected **person**.
+      Record Murders, Assaults and any bounty. *A spawned vampire (`00107a9f`),
+      which counts as a person, protected by the test rig and downed by
+      villagers. People and Undead rose by 1 and were taken back. Twelve seconds
+      later the six kill counters, Murders, Assaults and Total Lifetime Bounty
+      were all as before, and nothing was judged (log). The rig picks only an
+      enemy that is attacking the player, so spawn it outside the village. An
+      ordinary living person is still untested.*
 - [ ] C10. Trespass, save as soon as the corner note appears or just before,
       and load that save a few times. Every record ends at 0, none below 0.
-- [ ] C11. Trespass and forsake the oath at once. Trespasses reads 0 afterwards.
+- [x] C11. Trespass and forsake the oath at once. Trespasses reads 0 afterwards.
+      *Maintainer's report. In the log the ordinary check took it back three
+      seconds before the oath was forsaken, so forsaking **during** a take-back
+      was not hit.*
 
 ### B. A broken oath and saves
 
-- [ ] B1. Quicksave the moment a killing blow lands, before the box. Load that
+- [x] B1. Quicksave the moment a killing blow lands, before the box. Load that
       save: a quiet "lies broken" box, and the character lives. If it is too
-      quick to hit, write "not reproduced".
-- [ ] B2. From that save the power says the oath lies broken and does not offer
-      it.
-- [ ] B3. `setessential 7 1`, then break an oath: after the button, a box says
+      quick to hit, write "not reproduced". *Done with a theft: open the console
+      the instant the item is taken and `save oathbroken`. The save was made
+      before the mod had seen the theft; loading it, the log says "broken, Items
+      Stolen, on load TRUE", with the quiet box (screenshot 96) and no death.*
+- [x] B2. From that save the power says the oath lies broken and does not offer
+      it. *Maintainer's report.*
+- [x] B3. `setessential 7 1`, then break an oath: after the button, a box says
       the Divines cannot claim you but the oath is broken. `setessential 7 0`:
-      nothing more happens.
-- [ ] B4. Holding **both** oaths, kill a townsperson: at least one box, one
-      death. Record whether the second box showed.
-- [ ] B5. Load the save from before B4 several times without repeating the deed:
-      both oaths hold and nothing kills.
+      nothing more happens. *Maintainer's report. The log has the oath broken by
+      Assaults and no death.*
+- [x] B4. Holding **both** oaths, kill a townsperson: at least one box, one
+      death. Record whether the second box showed. *A Markarth guard, one hit. One
+      box, the life oath's. The log has the crime oath broken by Murders a second
+      after the death, so its box never showed. Screenshots 83 and 84.*
+- [x] B5. Load the save from before B4 several times without repeating the deed:
+      both oaths hold and nothing kills. *The same named save was used for C3 and
+      B4; the log shows no judgement after any load of it.*
 - [ ] B6. Save while a judgement is being carried out, if it can be hit, and
       load it several times: never a death, only the quiet box.
 
