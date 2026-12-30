@@ -271,6 +271,13 @@ Intimidations, and all seven of clean body. The maintainer wants Diseases
 Contracted in it. The Companions' story could then not be finished under it.
 Proposed name, not agreed: "Oath to Leave No Mark".
 
+- Vampire Transformations is not tracked. Dawnguard's script raises it, but
+  `ModPCMiscStat "Vampire Transformations" 1` showed nothing in the journal
+  (maintainer, 2026-12-30). Days as a Vampire should catch a Vampire Lord.
+- In Skyrim.esm, 78 of 87 different persuade lines can raise Persuasions, 44 of
+  54 intimidate lines Intimidations, and 34 of 41 bribe lines Bribes. The
+  skooma line in Cidhna Mine does not. The DLCs were not counted.
+
 Notes for **no combat** (in design, nothing built):
 
 - Decided: its boon is a power that makes an opponent yield without a blow.
