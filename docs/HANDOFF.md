@@ -5,13 +5,13 @@ written anywhere else. Updated 2026-12-29.
 
 ## State
 
-- **The life oath and Oathkeeper's Mercy are merged** (pull requests #5 and #11),
-  as is the quest audit (#12). Last tested controller: `be5bb1c`.
-- **The crime oath, and the life oath rebuilt on a shared base, are on the branch
-  `feature/crime-oath`.** Most of the checklist passed in the game on `eea19e8`,
-  2026-12-30. Still open: L3, C6, C7, C10 and B6. How it works, every decision, installation and the
-  checklist: [OATHS.md](OATHS.md).
-- `Data/PacifistMode.esp` on that branch was extended by a script, not in the
+- **Both oaths are merged:** the life oath with Oathkeeper's Mercy (pull requests
+  #5 and #11), and the crime oath with the shared base (#13). The quest audit is
+  merged too (#12).
+- **Tested build: `eea19e8`**, 2026-12-30. The scripts and plugin on `main` are the
+  same. Checks still open: C7, C10 and B6. How it works, every decision,
+  installation and the checklist: [OATHS.md](OATHS.md).
+- `Data/PacifistMode.esp` was extended by a script, not in the
   Creation Kit.
 - The compiled `.pex` files are deliberately not in the repository.
 

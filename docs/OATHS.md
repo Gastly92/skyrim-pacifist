@@ -94,6 +94,10 @@ counters, the box names the first in the order above.
   record is expected to go below 0 that way: a take-back stops when the oath ends, and an
   old one is given up if the oath is sworn again. This has not been provoked or
   tested.
+- **A leftover box is harmless.** Loading another save from the console while a
+  judgement box is open leaves the box on screen. Pressing its button there did
+  nothing: the player lived and the oath held (maintainer, `eea19e8`,
+  screenshot 98).
 - **All player-facing text is in the plugin**, as Message records, so it can be
   translated. This settles P16 in [PROTECTED.md](PROTECTED.md).
 
@@ -142,7 +146,7 @@ Results so far are the maintainer's, 2026-12-30, on `5f83070`, compiled on their
 PC, with a new character made by `coc Riverwood` from the main menu. After that
 the life oath's records and script were renamed, and the crime oath's
 take-back was guarded against running twice: `eea19e8`, also compiled on their PC.
-O1, O3 to O5, L1, L2, L4, L5, C1 to C5, C8, C9, C11 and
+O1, O3 to O5, L1 to L5, C1 to C6, C8, C9, C11 and
 B1 to B5 passed on `eea19e8`. Later commits on this branch changed only documents.
 
 Characters made that way all share one character ID, and the game's Load list did
@@ -169,7 +173,9 @@ instead: `save oathtest`, `load oathtest`.
       oath broke a second later: a village's animals count as its people.*
 - [x] L2. Pluck a butterfly's wings under the oath: judged, "plucked the wings".
       *Screenshot 95 and the log.*
-- [ ] L3. Trap a soul in something another actor kills: judged, "trapped a soul".
+- [x] L3. Trap a soul in something another actor kills: judged, "trapped a soul".
+      *A wolf killed by villagers. Screenshot 97; the log names Souls Trapped, not
+      Animals Killed, so the kill was not counted as the player's.*
 - [x] L4. Without the oath, kill an animal, then use the power: refused in words.
       *Maintainer's report.*
 - [x] L5. Mercy still works on a downed protected enemy, and the oath holds.
@@ -197,7 +203,9 @@ instead: `save oathtest`, `load oathtest`.
       the quest. *Times Jailed 1 and both bounty records of 3,000 taken back;
       still 0 more than two minutes later. Screenshots 85 to 89 and the log. The
       quest was not finished on this build.*
-- [ ] C6. Win a fist fight someone agreed to: the oath holds.
+- [x] C6. Win a fist fight someone agreed to: the oath holds. *Assaults 0, Brawls
+      Won 1 (maintainer's report); no judgement in the log. After `coc` straight
+      into an inn, Uthgerd did not offer her bet.*
 - [ ] C7. Spar with Vilkas when joining the Companions. Record whether Assaults
       rises.
 - [x] C8. With a bounty owed and no oath, use the power: refused in words.
