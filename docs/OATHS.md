@@ -269,11 +269,14 @@ body.
 the player to avoid a questline.** The life and crime oaths let nearly every
 quest be finished; the known exceptions are planned work.
 
-Being discussed: two more oaths, not one. The maintainer has not agreed the
-split or any name yet.
+**Five oaths in all** (maintainer, 2026-12-30): the two built ones and three more.
+They echo the Dark Brotherhood's Five Tenets, which forbid theft and murder only
+among themselves. The mod's text does not mention the Brotherhood.
 
-- What you do to others: the five of no combat, Persuasions, Bribes and
-  Intimidations.
+- **Oath to Bend No Will** (name agreed): Persuasions, Bribes and Intimidations
+  break it. On its own, because a speech check is nearly always a shortcut
+  rather than the only way.
+- **Fighting** (no name yet): the five of no combat, with the yield power.
 - **Purity** (the maintainer's word, not yet a name): Diseases Contracted, Days as
   a Vampire, Necks Bitten, Vampirism Cures and Mauls break it. Vampirism is a
   choice, or carelessness; Dawnguard can be finished without it.
