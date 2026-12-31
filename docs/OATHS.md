@@ -10,8 +10,8 @@ the first version of the life oath and is kept as the record of it;
 | Item | State |
 | --- | --- |
 | Life and crime oaths | On `main`. Compiled and mostly tested by the maintainer on `eea19e8`; see the checklist. |
-| Oath to Relish No Victory, and Bunnies Slaughtered in the life oath | Written 2026-12-30. Claude ran the game's own compiler on all scripts into a scratch folder: 8 of 8, no errors or warnings. **Not yet compiled or run by the maintainer.** |
-| [`Data/PacifistMode.esp`](../Data/PacifistMode.esp) | The records for those two were added **by a script, not in the Creation Kit**. Read back: apart from them, only the life oath's list of judgements changed. **Not yet opened in the Creation Kit or the game.** |
+| Oath to Relish No Victory, and Bunnies Slaughtered in the life oath | Compiled by the maintainer and tested in the game on `59f704c`, 2026-12-31: section V of the checklist. Later commits changed only texts in the plugin and one comment in a script. |
+| [`Data/PacifistMode.esp`](../Data/PacifistMode.esp) | The records for those two were added **by a script, not in the Creation Kit**. The version on `59f704c` loaded in the Creation Kit with no warning naming the mod. The texts changed after that; the version on `aeadb15` runs in the game. |
 | Xbox | Not built, not tested. |
 
 ## The maintainer's rules for every oath
@@ -194,8 +194,14 @@ instead: `save oathtest`, `load oathtest`.
 ### V. Oath to Relish No Victory, and the rabbit
 
 Results are the maintainer's, 2026-12-31, on `59f704c`, compiled on their PC, with
-a new character. Two later commits changed only texts in the plugin. The other
-sections were passed on `eea19e8`; of those, repeat L1, L5 and C1 on this build.
+a new character. Later commits changed only texts in the plugin. The other sections
+were passed on `eea19e8`. Repeated on this build:
+
+- L1: V9 below.
+- L5: mercy on a spawned wolf that the test rig protected and villagers downed. It
+  died, Animals Killed was taken back, nothing was judged (report and log).
+- C1: only by raising Trespasses with `ModPCMiscStat`. The corner note came and it
+  went back to 0. The crime oath's script has not changed since `eea19e8`.
 
 A quick brawl: `setstage TG01 20`, then `coc RiftenBeeAndBarb` and talk to
 Keerava about her debt. Uthgerd did not offer one when tried.

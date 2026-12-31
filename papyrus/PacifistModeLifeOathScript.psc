@@ -68,7 +68,7 @@ String Function DeedStat(Int aiIndex)
 		Return "Wings Plucked"
 	EndIf
 	; Usually rises together with Animals Killed, which is then the one named.
-	; Watched in case it can rise alone, as when a rabbit is trampled.
+	; Watched in case it can ever rise alone.
 	Return "Bunnies Slaughtered"
 EndFunction
 
