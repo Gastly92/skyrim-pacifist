@@ -217,8 +217,10 @@ Keerava about her debt. Uthgerd did not offer one when tried.
       Brawls Won, struck down.*
 - [ ] V6. A sneak attack, a backstab, a critical strike and a disarming: each
       judged. Note which counters each one raised. *So far each counter was raised
-      with `ModPCMiscStat`: all four boxes named the right deed. The real deeds
-      are still open.*
+      with `ModPCMiscStat`: all four boxes named the right deed. One bow
+      sneak attack on a bandit raised Sneak Attacks and Critical Strikes by 1 each
+      and left Backstabs at 0 (screenshots 106 and 107); the crime oath, held alone,
+      did not react. A real backstab and a real disarming are still open.*
 - [x] V7. Save after the opponent kneels but before talking to them. Load, talk:
       the mark is still taken back. *Bersi, saved while kneeling, Skyrim closed and
       started again. Everything 0, no box; the log shows the mark taken back.*
