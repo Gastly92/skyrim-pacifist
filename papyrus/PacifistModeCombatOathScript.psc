@@ -22,6 +22,10 @@ Message Property YieldedMsg Auto
 Message Property NoBrawlMsg Auto
 {Corner note (not a message box) shown when there is no one to yield. Optional.}
 
+EffectShader Property PeaceShader Auto
+{Glow shown on the opponent when they yield. Optional. The glow on the player
+belongs to the power itself and shows every time it is used.}
+
 Int Property BRAWL_DEED = 4 AutoReadOnly       ; Brawls Won in DeedStat, the last one
 Int Property OPPONENT_ALIAS = 0 AutoReadOnly   ; the opponent's alias on BrawlQuest
 Int Property STAGE_FIGHT = 10 AutoReadOnly     ; BrawlQuest: the fight is on
@@ -128,8 +132,14 @@ Function MakeYield()
 	EndWhile
 	Bool yielded = BrawlQuest.GetStage() >= STAGE_YIELDED
 	Debug.Trace("PacifistMode: " + OathName() + ": peace on " + opponent + ", health was " + health + ", yielded " + yielded + ", brawl stage " + BrawlQuest.GetStage())
-	If yielded && YieldedMsg
-		YieldedMsg.Show()
+	If yielded
+		; Only a glow. It is not magic on the opponent, so it is not cheating.
+		If PeaceShader
+			PeaceShader.Play(opponent, 3.0)
+		EndIf
+		If YieldedMsg
+			YieldedMsg.Show()
+		EndIf
 	EndIf
 EndFunction
 

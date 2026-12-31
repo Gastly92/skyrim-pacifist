@@ -13,8 +13,7 @@ that added (decision P13 in docs/PROTECTED.md).
 GrantMercy is the only place here that changes a counter: it lowers by one each
 kill counter that its own kill has just raised (one for most enemies, two for a
 vampire, a dremora or a rabbit). A count it cannot tie to that kill is left
-alone, and the
-oath judges it.}
+alone, and the oath judges it.}
 
 Spell Property PacifistModeMercyPower Auto
 {Lesser power, shown in game as Oathkeeper's Mercy. Held only while the oath

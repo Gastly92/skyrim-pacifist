@@ -90,6 +90,9 @@ to Relish No Victory (maintainer, 2026-12-30).
   they are not Essential, nothing happens.
 - It is cast on the player: any magic of the player's on the opponent counts as
   cheating and ends the brawl.
+- Using it is meant to always show the calm spell's glow and sound on the player, even
+  when nothing comes of it (maintainer's request, 2026-12-30). An opponent who
+  yields glows too. The glow is only a look, not magic on them.
 - The game then counts a brawl won, once the player has talked to the opponent.
   **That one mark is taken back** (decided 2026-12-30), even if the oath has ended
   by then. A second mark, or a brawl won by hand, is judged. The power refuses an
@@ -190,11 +193,11 @@ repeat L1, L5 and C1 on this build.
 - [ ] V1. A new character has a third power, *Oath to Relish No Victory*. Swearing
       it adds *Oathkeeper's Peace*.
 - [ ] V2. **Most important.** Under the oath, agree to a brawl and use the power
-      without a blow. The opponent kneels and lives. Talk to them. Brawls Won is
+      without a blow. You glow, the opponent kneels, glows and lives. Talk to them. Brawls Won is
       back at 0 within a few seconds and the oath holds. Assaults 0.
 - [ ] V3. After V2, win another brawl by hand: judged, "won a brawl".
-- [ ] V4. The power outside a brawl: "There is no one here to yield", and nothing
-      else.
+- [ ] V4. The power outside a brawl: the glow and sound on you, "There is no
+      one here to yield", and nothing else. People nearby do not react.
 - [ ] V5. Beat the opponent by hand and use the power once they are down: refused,
       then judged.
 - [ ] V6. A sneak attack, a backstab, a critical strike and a disarming: each
