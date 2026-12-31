@@ -276,8 +276,10 @@ among themselves. The mod's text does not mention the Brotherhood.
 - **Oath to Bend No Will** (name agreed): Persuasions, Bribes and Intimidations
   break it. On its own, because a speech check is nearly always a shortcut
   rather than the only way.
-- **Fighting** (no name yet): the five of no combat, with the yield power.
-- **Purity** (the maintainer's word, not yet a name): Diseases Contracted, Days as
+- **Fighting** (no name yet): the five of no combat, with the yield power. The
+  name must stay true for someone holding all five oaths who still fights with
+  the targe and the shout, and start with another letter than B, C, I or T.
+- **Oath to Invite No Curse** (name agreed; its theme is purity): Diseases Contracted, Days as
   a Vampire, Necks Bitten, Vampirism Cures and Mauls break it. Vampirism is a
   choice, or carelessness; Dawnguard can be finished without it.
 - The Companions' ritual forces the werewolf form, and nothing else found gives
