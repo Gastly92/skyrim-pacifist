@@ -300,6 +300,14 @@ split or any name yet.
 - In Skyrim.esm, 78 of 87 different persuade lines can raise Persuasions, 44 of
   54 intimidate lines Intimidations, and 34 of 41 bribe lines Bribes. The
   skooma line in Cidhna Mine does not. The DLCs were not counted.
+- By quest, in Skyrim.esm: 64 have a marked speech check and 15 a marked brawl; 11
+  have both. A brawl is mostly the other face of an intimidation, often the
+  same line. So the yield power helps in few of the 64.
+- Thieves Guild (dialogue read, not played): where the main quests need someone's
+  help (`TG01`, `TG04`, `TG06`, `TG07`), at least one marked choice raises no speech
+  counter in its own script. The checks in `TG00`, `TG02` and `TG03` look optional.
+- Still to check for a way through without raising a counter: `MS05` (Olaf's
+  verse), `MG04` (finding the Augur), `MQ301`, and the DLCs.
 
 Notes for **no combat** (in design, nothing built):
 
