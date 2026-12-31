@@ -65,6 +65,11 @@ the first in the oath's own order.
   game lowers them itself. The player pays a small one; the mod clears the
   record it leaves.
 - Swearing needs the whole Crime page at 0, with nothing owed to any hold.
+- **Hitting a peaceful animal is an assault.** The game raises Assaults for it: one
+  arrow in a wild deer, still alive (screenshot 105), and a rabbit made with the
+  console (104). Decided 2026-12-31: this breaks the oath, and the box shown
+  before swearing says so. The mod cannot tell who was assaulted, and the counter
+  should stay at 0 anyway.
 - Two bounties have no counter: a failed pickpocket attempt, and being seen
   turning into a werewolf or Vampire Lord. Neither breaks the oath (decided:
   only the counters matter).
@@ -219,7 +224,9 @@ Keerava about her debt. Uthgerd did not offer one when tried.
 - [x] V8. Use the power, then forsake the oath before talking to the opponent. The
       mark is still taken back. *Keerava. Brawls Won 0, no box, and the oath could
       be sworn again.*
-- [ ] V9. Kill a rabbit under the life oath: one box, "slain an animal".
+- [x] V9. Kill a rabbit under the life oath: judged once, as Animals Killed. *Read in
+      the log. With the crime oath also held, that is broken too, by Assaults;
+      its box came first, and the player died once.*
 - [x] V10. Trample a rabbit on horseback. *Not possible: the maintainer could not
       kill one that way, and thinks they remembered it wrong.*
 - [x] V11. Trade a few punches first, then use the power before the opponent is
