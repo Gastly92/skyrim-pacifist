@@ -36,6 +36,14 @@ the first version of the life oath and is kept as the record of it;
    trespass and false accusation.
 9. The mod is self-contained: it does not depend on other mods.
 10. Vanilla Papyrus only. Never alter or delete a save.
+11. **An oath never makes the game easier.** It gives only the tools it needs to
+    work, so some oaths have no boon. (Maintainer, 2026-12-31: "we only provide
+    the tools that make these oaths work".)
+12. **No quest that reaches the player unasked may get stuck because of an oath**,
+    miscellaneous ones included: by entering a place, by a courier, by someone
+    walking up, or by a rumour overheard. A quest that needs the player to start a
+    conversation is their own choice. A failed quest is fine; only active ones
+    matter. (Maintainer, 2026-12-31.)
 
 ## What each oath watches
 
@@ -380,9 +388,7 @@ quest be finished; the known exceptions are planned work.
 They echo the Dark Brotherhood's Five Tenets, which forbid theft and murder only
 among themselves. The mod's text does not mention the Brotherhood.
 
-- **Oath to Bend No Will** (name agreed): Persuasions, Bribes and Intimidations
-  break it. On its own, because a speech check is nearly always a shortcut
-  rather than the only way.
+- **Oath to Bend No Will**: designed, not built. See the next section.
 - **Oath to Invite No Curse** (name agreed; its theme is purity): Diseases Contracted, Days as
   a Vampire, Necks Bitten, Vampirism Cures and Mauls break it. Vampirism is a
   choice, or carelessness; Dawnguard can be finished without it.
@@ -406,17 +412,11 @@ among themselves. The mod's text does not mention the Brotherhood.
 - Vampire Transformations is not tracked. Dawnguard's script raises it, but
   `ModPCMiscStat "Vampire Transformations" 1` showed nothing in the journal
   (maintainer, 2026-12-30). Days as a Vampire should catch a Vampire Lord.
-- In Skyrim.esm, 78 of 87 different persuade lines can raise Persuasions, 44 of
-  54 intimidate lines Intimidations, and 34 of 41 bribe lines Bribes. The
-  skooma line in Cidhna Mine does not. The DLCs were not counted.
 - By quest, in Skyrim.esm: 64 have a marked speech check and 15 a marked brawl; 11
   have both. A brawl is mostly the other face of an intimidation, often the
   same line. So Oathkeeper's Peace helps in few of the 64.
-- Thieves Guild (dialogue read, not played): where the main quests need someone's
-  help (`TG01`, `TG04`, `TG06`, `TG07`), at least one marked choice raises no speech
-  counter in its own script. The checks in `TG00`, `TG02` and `TG03` look optional.
-- Still to check for a way through without raising a counter: `MS05` (Olaf's
-  verse), `MG04` (finding the Augur), `MQ301`, and the DLCs.
+- Which quests need a speech check, the DLCs included, is in
+  [QUEST-AUDIT.md](QUEST-AUDIT.md#speech-checks).
 
 Notes on brawls, kept from the combat oath's design:
 
@@ -425,6 +425,52 @@ Notes on brawls, kept from the combat oath's design:
 - Vilkas's trial is a separate quest whose scripts never touch Brawls Won. It
   passes after three hits, or when he kneels. It is still the C7 check for
   Assaults.
+
+## Design: the Oath to Bend No Will
+
+Agreed in outline with the maintainer, 2026-12-31. **Nothing is built.** The
+texts below are proposals.
+
+| Part | Design |
+| --- | --- |
+| Breaks it | Persuasions, Bribes, Intimidations |
+| Boon | None. Nothing was found that the oath needs help with |
+| Exceptions | None. No counter is taken back, and no quest is treated specially |
+| Name in scripts and plugin | "Speech" |
+| Power description (proposed) | Vow never to persuade, bribe or intimidate anyone. |
+| Deeds named in the box (proposed) | persuaded someone; bribed someone; intimidated someone |
+
+Everything else is the shared base: sworn only with all three counters at 0, read
+about once a second, judged by death, forsaken from its power.
+
+Read in the game's scripts, not played:
+
+- **Only a success counts.** `FavorDialogueScript` raises the three counters, and
+  the dialogue calls it on the lines where the check succeeds. A failed attempt
+  should leave the oath whole.
+- **A brawl is not an intimidation.** `Intimidate()` does not count while the brawl
+  quest runs. Many favours offer a brawl when the player is not intimidating
+  enough.
+- **A few lines count without a label**, for example "Falk asked me to check it
+  out." for the Pelagius Wing. See [QUEST-AUDIT.md](QUEST-AUDIT.md#speech-checks).
+  The box shown before swearing can say that some words persuade without saying so.
+
+To test once built:
+
+- [ ] S1. Persuade, bribe and intimidate, each with success: each judged, and the
+      box names the right deed.
+- [ ] S2. Fail a persuasion and an intimidation: the counters stay 0 and the oath
+      holds.
+- [ ] S3. Bribe a guard over a bounty: judged as a bribe.
+- [ ] S4. Take a "(Brawl)" choice: Intimidations stays 0.
+- [ ] S5. Cicero: offer him help, then turn on Astrid. "Delayed Burial" fails, no
+      jester entry is left, Persuasions 0.
+- [ ] S6. The Forsworn Conspiracy: reach Thonar's journal without speaking
+      Rhiada round. With the crime oath's counters in view, take Weylin's note
+      and Thonar's journal and record whether Items Stolen rises.
+- [ ] S7. The House of Horrors: let Tyranus walk up, then answer "Sorry. I don't know
+      anything." Nothing from the quest is in the journal. Do the same and walk off
+      without answering.
 
 ## Considered and turned down
 
@@ -437,6 +483,8 @@ Recorded so they are not proposed again.
 | A power or automatic step that clears quests or reminders from the journal | Needs a list of quests: a script cannot ask which quests are active, or which is selected |
 | Making stolen quest items the player's own, paying for them, or putting them in the inventory | Special handling, or simply not right |
 | Stopping people from approaching the player | Hacky, and could break quests |
+| Better prices as the boon of Bend No Will | An oath must not make the game easier (2026-12-31) |
+| A power that forgives one persuasion, or forgiving the one in Cicero's errand | Not needed: turning on Astrid ends that errand without a persuasion |
 | Blocking werewolf or vampire form under the crime oath | Not a crime counter, and would block the Companions |
 
 Undecided: a power to move everything the player carries, quest items included,

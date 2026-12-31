@@ -252,3 +252,74 @@ Then, for each finale the mod handles:
 
 The scan scripts and raw output are on the maintainer's PC in
 `Skyrim Pacifist Mod\QuestAudit`. They are not in the repository.
+
+## Speech checks
+
+For the Oath to Bend No Will, 2026-12-31. Dialogue and scripts of Skyrim and its
+three DLCs, **read, not played**. 230 lines can raise Persuasions, Bribes or
+Intimidations. Creation Club content was not read.
+
+**No main or faction questline was found to need one.** That covers the main quest,
+the College, the Thieves Guild, Olaf's verse (`MS05`), Dawnguard on both sides, and
+Dragonborn.
+
+### Quests that reach the player unasked
+
+This is the case that matters: rule 12 in [OATHS.md](OATHS.md).
+
+| Quest | How it arrives | Way through without a speech success |
+| --- | --- | --- |
+| Cicero, "Talk to the strange jester" then "Delayed Burial" (`DB01MiscObjective`, `DB01Misc`) | Overheard once at Whiterun's stables | **Offer Cicero help, then turn on Astrid.** The first entry completes and the second fails. Every other end found is a persuasion |
+| Eltrys's note, The Forsworn Conspiracy (`MS01`), then Cidhna Mine (`MS02`) | He walks up after the attack in Markarth's market | Find the evidence yourself. Margret's room and the way to Thonar are behind locked doors. In the mine, a shiv gets past Borkul |
+| Kidnapped spouse (Hearthfire) | A bandit walks up | Pay the ransom; it is not a bribe |
+| Calcelmo's letter (`WIAddItem07`) | Courier | Accept his price |
+| Museum in Dawnstar (`DA07intro`) | Courier or talk in town | Visiting clears it |
+
+**The game's own fault, not the mod's:** if the player only has "Talk to the strange
+jester" when Astrid dies or they join her, Cicero is removed and no script clears the
+entry. Talk to him before dealing with Astrid. If he was never heard of, the
+stables can no longer add the entry.
+
+Not known: whether taking Weylin's note and Thonar's journal counts as stealing. It
+matters only with the crime oath. See S6 in OATHS.md.
+
+### Quests with no other way found
+
+None of these reaches the journal unasked: each needs a line the player picks. Two
+of them have someone who **speaks first**, so where the choice lies is set out below
+the list.
+
+- The House of Horrors (`DA10`) and The Taste of Death (`DA11Intro`, `DA11`).
+- Erik in Rorikstead; Sanuarach Mine, unless the mercenaries are fought; Captain Aldis,
+  unless outranked in the Legion.
+- Riften: Lynly for Sibbi, Haelga's Marks of Dibella, Wujeeta's supplier (part of
+  becoming Thane).
+- Bralsa Drel in Raven Rock; Nikulas in Skaal Village.
+
+**The House of Horrors.** Tyranus, the Vigilant in Markarth, walks up to the player
+outside the abandoned house. His greeting adds nothing to the journal. Only the
+answer "Do you need any help?" does (`DA10` stage 10). "No, I haven't.", "I'm not
+sure.", "Sorry. I don't know anything." and "Why are you asking?" do not. The separate
+entry "Speak to the witchhunter about the abandoned house" (`DA10MiscObjective`)
+comes only from asking an innkeeper in Markarth for rumours, and his greeting
+completes it.
+
+**The Taste of Death.** Eola speaks first inside the Hall of the Dead. The hall is
+locked, and Verulus gives its key only after a persuasion or bribe, so under the oath
+only a player who opens the lock meets her. Then the answers matter: "Where is this
+place?" and even "I want no part of this." start the quest (`DA11` stage 10).
+"Your tricks won't help you, monster!" does not; she attacks instead. The quest
+fails if she dies. "Speak to Verulus about the Hall of the Dead" (`DA11Intro`) comes
+only from asking an innkeeper for rumours. Without a speech success, the way found
+to clear it is to open the hall's lock and meet Eola: once `DA11` starts, Verulus can
+be told the hall is safe. `DA11` itself then needs him persuaded or bribed, or fails.
+
+### Lines that count without a label
+
+- "Falk asked me to check it out." (`DA15`): a persuasion.
+- "Are you going to tell me, or am I going to have to beat it out of you?" and "I can
+  break some of your bones..." (`MQ202`): intimidations.
+- "Money's not going to do you much good after I've killed you." (Hearthfire
+  bandit): an intimidation.
+- Asking a friend for a distraction at the Thalmor Embassy, and a few lines on the
+  vampires' side of `DLC1VQ03`.
