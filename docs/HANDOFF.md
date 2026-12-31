@@ -11,7 +11,8 @@ written anywhere else. Updated 2026-12-31.
 - **Tested builds:** `eea19e8` for the first two oaths, `59f704c` and `d885328` for
   the third. Checks still open: C7, C10, B6, V6, and mercy on an actual rabbit. How it
   works, every decision, installation and the checklist: [OATHS.md](OATHS.md).
-- **Designed, not built:** the Oath to Bend No Will. Its quest check is in
+- **Built, not tested, on the branch `feature/speech-oath`:** the Oath to Bend No
+  Will. Checks: section S in OATHS.md. Its quest check is in
   [QUEST-AUDIT.md](QUEST-AUDIT.md#speech-checks).
 - `Data/PacifistMode.esp` was extended by a script, not in the
   Creation Kit.
@@ -19,8 +20,8 @@ written anywhere else. Updated 2026-12-31.
 
 ## Next step
 
-Get the maintainer's approval of the design of the Oath to Bend No Will in
-OATHS.md, then build it. The PC has the plugin from `aeadb15` and compiled scripts
+Install the Oath to Bend No Will on the PC, compile it there and run section S. The
+PC still has the plugin from `aeadb15` and compiled scripts
 that match `d885328`.
 
 After that, none started:

@@ -11,7 +11,8 @@ the first version of the life oath and is kept as the record of it;
 | --- | --- |
 | Life and crime oaths | On `main`. Compiled and mostly tested by the maintainer on `eea19e8`; see the checklist. |
 | Oath to Relish No Victory, and Bunnies Slaughtered in the life oath | Compiled by the maintainer and tested in the game on `59f704c`, 2026-12-31: section V of the checklist. After review the take-back of both marks was rewritten. On `d885328` the maintainer compiled both scripts, and V12 to V14 passed. Mercy on an actual rabbit has not been tried. |
-| [`Data/PacifistMode.esp`](../Data/PacifistMode.esp) | The records for those two were added **by a script, not in the Creation Kit**. The version on `59f704c` loaded in the Creation Kit with no warning naming the mod. The texts changed after that; the version on `aeadb15` runs in the game. |
+| Oath to Bend No Will | Built 2026-12-31, **not tested**. Its script was compiled in a scratch folder only, not installed. See section S of the checklist. |
+| [`Data/PacifistMode.esp`](../Data/PacifistMode.esp) | The records for the last two rows were added **by a script, not in the Creation Kit**. Those for Bend No Will have not been loaded in the Creation Kit or the game yet. The version on `59f704c` loaded in the Creation Kit with no warning naming the mod. The texts changed after that; the version on `aeadb15` runs in the game. |
 | Xbox | Not built, not tested. |
 
 ## The maintainer's rules for every oath
@@ -52,6 +53,7 @@ the first version of the life oath and is kept as the record of it;
 | **Take No Life** | People, Animals, Creatures, Undead, Daedra and Automatons Killed; Souls Trapped; Wings Plucked; Bunnies Slaughtered | Oathkeeper's Mercy |
 | **Commit No Crime** | Murders, Assaults, Horses Stolen, Pockets Picked, Items Pickpocketed, Items Stolen, Locks Picked | Trespass and false accusation are taken off the record |
 | **Relish No Victory** | Brawls Won, Critical Strikes, Sneak Attacks, Backstabs, Weapons Disarmed | Oathkeeper's Peace |
+| **Bend No Will** | Persuasions, Bribes, Intimidations | None needed |
 
 A rabbit raises Animals Killed as well as Bunnies Slaughtered (maintainer). Both
 are watched, just in case one can rise alone. Trampling one on horseback was the
@@ -181,15 +183,15 @@ Escapes have not come up yet.
 ## Installing the test build
 
 1. Quit Skyrim and the Creation Kit.
-2. Copy the eight `.psc` files from `papyrus/` into `Data\Source\Scripts`, and
+2. Copy the nine `.psc` files from `papyrus/` into `Data\Source\Scripts`, and
    `Data/PacifistMode.esp` over the one in `Data`. Keep a copy of the old ones.
 3. Creation Kit → **File → Data** → tick the masters, select `PacifistMode.esp`,
    **Set as Active File**. Load it. Note any warning that names `PacifistMode`.
 4. **Gameplay → Papyrus Script Manager** → filter `PacifistMode`. Compile
-   `PacifistModeOathScript` first, then the three other oath scripts, then the rest.
-5. Open `PacifistModeLifeQuest`, `PacifistModeCrimeQuest` and
-   `PacifistModeCombatQuest` → **Scripts** → **Properties**. Every property should
-   be filled except `PollInterval`. `DeedMsgs` has 9, 7 and 5 entries.
+   `PacifistModeOathScript` first, then the four other oath scripts, then the rest.
+5. Open `PacifistModeLifeQuest`, `PacifistModeCrimeQuest`, `PacifistModeCombatQuest`
+   and `PacifistModeSpeechQuest` → **Scripts** → **Properties**. Every property should
+   be filled except `PollInterval`. `DeedMsgs` has 9, 7, 5 and 3 entries.
 6. Close the Creation Kit without saving, unless something had to be fixed.
 7. **Use a new character.** Saves made with an earlier build of the mod are not
    supported: they keep the old list of judgements, without the rabbit.
@@ -279,6 +281,28 @@ the two changed scripts and ran these on `d885328`, 2026-12-31:
 Not tested by hand, because the moment is too short to hit: a take-back that is
 interrupted, and a rabbit counted for another reason during a mercy on something
 else.
+
+### S. Oath to Bend No Will
+
+Nothing here has been run.
+
+- [ ] S0. A character with a clean speech record has a fourth power, *Oath to Bend No
+      Will*. Swear it, forsake it, swear it again. With Persuasions, Bribes or
+      Intimidations above 0 it is refused in words.
+- [ ] S1. Persuade, bribe and intimidate, each with success: each judged, and the
+      box names the right deed.
+- [ ] S2. Fail a persuasion and an intimidation: the counters stay 0 and the oath
+      holds.
+- [ ] S3. Bribe a guard over a bounty: judged as a bribe.
+- [ ] S4. Take a "(Brawl)" choice: Intimidations stays 0.
+- [ ] S5. Cicero: offer him help, then turn on Astrid. "Delayed Burial" fails, no
+      jester entry is left, Persuasions 0.
+- [ ] S6. The Forsworn Conspiracy: reach Thonar's journal without speaking
+      Rhiada round. With the crime oath's counters in view, take Weylin's note
+      and Thonar's journal and record whether Items Stolen rises.
+- [ ] S7. The House of Horrors: let Tyranus walk up, then answer "Sorry. I don't know
+      anything." Nothing from the quest is in the journal. Do the same and walk off
+      without answering.
 
 ### O. Both oaths
 
@@ -378,7 +402,7 @@ else.
 
 ## Later oaths
 
-Ideas and decisions, nothing built. **Do not build from this without asking.**
+Ideas and decisions. **Do not build from this without asking.**
 
 **The rule for every later oath (maintainer, 2026-12-30): the mod must not force
 the player to avoid a questline.** The life and crime oaths let nearly every
@@ -388,7 +412,7 @@ quest be finished; the known exceptions are planned work.
 They echo the Dark Brotherhood's Five Tenets, which forbid theft and murder only
 among themselves. The mod's text does not mention the Brotherhood.
 
-- **Oath to Bend No Will**: designed, not built. See the next section.
+- **Oath to Bend No Will**: built, see the next section.
 - **Oath to Invite No Curse** (name agreed; its theme is purity): Diseases Contracted, Days as
   a Vampire, Necks Bitten, Vampirism Cures and Mauls break it. Vampirism is a
   choice, or carelessness; Dawnguard can be finished without it.
@@ -428,15 +452,15 @@ Notes on brawls, kept from the combat oath's design:
 
 ## Design: the Oath to Bend No Will
 
-Agreed in outline with the maintainer, 2026-12-31. **Nothing is built.** The
-texts below are proposals.
+Agreed with the maintainer, 2026-12-31, and built the same day. The texts are
+proposals until the maintainer has seen them in the game.
 
 | Part | Design |
 | --- | --- |
 | Breaks it | Persuasions, Bribes, Intimidations |
 | Boon | None. Nothing was found that the oath needs help with |
 | Exceptions | None. No counter is taken back, and no quest is treated specially |
-| Name in scripts and plugin | "Speech" |
+| Name in scripts and plugin | "Speech": `PacifistModeSpeechOathScript`, `PacifistModeSpeechQuest` |
 | Power description (proposed) | Vow never to persuade, bribe or intimidate anyone. |
 | Deeds named in the box (proposed) | persuaded someone; bribed someone; intimidated someone |
 
@@ -453,24 +477,9 @@ Read in the game's scripts, not played:
   enough.
 - **A few lines count without a label**, for example "Falk asked me to check it
   out." for the Pelagius Wing. See [QUEST-AUDIT.md](QUEST-AUDIT.md#speech-checks).
-  The box shown before swearing can say that some words persuade without saying so.
+  The box shown before swearing warns of it.
 
-To test once built:
-
-- [ ] S1. Persuade, bribe and intimidate, each with success: each judged, and the
-      box names the right deed.
-- [ ] S2. Fail a persuasion and an intimidation: the counters stay 0 and the oath
-      holds.
-- [ ] S3. Bribe a guard over a bounty: judged as a bribe.
-- [ ] S4. Take a "(Brawl)" choice: Intimidations stays 0.
-- [ ] S5. Cicero: offer him help, then turn on Astrid. "Delayed Burial" fails, no
-      jester entry is left, Persuasions 0.
-- [ ] S6. The Forsworn Conspiracy: reach Thonar's journal without speaking
-      Rhiada round. With the crime oath's counters in view, take Weylin's note
-      and Thonar's journal and record whether Items Stolen rises.
-- [ ] S7. The House of Horrors: let Tyranus walk up, then answer "Sorry. I don't know
-      anything." Nothing from the quest is in the journal. Do the same and walk off
-      without answering.
+The tests are in section S of the checklist.
 
 ## Considered and turned down
 
