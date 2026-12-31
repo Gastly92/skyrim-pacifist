@@ -209,9 +209,12 @@ EndFunction
 ; Takes back the mark once it is there, or stops waiting for it.
 ;
 ; The brawl quest counts the brawl won and only then ends itself. So once it is
-; seen to have ended, its mark is there or will never come. A new brawl cannot
-; be started, fought and won between two ticks, so a mark found then is from the
-; brawl that was still being watched one tick ago.
+; seen to have ended, its mark is there or will never come.
+;
+; Known limit, accepted by the maintainer: a mark found after the end is taken to
+; be from the watched brawl, but the game does not say whose it is. If scripts
+; stalled from before that brawl ended without a mark until another had been won
+; and had ended, the other one's mark would be taken back.
 Function SettleYield()
 	If !YieldPending || TakingBack
 		Return

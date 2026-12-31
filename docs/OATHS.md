@@ -106,8 +106,15 @@ to Relish No Victory (maintainer, 2026-12-30).
   beaten.
 - The mark is forgiven only in the brawl where that opponent was seen to yield. If
   that brawl ends without a mark, or another one begins, nothing is forgiven any
-  more. In doubt the mark is judged. The mod stops waiting before it lowers the
-  counter, so it can never lower it twice.
+  more. The mod stops waiting before it lowers the counter, so it can never lower
+  it twice.
+- **Known limit, accepted by the maintainer on 2026-12-31.** The mod looks about
+  once a second, and the game does not say which brawl a mark came from. Suppose
+  the opponent yields and that brawl ends without a mark, and then another is won
+  by hand and ends too, all while the game's scripts are stalled. The mod would
+  take back the second brawl's mark, and it would not be judged. The counter
+  still ends at 0, which is what matters most here. Being stricter after a stall
+  could kill a player who kept the oath.
 
 ## How it behaves
 
