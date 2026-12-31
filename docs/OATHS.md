@@ -205,10 +205,13 @@ Keerava about her debt. Uthgerd did not offer one when tried.
 - [x] V4. The power outside a brawl: the glow on you, "There is no one here to
       yield", and nothing else. People nearby do not react. *Screenshot 101. The
       sound was not mentioned.*
-- [ ] V5. Beat the opponent by hand and use the power once they are down: refused,
-      then judged.
+- [x] V5. Beat the opponent by hand and use the power once they are down: refused,
+      then judged. *Keerava. Screenshots 102 and 103, and the log: broken by
+      Brawls Won, struck down.*
 - [ ] V6. A sneak attack, a backstab, a critical strike and a disarming: each
-      judged. Note which counters each one raised.
+      judged. Note which counters each one raised. *So far each counter was raised
+      with `ModPCMiscStat`: all four boxes named the right deed. The real deeds
+      are still open.*
 - [x] V7. Save after the opponent kneels but before talking to them. Load, talk:
       the mark is still taken back. *Bersi, saved while kneeling, Skyrim closed and
       started again. Everything 0, no box; the log shows the mark taken back.*
@@ -216,8 +219,9 @@ Keerava about her debt. Uthgerd did not offer one when tried.
       mark is still taken back.
 - [ ] V9. Kill a rabbit under the life oath: one box, "slain an animal".
 - [ ] V10. Trample a rabbit on horseback: judged. Note which counters rose.
-- [ ] V11. Trade a few punches first, then use the power before the opponent is
-      down: they yield, and the mark is taken back.
+- [x] V11. Trade a few punches first, then use the power before the opponent is
+      down: they yield, and the mark is taken back. *Keerava, from 125 to 101
+      health by hand. Everything 0; the log agrees.*
 
 ### O. Both oaths
 
