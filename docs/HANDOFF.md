@@ -1,27 +1,33 @@
 # Handoff: where the work stands
 
 Read this first, then the documents it links. It records what is not
-written anywhere else. Updated 2026-12-29.
+written anywhere else. Updated 2026-12-31.
 
 ## State
 
-- **The life oath and Oathkeeper's Mercy are merged** (pull requests #5 and #11),
-  as is the quest audit (#12). Last tested controller: `be5bb1c`.
-- **The crime oath, and the life oath rebuilt on a shared base, are on the branch
-  `feature/crime-oath`.** Most of the checklist passed in the game on `eea19e8`,
-  2026-12-30. Still open: L3, C6, C7, C10 and B6. How it works, every decision, installation and the
-  checklist: [OATHS.md](OATHS.md).
-- `Data/PacifistMode.esp` on that branch was extended by a script, not in the
+- **Both oaths are merged:** the life oath with Oathkeeper's Mercy (pull requests
+  #5 and #11), and the crime oath with the shared base (#13). The quest audit is
+  merged too (#12).
+- **Tested build: `eea19e8`**, 2026-12-30. The scripts and plugin on `main` are the
+  same. Checks still open: C7, C10 and B6. How it works, every decision,
+  installation and the checklist: [OATHS.md](OATHS.md).
+- **In review, on the branch `feature/victory-oath`:** the Oath to Relish No Victory
+  with Oathkeeper's Peace, and Bunnies Slaughtered in the life oath. Tested on
+  `59f704c`, and after the first review on `d885328`, 2026-12-31. Open: a real
+  backstab and a real disarming (V6), and mercy on an actual rabbit.
+- `Data/PacifistMode.esp` was extended by a script, not in the
   Creation Kit.
 - The compiled `.pex` files are deliberately not in the repository.
 
 ## Next step
 
-Run the open checks in OATHS.md. `eea19e8` is installed and compiled on the PC.
+Get the pull request for the new oath reviewed. The PC has its plugin
+from `aeadb15` and compiled scripts that match `d885328`.
 
 After that, none started:
 
-- Later oaths: see "Later oaths" in OATHS.md.
+- Oath to Bend No Will, then Oath to Invite No Curse: see "Later oaths" in
+  OATHS.md. The second needs two tests in the game first.
 - Miraak, then Harkon and his court: the only agreed special cases. See
   [QUEST-AUDIT.md](QUEST-AUDIT.md).
 - Mercy on an ordinary living person, Hendraheim's warrior being the case the
