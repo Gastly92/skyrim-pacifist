@@ -468,6 +468,9 @@ To test once built:
 - [ ] S6. The Forsworn Conspiracy: reach Thonar's journal without speaking
       Rhiada round. With the crime oath's counters in view, take Weylin's note
       and Thonar's journal and record whether Items Stolen rises.
+- [ ] S7. The House of Horrors: let Tyranus walk up, then answer "Sorry. I don't know
+      anything." Nothing from the quest is in the journal. Do the same and walk off
+      without answering.
 
 ## Considered and turned down
 

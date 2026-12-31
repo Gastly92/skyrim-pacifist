@@ -285,8 +285,9 @@ matters only with the crime oath. See S6 in OATHS.md.
 
 ### Quests with no other way found
 
-All of these start only when the player begins a conversation, so they are the
-player's choice.
+None of these reaches the journal unasked: each needs a line the player picks. Two
+of them have someone who **speaks first**, so where the choice lies is set out below
+the list.
 
 - The House of Horrors (`DA10`) and The Taste of Death (`DA11Intro`, `DA11`).
 - Erik in Rorikstead; Sanuarach Mine, unless the mercenaries are fought; Captain Aldis,
@@ -294,6 +295,24 @@ player's choice.
 - Riften: Lynly for Sibbi, Haelga's Marks of Dibella, Wujeeta's supplier (part of
   becoming Thane).
 - Bralsa Drel in Raven Rock; Nikulas in Skaal Village.
+
+**The House of Horrors.** Tyranus, the Vigilant in Markarth, walks up to the player
+outside the abandoned house. His greeting adds nothing to the journal. Only the
+answer "Do you need any help?" does (`DA10` stage 10). "No, I haven't.", "I'm not
+sure.", "Sorry. I don't know anything." and "Why are you asking?" do not. The separate
+entry "Speak to the witchhunter about the abandoned house" (`DA10MiscObjective`)
+comes only from asking an innkeeper in Markarth for rumours, and his greeting
+completes it.
+
+**The Taste of Death.** Eola speaks first inside the Hall of the Dead. The hall is
+locked, and Verulus gives its key only after a persuasion or bribe, so under the oath
+only a player who opens the lock meets her. Then the answers matter: "Where is this
+place?" and even "I want no part of this." start the quest (`DA11` stage 10).
+"Your tricks won't help you, monster!" does not; she attacks instead. The quest
+fails if she dies. "Speak to Verulus about the Hall of the Dead" (`DA11Intro`) comes
+only from asking an innkeeper for rumours. Without a speech success, the way found
+to clear it is to open the hall's lock and meet Eola: once `DA11` starts, Verulus can
+be told the hall is safe. `DA11` itself then needs him persuaded or bribed, or fails.
 
 ### Lines that count without a label
 
