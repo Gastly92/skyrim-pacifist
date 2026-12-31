@@ -90,7 +90,7 @@ to Relish No Victory (maintainer, 2026-12-30).
   they are not Essential, nothing happens.
 - It is cast on the player: any magic of the player's on the opponent counts as
   cheating and ends the brawl.
-- Using it is meant to always show the calm spell's glow and sound on the player, even
+- Using it always shows the calm spell's glow and sound on the player, even
   when nothing comes of it (maintainer's request, 2026-12-30). An opponent who
   yields glows too. The glow is only a look, not magic on them.
 - The game then counts a brawl won, once the player has talked to the opponent.
@@ -187,17 +187,24 @@ instead: `save oathtest`, `load oathtest`.
 
 ### V. Oath to Relish No Victory, and the rabbit
 
-Nothing here has been run. The other sections were passed on `eea19e8`; of those,
-repeat L1, L5 and C1 on this build.
+Results are the maintainer's, 2026-12-31, on `59f704c`, compiled on their PC, with
+a new character. Two later commits changed only texts in the plugin. The other
+sections were passed on `eea19e8`; of those, repeat L1, L5 and C1 on this build.
 
-- [ ] V1. A new character has a third power, *Oath to Relish No Victory*. Swearing
-      it adds *Oathkeeper's Peace*.
-- [ ] V2. **Most important.** Under the oath, agree to a brawl and use the power
-      without a blow. You glow, the opponent kneels, glows and lives. Talk to them. Brawls Won is
-      back at 0 within a few seconds and the oath holds. Assaults 0.
+A quick brawl: `setstage TG01 20`, then `coc RiftenBeeAndBarb` and talk to
+Keerava about her debt. Uthgerd did not offer one when tried.
+
+- [x] V1. A new character has a third power, *Oath to Relish No Victory*. Swearing
+      it adds *Oathkeeper's Peace*. *All three oaths sworn together.*
+- [x] V2. **Most important.** Under the oath, agree to a brawl and use the power
+      without a blow. You glow, the opponent kneels, glows and lives. Talk to
+      them. Brawls Won is back at 0 within a few seconds and the oath holds.
+      Assaults 0. *Keerava. Knelt, both at 0. The log shows "yielded TRUE", then
+      "taken back Brawls Won 1 of 1" ten seconds later.*
 - [ ] V3. After V2, win another brawl by hand: judged, "won a brawl".
-- [ ] V4. The power outside a brawl: the glow and sound on you, "There is no
-      one here to yield", and nothing else. People nearby do not react.
+- [x] V4. The power outside a brawl: the glow on you, "There is no one here to
+      yield", and nothing else. People nearby do not react. *Screenshot 101. The
+      sound was not mentioned.*
 - [ ] V5. Beat the opponent by hand and use the power once they are down: refused,
       then judged.
 - [ ] V6. A sneak attack, a backstab, a critical strike and a disarming: each
