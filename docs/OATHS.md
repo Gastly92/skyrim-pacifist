@@ -215,8 +215,9 @@ Keerava about her debt. Uthgerd did not offer one when tried.
 - [x] V7. Save after the opponent kneels but before talking to them. Load, talk:
       the mark is still taken back. *Bersi, saved while kneeling, Skyrim closed and
       started again. Everything 0, no box; the log shows the mark taken back.*
-- [ ] V8. Use the power, then forsake the oath before talking to the opponent. The
-      mark is still taken back.
+- [x] V8. Use the power, then forsake the oath before talking to the opponent. The
+      mark is still taken back. *Keerava. Brawls Won 0, no box, and the oath could
+      be sworn again.*
 - [ ] V9. Kill a rabbit under the life oath: one box, "slain an animal".
 - [ ] V10. Trample a rabbit on horseback: judged. Note which counters rose.
 - [x] V11. Trade a few punches first, then use the power before the opponent is
