@@ -10,7 +10,7 @@ the first version of the life oath and is kept as the record of it;
 | Item | State |
 | --- | --- |
 | Life and crime oaths | On `main`. Compiled and mostly tested by the maintainer on `eea19e8`; see the checklist. |
-| Oath to Relish No Victory, and Bunnies Slaughtered in the life oath | Compiled by the maintainer and tested in the game on `59f704c`, 2026-12-31: section V of the checklist. **After review, the take-back of both marks was rewritten; that is compiled in a scratch folder only and not yet run.** |
+| Oath to Relish No Victory, and Bunnies Slaughtered in the life oath | Compiled by the maintainer and tested in the game on `59f704c`, 2026-12-31: section V of the checklist. After review the take-back of both marks was rewritten. On `d885328` the maintainer compiled both scripts, and the brawl's take-back passed V12 and V13. **Mercy has not been run since its change.** |
 | [`Data/PacifistMode.esp`](../Data/PacifistMode.esp) | The records for those two were added **by a script, not in the Creation Kit**. The version on `59f704c` loaded in the Creation Kit with no warning naming the mod. The texts changed after that; the version on `aeadb15` runs in the game. |
 | Xbox | Not built, not tested. |
 
@@ -246,11 +246,18 @@ Keerava about her debt. Uthgerd did not offer one when tried.
       down: they yield, and the mark is taken back. *Keerava, from 125 to 101
       health by hand. Everything 0; the log agrees.*
 
-After the review of `d4cb9ca`, on the rewritten take-back:
+After the review of `d4cb9ca`, on the rewritten take-back. The maintainer compiled
+the two changed scripts and ran these on `d885328`, 2026-12-31:
 
-- [ ] V12. Use the power, then leave without talking to the opponent, so that the
-      brawl ends without a mark. Win another brawl by hand: judged.
-- [ ] V13. Repeat V2, V7 and V8.
+- [x] V12. Use the power, then leave without talking to the opponent, so that the
+      brawl ends without a mark. Win another brawl by hand: judged. *Peace on
+      Keerava, left by `coc`, then Bersi by hand. Screenshot 108. The log shows "no
+      mark to take back, the brawl ended without a mark", then broken by Brawls
+      Won, struck down.*
+- [x] V13. Repeat V2, V7 and V8. *All with Keerava. Brawls Won 0 each time, no box
+      in V2 and V7, and the oath could be sworn again after V8. The log shows
+      "taken back Brawls Won 1 of 1" once in each.*
+- [ ] V14. Repeat mercy on a wolf (L5): its script changed too.
 
 Not tested by hand, because the moment is too short to hit: a take-back that is
 interrupted, and a rabbit counted for another reason during a mercy on something

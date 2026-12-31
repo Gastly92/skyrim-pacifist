@@ -13,15 +13,16 @@ written anywhere else. Updated 2026-12-31.
   installation and the checklist: [OATHS.md](OATHS.md).
 - **In review, on the branch `feature/victory-oath`:** the Oath to Relish No Victory
   with Oathkeeper's Peace, and Bunnies Slaughtered in the life oath. Tested on
-  `59f704c`, 2026-12-31. Open: a real backstab and a real disarming (V6).
+  `59f704c`, and after the first review on `d885328`, 2026-12-31. Open: a real
+  backstab and a real disarming (V6), and mercy on the changed script (V14).
 - `Data/PacifistMode.esp` was extended by a script, not in the
   Creation Kit.
 - The compiled `.pex` files are deliberately not in the repository.
 
 ## Next step
 
-Get the pull request for the new oath reviewed. The PC has its scripts compiled
-from `59f704c` and its plugin from `aeadb15`.
+Get the pull request for the new oath reviewed. The PC has its plugin
+from `aeadb15` and compiled scripts that match `d885328`.
 
 After that, none started:
 
