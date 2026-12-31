@@ -201,7 +201,8 @@ Keerava about her debt. Uthgerd did not offer one when tried.
       them. Brawls Won is back at 0 within a few seconds and the oath holds.
       Assaults 0. *Keerava. Knelt, both at 0. The log shows "yielded TRUE", then
       "taken back Brawls Won 1 of 1" ten seconds later.*
-- [ ] V3. After V2, win another brawl by hand: judged, "won a brawl".
+- [x] V3. After using the power in one brawl, win another by hand: judged, "won a
+      brawl". *Peace on Keerava, then Bersi by hand. Judged, and died.*
 - [x] V4. The power outside a brawl: the glow on you, "There is no one here to
       yield", and nothing else. People nearby do not react. *Screenshot 101. The
       sound was not mentioned.*
