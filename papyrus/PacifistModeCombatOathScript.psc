@@ -30,23 +30,31 @@ Int Property BRAWL_DEED = 4 AutoReadOnly       ; Brawls Won in DeedStat, the las
 Int Property OPPONENT_ALIAS = 0 AutoReadOnly   ; the opponent's alias on BrawlQuest
 Int Property STAGE_FIGHT = 10 AutoReadOnly     ; BrawlQuest: the fight is on
 Int Property STAGE_YIELDED = 15 AutoReadOnly   ; BrawlQuest: the opponent is down
-Int Property SETTLE_MAX_TICKS = 10 AutoReadOnly ; a settling still open after this is given up
-Int Property QUIET_TICKS = 3 AutoReadOnly      ; ticks to wait for a mark once the brawl is over
+Int Property STAGE_WON = 100 AutoReadOnly      ; BrawlQuest: counts the brawl won, then ends it
+Int Property MAX_TICKS = 10 AutoReadOnly       ; anything still unfinished after this is given up
+Int Property LOST_TICKS = 3 AutoReadOnly       ; ticks a running brawl may be without an opponent
 
 ; The mark comes only when the player has talked to the beaten opponent, which
 ; may be much later, so it is waited for. This outlives the oath: a mark the
 ; power causes is taken back even if the oath has ended by then.
-Bool YieldPending = False ; the power ended the current brawl and its mark has
-                          ; not been taken back yet
-Int YieldEpoch = 0        ; goes up when YieldPending ends. CheckDeeds reads the
+;
+; It is waited for in one brawl only: the one in which YieldOpponent was seen to
+; yield. When that brawl ends without a mark, or another one is found in its
+; place, the wait is over and any mark is judged.
+Bool YieldPending = False ; the opponent was seen to yield to the power, and that
+                          ; brawl's mark has not been dealt with yet
+Actor YieldOpponent = None ; who yielded, or is being made to
+Int YieldEpoch = 0        ; goes up around every take-back. CheckDeeds reads the
                           ; counters again if that happened meanwhile.
-Int QuietTicks = 0        ; ticks since that brawl ended without a mark
+Int LostTicks = 0         ; ticks the brawl has been running without an opponent
 
-Bool Settling = False     ; SettleYield is running, perhaps on a thread that a
-                          ; loaded save has brought back
-Int SettleTurn = 0        ; goes up when a settling starts or is given up. A
+Bool YieldTrying = False  ; MakeYield is waiting to see the opponent yield
+Int TryTicks = 0          ; ticks that has taken
+
+Bool TakingBack = False   ; the mark is being taken back. No check is made.
+Int TakeTurn = 0          ; goes up when a take-back starts or is given up. A
                           ; given-up one can no longer change anything.
-Int SettleTicks = 0       ; polling ticks the current settling has taken
+Int TakeTicks = 0         ; ticks the current take-back has taken
 
 String Function OathName()
 	Return "Oath to Relish No Victory"
@@ -86,8 +94,21 @@ Int Function FindDeed()
 	Return deed
 EndFunction
 
+Bool Function IsSettling()
+	Return TakingBack
+EndFunction
+
 Int Function SettleEpoch()
 	Return YieldEpoch
+EndFunction
+
+; At most about three seconds.
+Function WaitUntilSettled()
+	Int tries = 0
+	While TakingBack && tries < 15
+		Utility.Wait(0.2)
+		tries += 1
+	EndWhile
 EndFunction
 
 ; ---------------------------------------------------------------------------
@@ -114,23 +135,32 @@ Function MakeYield()
 	Bool allowed = opponent && health > 0.0 && CanYield(opponent)
 
 	; Action boundary: no outside calls between this check and the blow.
-	If !allowed || !IsOathHeld() || YieldPending
+	If !allowed || !IsOathHeld() || YieldPending || YieldTrying
 		If NoBrawlMsg
 			NoBrawlMsg.Show()
 		EndIf
 		Return
 	EndIf
-	YieldPending = True
-	QuietTicks = 0
+	YieldTrying = True
+	TryTicks = 0
+	YieldOpponent = opponent
 	opponent.DamageActorValue("Health", health + 10.0)
 
-	; At most about three seconds.
+	; At most about three seconds. Nothing is forgiven unless the yield is seen:
+	; without it, a mark that follows is judged like any other.
+	Bool yielded = HasYielded(opponent)
 	Int tries = 0
-	While tries < 15 && BrawlQuest.GetStage() < STAGE_YIELDED
+	While tries < 15 && !yielded
 		Utility.Wait(0.2)
+		yielded = HasYielded(opponent)
 		tries += 1
 	EndWhile
-	Bool yielded = BrawlQuest.GetStage() >= STAGE_YIELDED
+	If yielded && YieldOpponent == opponent
+		YieldPending = True
+		LostTicks = 0
+	EndIf
+	YieldTrying = False
+	Reschedule()
 	Debug.Trace("PacifistMode: " + OathName() + ": peace on " + opponent + ", health was " + health + ", yielded " + yielded + ", brawl stage " + BrawlQuest.GetStage())
 	If yielded
 		; Only a glow. It is not magic on the opponent, so it is not cheating.
@@ -140,7 +170,19 @@ Function MakeYield()
 		If YieldedMsg
 			YieldedMsg.Show()
 		EndIf
+	ElseIf NoBrawlMsg
+		NoBrawlMsg.Show()
 	EndIf
+EndFunction
+
+; True when this opponent is down in the brawl that is running, and it has not
+; been won yet.
+Bool Function HasYielded(Actor akOpponent)
+	If FindOpponent() != akOpponent || !akOpponent.IsBleedingOut()
+		Return False
+	EndIf
+	Int stage = BrawlQuest.GetStage()
+	Return stage >= STAGE_YIELDED && stage < STAGE_WON
 EndFunction
 
 ; The opponent in a brawl that is being fought now, or None.
@@ -164,60 +206,98 @@ Bool Function CanYield(Actor akOpponent)
 	Return stage >= STAGE_FIGHT && stage < STAGE_YIELDED
 EndFunction
 
-; Takes back the mark once it is there. If the brawl ends without one, stops
-; waiting for it.
+; Takes back the mark once it is there, or stops waiting for it.
+;
+; The brawl quest counts the brawl won and only then ends itself. So once it is
+; seen to have ended, its mark is there or will never come. A new brawl cannot
+; be started, fought and won between two ticks, so a mark found then is from the
+; brawl that was still being watched one tick ago.
 Function SettleYield()
-	If !YieldPending || Settling
+	If !YieldPending || TakingBack
 		Return
 	EndIf
-	Settling = True
-	SettleTicks = 0
-	SettleTurn += 1
-	Int turn = SettleTurn
+	Int turn = TakeTurn
 
-	Bool open = BrawlQuest && BrawlQuest.IsRunning()
+	; In this order: see above. FindOpponent names someone only while the brawl
+	; is running, so the stage read before it is then a running brawl's.
+	Bool running = BrawlQuest && BrawlQuest.IsRunning()
+	Actor opponent = None
+	Int stage = 0
+	If running
+		stage = BrawlQuest.GetStage()
+		opponent = FindOpponent()
+	EndIf
 	Int won = Game.QueryStat(DeedStat(BRAWL_DEED))
-	; The calls above can yield, so check that this is still the only one
-	; running before using what they returned.
-	If SettleTurn != turn
+
+	; The calls above can yield, so check the state again. From here to
+	; IncrementStat there are no outside calls.
+	If !YieldPending || TakingBack || TakeTurn != turn
 		Return
 	EndIf
-	If won > 0
-		Game.IncrementStat(DeedStat(BRAWL_DEED), -1)
-		If SettleTurn == turn
-			EndYield()
+	If running && !opponent
+		; Starting up or closing down. Decide on a later tick.
+		LostTicks += 1
+		If LostTicks >= LOST_TICKS
+			EndYield("the opponent is gone")
 		EndIf
-		Debug.Trace("PacifistMode: " + OathName() + ": taken back Brawls Won 1 of " + won)
-	ElseIf open
-		QuietTicks = 0
-	Else
-		QuietTicks += 1
-		If QuietTicks >= QUIET_TICKS
-			EndYield()
-			Debug.Trace("PacifistMode: " + OathName() + ": the brawl ended without a mark")
+		Return
+	EndIf
+	LostTicks = 0
+	If running && (opponent != YieldOpponent || stage < STAGE_YIELDED)
+		EndYield("another brawl has begun")
+		Return
+	EndIf
+	If won <= 0
+		If !running
+			EndYield("the brawl ended without a mark")
 		EndIf
+		Return
 	EndIf
-	If SettleTurn == turn
-		Settling = False
+
+	; The wait ends before the counter is touched, so nothing that happens to
+	; this thread can lead to a second take-back.
+	TakingBack = True
+	TakeTicks = 0
+	TakeTurn += 1
+	turn = TakeTurn
+	YieldPending = False
+	YieldOpponent = None
+	YieldEpoch += 1
+	Game.IncrementStat(DeedStat(BRAWL_DEED), -1)
+	If TakeTurn == turn
+		YieldEpoch += 1
+		TakingBack = False
 	EndIf
+	Debug.Trace("PacifistMode: " + OathName() + ": taken back Brawls Won 1 of " + won + ", brawl running " + running + ", stage " + stage)
 EndFunction
 
-Function EndYield()
+; Stops waiting for a mark without taking one back.
+Function EndYield(String asWhy)
 	YieldPending = False
+	YieldOpponent = None
 	YieldEpoch += 1
+	Debug.Trace("PacifistMode: " + OathName() + ": no mark to take back, " + asWhy)
 EndFunction
 
 Function OnTick()
-	If Settling
-		; Normally over well within one tick. If its thread is gone, give it up
-		; so that the mark can still be taken back.
-		SettleTicks += 1
-		If SettleTicks < SETTLE_MAX_TICKS
-			Return
+	If TakingBack
+		; Normally over well within one tick. If its thread is gone, the oath
+		; must not stay unwatched. The mark is not tried again: if it is still
+		; there, it is judged.
+		TakeTicks += 1
+		If TakeTicks >= MAX_TICKS
+			TakeTurn += 1
+			YieldEpoch += 1
+			TakingBack = False
+			Debug.Trace("PacifistMode: " + OathName() + ": unfinished take-back given up")
 		EndIf
-		SettleTurn += 1
-		Settling = False
-		Debug.Trace("PacifistMode: " + OathName() + ": unfinished settling given up")
+	EndIf
+	If YieldTrying
+		TryTicks += 1
+		If TryTicks >= MAX_TICKS
+			YieldTrying = False
+			YieldOpponent = None
+		EndIf
 	EndIf
 	SettleYield()
 EndFunction
@@ -225,7 +305,7 @@ EndFunction
 ; Keeps ticking after the oath has ended for as long as a mark is waited for.
 Function Reschedule()
 	Parent.Reschedule()
-	If YieldPending && !IsOathHeld()
+	If (YieldPending || YieldTrying) && !IsOathHeld()
 		RegisterForSingleUpdate(PollInterval)
 	EndIf
 EndFunction

@@ -10,7 +10,7 @@ the first version of the life oath and is kept as the record of it;
 | Item | State |
 | --- | --- |
 | Life and crime oaths | On `main`. Compiled and mostly tested by the maintainer on `eea19e8`; see the checklist. |
-| Oath to Relish No Victory, and Bunnies Slaughtered in the life oath | Compiled by the maintainer and tested in the game on `59f704c`, 2026-12-31: section V of the checklist. Later commits changed only texts in the plugin and one comment in a script. |
+| Oath to Relish No Victory, and Bunnies Slaughtered in the life oath | Compiled by the maintainer and tested in the game on `59f704c`, 2026-12-31: section V of the checklist. **After review, the take-back of both marks was rewritten; that is compiled in a scratch folder only and not yet run.** |
 | [`Data/PacifistMode.esp`](../Data/PacifistMode.esp) | The records for those two were added **by a script, not in the Creation Kit**. The version on `59f704c` loaded in the Creation Kit with no warning naming the mod. The texts changed after that; the version on `aeadb15` runs in the game. |
 | Xbox | Not built, not tested. |
 
@@ -104,6 +104,10 @@ to Relish No Victory (maintainer, 2026-12-30).
   by then. A second mark, or a brawl won by hand, is judged. The power refuses an
   opponent who is already down. It does accept one who has been hit but not
   beaten.
+- The mark is forgiven only in the brawl where that opponent was seen to yield. If
+  that brawl ends without a mark, or another one begins, nothing is forgiven any
+  more. In doubt the mark is judged. The mod stops waiting before it lowers the
+  counter, so it can never lower it twice.
 
 ## How it behaves
 
@@ -241,6 +245,16 @@ Keerava about her debt. Uthgerd did not offer one when tried.
 - [x] V11. Trade a few punches first, then use the power before the opponent is
       down: they yield, and the mark is taken back. *Keerava, from 125 to 101
       health by hand. Everything 0; the log agrees.*
+
+After the review of `d4cb9ca`, on the rewritten take-back:
+
+- [ ] V12. Use the power, then leave without talking to the opponent, so that the
+      brawl ends without a mark. Win another brawl by hand: judged.
+- [ ] V13. Repeat V2, V7 and V8.
+
+Not tested by hand, because the moment is too short to hit: a take-back that is
+interrupted, and a rabbit counted for another reason during a mercy on something
+else.
 
 ### O. Both oaths
 

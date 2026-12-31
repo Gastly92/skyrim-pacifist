@@ -144,8 +144,10 @@ Function GrantMercy(Actor akTarget)
 	Bool allowed = IsOathHeld() && CanReceiveMercy(akTarget, player)
 	Int[] before
 	Int[] kinds
+	Bool rabbit = False
 	Int bunniesBefore = 0
 	If allowed
+		rabbit = IsRabbit(akTarget)
 		kinds = KindsOf(akTarget)
 		before = ReadCounters()
 		bunniesBefore = Game.QueryStat("Bunnies Slaughtered")
@@ -200,8 +202,9 @@ Function GrantMercy(Actor akTarget)
 			EndIf
 			i += 1
 		EndWhile
-		; A rabbit is counted a second time under its own name.
-		If taken[1] == 1 && Game.QueryStat("Bunnies Slaughtered") > bunniesBefore && MercyCounting && MercyEpoch == epoch
+		; A rabbit is counted a second time under its own name. No other target
+		; is, so for any other the counter is left for CheckDeeds.
+		If rabbit && taken[1] == 1 && Game.QueryStat("Bunnies Slaughtered") > bunniesBefore && MercyCounting && MercyEpoch == epoch
 			Game.IncrementStat("Bunnies Slaughtered", -1)
 		EndIf
 	EndIf
@@ -238,6 +241,13 @@ Bool Function CanReceiveMercy(Actor akTarget, Actor akPlayer)
 		Return False
 	EndIf
 	Return True
+EndFunction
+
+; True only for the race of every rabbit in Skyrim.esm. A rabbit of any other
+; race is not known here, and its second count is then judged.
+Bool Function IsRabbit(Actor akTarget)
+	Race rabbitRace = Game.GetForm(0x0006DC99) as Race     ; HareRace
+	Return rabbitRace && akTarget.GetRace() == rabbitRace
 EndFunction
 
 ; True once every counter that a kill of this kind raises has gone up.
