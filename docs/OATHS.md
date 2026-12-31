@@ -46,8 +46,8 @@ the first version of the life oath and is kept as the record of it;
 | **Relish No Victory** | Brawls Won, Critical Strikes, Sneak Attacks, Backstabs, Weapons Disarmed | Oathkeeper's Peace |
 
 A rabbit raises Animals Killed as well as Bunnies Slaughtered (maintainer). Both
-are watched because the maintainer thinks trampling one on horseback may raise
-only the second; not tested. When one act raises several counters, the box names
+are watched, just in case one can rise alone. Trampling one on horseback was the
+suspected way, but it does not kill them (maintainer, 2026-12-31). When one act raises several counters, the box names
 the first in the oath's own order.
 
 ### The crime oath's reasoning
@@ -220,7 +220,8 @@ Keerava about her debt. Uthgerd did not offer one when tried.
       mark is still taken back. *Keerava. Brawls Won 0, no box, and the oath could
       be sworn again.*
 - [ ] V9. Kill a rabbit under the life oath: one box, "slain an animal".
-- [ ] V10. Trample a rabbit on horseback: judged. Note which counters rose.
+- [x] V10. Trample a rabbit on horseback. *Not possible: the maintainer could not
+      kill one that way, and thinks they remembered it wrong.*
 - [x] V11. Trade a few punches first, then use the power before the opponent is
       down: they yield, and the mark is taken back. *Keerava, from 125 to 101
       health by hand. Everything 0; the log agrees.*
