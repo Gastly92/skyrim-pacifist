@@ -14,7 +14,7 @@ written anywhere else. Updated 2026-12-31.
 - **In review, on the branch `feature/victory-oath`:** the Oath to Relish No Victory
   with Oathkeeper's Peace, and Bunnies Slaughtered in the life oath. Tested on
   `59f704c`, and after the first review on `d885328`, 2026-12-31. Open: a real
-  backstab and a real disarming (V6), and mercy on the changed script (V14).
+  backstab and a real disarming (V6), and mercy on an actual rabbit.
 - `Data/PacifistMode.esp` was extended by a script, not in the
   Creation Kit.
 - The compiled `.pex` files are deliberately not in the repository.

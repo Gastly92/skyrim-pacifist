@@ -10,7 +10,7 @@ the first version of the life oath and is kept as the record of it;
 | Item | State |
 | --- | --- |
 | Life and crime oaths | On `main`. Compiled and mostly tested by the maintainer on `eea19e8`; see the checklist. |
-| Oath to Relish No Victory, and Bunnies Slaughtered in the life oath | Compiled by the maintainer and tested in the game on `59f704c`, 2026-12-31: section V of the checklist. After review the take-back of both marks was rewritten. On `d885328` the maintainer compiled both scripts, and the brawl's take-back passed V12 and V13. **Mercy has not been run since its change.** |
+| Oath to Relish No Victory, and Bunnies Slaughtered in the life oath | Compiled by the maintainer and tested in the game on `59f704c`, 2026-12-31: section V of the checklist. After review the take-back of both marks was rewritten. On `d885328` the maintainer compiled both scripts, and V12 to V14 passed. Mercy on an actual rabbit has not been tried. |
 | [`Data/PacifistMode.esp`](../Data/PacifistMode.esp) | The records for those two were added **by a script, not in the Creation Kit**. The version on `59f704c` loaded in the Creation Kit with no warning naming the mod. The texts changed after that; the version on `aeadb15` runs in the game. |
 | Xbox | Not built, not tested. |
 
@@ -264,7 +264,9 @@ the two changed scripts and ran these on `d885328`, 2026-12-31:
 - [x] V13. Repeat V2, V7 and V8. *All with Keerava. Brawls Won 0 each time, no box
       in V2 and V7, and the oath could be sworn again after V8. The log shows
       "taken back Brawls Won 1 of 1" once in each.*
-- [ ] V14. Repeat mercy on a wolf (L5): its script changed too.
+- [x] V14. Repeat mercy on a wolf (L5): its script changed too. *With the test rig,
+      on `d885328`. It died, no box, Animals Killed 0; the log shows that one mark
+      raised and taken back.*
 
 Not tested by hand, because the moment is too short to hit: a take-back that is
 interrupted, and a rabbit counted for another reason during a mercy on something
