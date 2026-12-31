@@ -66,8 +66,9 @@ the first in the oath's own order.
   record it leaves.
 - Swearing needs the whole Crime page at 0, with nothing owed to any hold.
 - **Hitting a peaceful animal is an assault.** The game raises Assaults for it: one
-  arrow in a wild deer, still alive (screenshot 105), and a rabbit made with the
-  console (104). Decided 2026-12-31: this breaks the oath, and the box shown
+  arrow in a wild deer, still alive (screenshot 105), and killing a rabbit, wild or
+  made with the console (104). A wild rabbit raises Assaults, Animals Killed and
+  Bunnies Slaughtered. Fighting and killing wild wolves does not break the oath. Decided 2026-12-31: this breaks the oath, and the box shown
   before swearing says so. The mod cannot tell who was assaulted, and the counter
   should stay at 0 anyway.
 - Two bounties have no counter: a failed pickpocket attempt, and being seen
