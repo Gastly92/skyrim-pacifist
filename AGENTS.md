@@ -39,7 +39,7 @@ Edition. Start with
   need Windows, and say plainly what
   does.
 - Never reset stats or alter or delete
-  saves, in code or in test steps. Two
+  saves, in code or in test steps. Three
   exceptions, and nothing more:
   - Decided 2026-12-28 (P13 in
     docs/PROTECTED.md): the mod may take
@@ -52,6 +52,11 @@ Edition. Start with
     Largest Bounty, Times Jailed, Days
     Jailed, Fines Paid and Jail Escapes.
     Never a counter of a real crime.
+  - Decided 2026-12-30 (docs/OATHS.md):
+    the mod may take back the one Brawls
+    Won mark that its own Oathkeeper's
+    Peace power causes. Never a brawl won
+    any other way.
 - Vanilla Papyrus only: no SKSE and no
   native plugins, so the same scripts
   can work on PC and Xbox.

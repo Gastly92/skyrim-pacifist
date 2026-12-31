@@ -9,9 +9,9 @@ the first version of the life oath and is kept as the record of it;
 
 | Item | State |
 | --- | --- |
-| Scripts in [`papyrus/`](../papyrus) | Written 2026-12-30. Claude ran the game's own compiler on them into a scratch folder: 6 of 6, no errors or warnings. **Not yet compiled or run by the maintainer.** |
-| [`Data/PacifistMode.esp`](../Data/PacifistMode.esp) | The new records were written into the file **by a script, not in the Creation Kit**, starting from the maintainer's last build. It was read back and every link resolves. **Not yet opened in the Creation Kit or the game.** |
-| In the game | Nothing here has been run. The results under "What the design rests on" are from the unmodded game and the console. |
+| Life and crime oaths | On `main`. Compiled and mostly tested by the maintainer on `eea19e8`; see the checklist. |
+| Oath to Relish No Victory, and Bunnies Slaughtered in the life oath | Written 2026-12-30. Claude ran the game's own compiler on all scripts into a scratch folder: 8 of 8, no errors or warnings. **Not yet compiled or run by the maintainer.** |
+| [`Data/PacifistMode.esp`](../Data/PacifistMode.esp) | The records for those two were added **by a script, not in the Creation Kit**. Read back: apart from them, only the life oath's list of judgements changed. **Not yet opened in the Creation Kit or the game.** |
 | Xbox | Not built, not tested. |
 
 ## The maintainer's rules for every oath
@@ -41,14 +41,14 @@ the first version of the life oath and is kept as the record of it;
 
 | Oath | Breaks it | Boon |
 | --- | --- | --- |
-| **Take No Life** | People, Animals, Creatures, Undead, Daedra and Automatons Killed; Souls Trapped; Wings Plucked | Oathkeeper's Mercy |
+| **Take No Life** | People, Animals, Creatures, Undead, Daedra and Automatons Killed; Souls Trapped; Wings Plucked; Bunnies Slaughtered | Oathkeeper's Mercy |
 | **Commit No Crime** | Murders, Assaults, Horses Stolen, Pockets Picked, Items Pickpocketed, Items Stolen, Locks Picked | Trespass and false accusation are taken off the record |
+| **Relish No Victory** | Brawls Won, Critical Strikes, Sneak Attacks, Backstabs, Weapons Disarmed | Oathkeeper's Peace |
 
-A rabbit raises Animals Killed as well as Bunnies Slaughtered (maintainer), so
-Bunnies Slaughtered is not watched separately. (Decided
-2026-12-30: it will be, as the ninth counter. The maintainer thinks trampling a
-rabbit on horseback may raise it alone. Not built or tested.) When one act raises several
-counters, the box names the first in the order above.
+A rabbit raises Animals Killed as well as Bunnies Slaughtered (maintainer). Both
+are watched because the maintainer thinks trampling one on horseback may raise
+only the second; not tested. When one act raises several counters, the box names
+the first in the oath's own order.
 
 ### The crime oath's reasoning
 
@@ -68,6 +68,33 @@ counters, the box names the first in the order above.
 - Two bounties have no counter: a failed pickpocket attempt, and being seen
   turning into a werewolf or Vampire Lord. Neither breaks the oath (decided:
   only the counters matter).
+
+### The combat oath's reasoning
+
+In the scripts and the plugin its name is "Combat"; the name players see is Oath
+to Relish No Victory (maintainer, 2026-12-30).
+
+- **It is about how you fight, not whether.** The maintainer's playthroughs bring
+  foes down with the targe and shout them off heights, like "a crazed hermit
+  pacifist". That is chaos. What the oath forbids is controlled or menacing.
+- Ordinary blows do not break it: the game keeps no count of them. Poisons Used is
+  left out. Weapons Disarmed stays in although Unrelenting Force can raise it,
+  because timing the shout is part of the challenge.
+- Favorite Weapon is ignored. It is a name, which a script can neither read nor
+  set. It fills in when a weapon connects, for most weapons with a living creature
+  (maintainer); Nettlebane on the Eldergleam's roots does it too.
+- **Oathkeeper's Peace** works only in an agreed brawl. The game runs those
+  through one quest, `DGIntimidateQuest`, which knows the opponent and makes them
+  Essential meanwhile. The power takes away all their health by script, so they
+  kneel and cannot die, and the game carries on as if they had been beaten. If
+  they are not Essential, nothing happens.
+- It is cast on the player: any magic of the player's on the opponent counts as
+  cheating and ends the brawl.
+- The game then counts a brawl won, once the player has talked to the opponent.
+  **That one mark is taken back** (decided 2026-12-30), even if the oath has ended
+  by then. A second mark, or a brawl won by hand, is judged. The power refuses an
+  opponent who is already down. It does accept one who has been hit but not
+  beaten.
 
 ## How it behaves
 
@@ -126,18 +153,18 @@ Escapes have not come up yet.
 ## Installing the test build
 
 1. Quit Skyrim and the Creation Kit.
-2. Copy the six `.psc` files from `papyrus/` into `Data\Source\Scripts`, and
+2. Copy the eight `.psc` files from `papyrus/` into `Data\Source\Scripts`, and
    `Data/PacifistMode.esp` over the one in `Data`. Keep a copy of the old ones.
 3. Creation Kit → **File → Data** → tick the masters, select `PacifistMode.esp`,
    **Set as Active File**. Load it. Note any warning that names `PacifistMode`.
 4. **Gameplay → Papyrus Script Manager** → filter `PacifistMode`. Compile
-   `PacifistModeOathScript` first, then the other five.
-5. Open `PacifistModeLifeQuest` and `PacifistModeCrimeQuest` → **Scripts** →
-   **Properties**. Every property should be filled except `PollInterval`.
-   `DeedMsgs` has 8 entries on the first and 7 on the second.
+   `PacifistModeOathScript` first, then the three other oath scripts, then the rest.
+5. Open `PacifistModeLifeQuest`, `PacifistModeCrimeQuest` and
+   `PacifistModeCombatQuest` → **Scripts** → **Properties**. Every property should
+   be filled except `PollInterval`. `DeedMsgs` has 9, 7 and 5 entries.
 6. Close the Creation Kit without saving, unless something had to be fixed.
 7. **Use a new character.** Saves made with an earlier build of the mod are not
-   supported.
+   supported: they keep the old list of judgements, without the rabbit.
 
 ## Test checklist
 
@@ -154,6 +181,30 @@ B1 to B5 passed on `eea19e8`. Later commits on this branch changed only document
 Characters made that way all share one character ID, and the game's Load list did
 not show their new saves although the files were written. Use the console
 instead: `save oathtest`, `load oathtest`.
+
+### V. Oath to Relish No Victory, and the rabbit
+
+Nothing here has been run. The other sections were passed on `eea19e8`; of those,
+repeat L1, L5 and C1 on this build.
+
+- [ ] V1. A new character has a third power, *Oath to Relish No Victory*. Swearing
+      it adds *Oathkeeper's Peace*.
+- [ ] V2. **Most important.** Under the oath, agree to a brawl and use the power
+      without a blow. The opponent kneels and lives. Talk to them. Brawls Won is
+      back at 0 within a few seconds and the oath holds. Assaults 0.
+- [ ] V3. After V2, win another brawl by hand: judged, "won a brawl".
+- [ ] V4. The power outside a brawl: "There is no one here to yield", and nothing
+      else.
+- [ ] V5. Beat the opponent by hand and use the power once they are down: refused,
+      then judged.
+- [ ] V6. A sneak attack, a backstab, a critical strike and a disarming: each
+      judged. Note which counters each one raised.
+- [ ] V7. Save after the opponent kneels but before talking to them. Load, talk:
+      the mark is still taken back.
+- [ ] V8. Use the power, then forsake the oath before talking to the opponent. The
+      mark is still taken back.
+- [ ] V9. Kill a rabbit under the life oath: one box, "slain an animal".
+- [ ] V10. Trample a rabbit on horseback: judged. Note which counters rose.
 
 ### O. Both oaths
 
@@ -253,32 +304,19 @@ instead: `save oathtest`, `load oathtest`.
 
 ## Later oaths
 
-The maintainer's own list of counters they keep at 0 (2026-12-29), sorted into
-possible oaths. **Ideas, not agreed designs. Do not build from this.**
-
-| Oath | Counters | Known problems |
-| --- | --- | --- |
-| Plain speech | Persuasions, Bribes, Intimidations | Some quests offer only these or a brawl |
-| Clean body | Diseases Contracted, Days as a Vampire, Days as a Werewolf, Necks Bitten, Vampirism Cures, Werewolf Transformations, Mauls | The Companions' story makes the player transform |
-| No combat | Brawls Won, Critical Strikes, Sneak Attacks, Backstabs, Weapons Disarmed | See below |
-
-Order: no combat is next (maintainer, 2026-12-30), then plain speech and clean
-body.
+Ideas and decisions, nothing built. **Do not build from this without asking.**
 
 **The rule for every later oath (maintainer, 2026-12-30): the mod must not force
 the player to avoid a questline.** The life and crime oaths let nearly every
 quest be finished; the known exceptions are planned work.
 
-**Five oaths in all** (maintainer, 2026-12-30): the two built ones and three more.
+**Five oaths in all** (maintainer, 2026-12-30): the three built ones and two more.
 They echo the Dark Brotherhood's Five Tenets, which forbid theft and murder only
 among themselves. The mod's text does not mention the Brotherhood.
 
 - **Oath to Bend No Will** (name agreed): Persuasions, Bribes and Intimidations
   break it. On its own, because a speech check is nearly always a shortcut
   rather than the only way.
-- **Fighting** (no name yet): the five of no combat, with the yield power. The
-  name must stay true for someone holding all five oaths who still fights with
-  the targe and the shout, and start with another letter than B, C, I or T.
 - **Oath to Invite No Curse** (name agreed; its theme is purity): Diseases Contracted, Days as
   a Vampire, Necks Bitten, Vampirism Cures and Mauls break it. Vampirism is a
   choice, or carelessness; Dawnguard can be finished without it.
@@ -307,49 +345,20 @@ among themselves. The mod's text does not mention the Brotherhood.
   skooma line in Cidhna Mine does not. The DLCs were not counted.
 - By quest, in Skyrim.esm: 64 have a marked speech check and 15 a marked brawl; 11
   have both. A brawl is mostly the other face of an intimidation, often the
-  same line. So the yield power helps in few of the 64.
+  same line. So Oathkeeper's Peace helps in few of the 64.
 - Thieves Guild (dialogue read, not played): where the main quests need someone's
   help (`TG01`, `TG04`, `TG06`, `TG07`), at least one marked choice raises no speech
   counter in its own script. The checks in `TG00`, `TG02` and `TG03` look optional.
 - Still to check for a way through without raising a counter: `MS05` (Olaf's
   verse), `MG04` (finding the Augur), `MQ301`, and the DLCs.
 
-Notes for **no combat** (in design, nothing built):
+Notes on brawls, kept from the combat oath's design:
 
-- Decided: its boon is a power that makes an opponent yield without a blow.
-- Decided: winning a brawl that way still raises Brawls Won, so the mod may take
-  back that one mark, as mercy does with its own kill. Never a brawl won with
-  fists, and never one from before the oath. AGENTS.md gets this exception in
-  the change that builds it.
-- Decided: the power works only in an agreed brawl.
-- Decided: it breaks on five counters only: Brawls Won, Critical Strikes, Sneak
-  Attacks, Backstabs and Weapons Disarmed. Ordinary blows do not break it.
-- Decided: Weapons Disarmed stays in although Unrelenting Force can raise it.
-  Timing the shout is part of the challenge.
-- Planned, no objection so far: Poisons Used is left out.
-- The maintainer does fight in these playthroughs: foes are brought down with
-  the targe, and shouted off heights. The name must not promise otherwise.
-  Proposed, not agreed: "Oath to Seek No Glory", with "Oathkeeper's Peace" for
-  the boon. They do not recall a bash ever counting as a critical strike.
-- Favorite Weapon is on the same journal page. It is a name, so a script cannot
-  read it. From the maintainer's play: it fills in when a weapon connects, not
-  when it is drawn or swung. For most weapons that takes a living creature;
-  Nettlebane on the Eldergleam's roots also does it. Staffs: not known.
-- Decided: the oath ignores Favorite Weapon. No way to set it back to "None" is
-  known, and the maintainer may accept seeing Nettlebane there.
-- Read in the game's scripts, not tried. Brawls run through one quest,
-  `DGIntimidateQuest`, which knows the opponent, so no list of people is needed.
-  The opponent's kneeling (bleedout) moves it to the win. Brawls Won rises in a
-  later step, so the mod must wait for the mark instead of judging it.
-- Any magic effect the player puts on the opponent counts as cheating and ends
-  the brawl. The power must act through a script, not as a spell on them.
 - Losing a brawl only ends it. A Companions job requires winning one, which is
   why the maintainer has never finished that line.
-- Test it with a brawl. Vilkas's trial is a separate quest whose scripts never
-  touch Brawls Won; the maintainer remembers the same. It passes after three
-  hits, or when he kneels. It is still the C7 check for Assaults.
-- Nettlebane must be used on the roots around the Eldergleam. The maintainer has
-  found no way past them without it.
+- Vilkas's trial is a separate quest whose scripts never touch Brawls Won. It
+  passes after three hits, or when he kneels. It is still the C7 check for
+  Assaults.
 
 ## Considered and turned down
 

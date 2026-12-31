@@ -1,7 +1,7 @@
 # Handoff: where the work stands
 
 Read this first, then the documents it links. It records what is not
-written anywhere else. Updated 2026-12-29.
+written anywhere else. Updated 2026-12-30.
 
 ## State
 
@@ -11,17 +11,21 @@ written anywhere else. Updated 2026-12-29.
 - **Tested build: `eea19e8`**, 2026-12-30. The scripts and plugin on `main` are the
   same. Checks still open: C7, C10 and B6. How it works, every decision,
   installation and the checklist: [OATHS.md](OATHS.md).
+- **On the branch `feature/victory-oath`:** the Oath to Relish No Victory with
+  Oathkeeper's Peace, and Bunnies Slaughtered in the life oath. Compiled by Claude
+  into a scratch folder only; not run.
 - `Data/PacifistMode.esp` was extended by a script, not in the
   Creation Kit.
 - The compiled `.pex` files are deliberately not in the repository.
 
 ## Next step
 
-Run the open checks in OATHS.md. `eea19e8` is installed and compiled on the PC.
+Install and test the new oath: section V in OATHS.md. The PC still has `eea19e8`.
 
 After that, none started:
 
-- Later oaths: see "Later oaths" in OATHS.md.
+- Oath to Bend No Will, then Oath to Invite No Curse: see "Later oaths" in
+  OATHS.md. The second needs two tests in the game first.
 - Miraak, then Harkon and his court: the only agreed special cases. See
   [QUEST-AUDIT.md](QUEST-AUDIT.md).
 - Mercy on an ordinary living person, Hendraheim's warrior being the case the

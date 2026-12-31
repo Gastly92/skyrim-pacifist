@@ -12,7 +12,8 @@ that added (decision P13 in docs/PROTECTED.md).
 
 GrantMercy is the only place here that changes a counter: it lowers by one each
 kill counter that its own kill has just raised (one for most enemies, two for a
-vampire or a dremora). A count it cannot tie to that kill is left alone, and the
+vampire, a dremora or a rabbit). A count it cannot tie to that kill is left
+alone, and the
 oath judges it.}
 
 Spell Property PacifistModeMercyPower Auto
@@ -46,7 +47,7 @@ String Function OathName()
 EndFunction
 
 Int Function DeedCount()
-	Return 8
+	Return 9
 EndFunction
 
 String Function DeedStat(Int aiIndex)
@@ -64,8 +65,12 @@ String Function DeedStat(Int aiIndex)
 		Return "Automatons Killed"
 	ElseIf aiIndex == 6
 		Return "Souls Trapped"
+	ElseIf aiIndex == 7
+		Return "Wings Plucked"
 	EndIf
-	Return "Wings Plucked"
+	; Usually rises together with Animals Killed, which is then the one named.
+	; Watched in case it can rise alone, as when a rabbit is trampled.
+	Return "Bunnies Slaughtered"
 EndFunction
 
 Int[] Function ReadCounters()
@@ -140,9 +145,11 @@ Function GrantMercy(Actor akTarget)
 	Bool allowed = IsOathHeld() && CanReceiveMercy(akTarget, player)
 	Int[] before
 	Int[] kinds
+	Int bunniesBefore = 0
 	If allowed
 		kinds = KindsOf(akTarget)
 		before = ReadCounters()
+		bunniesBefore = Game.QueryStat("Bunnies Slaughtered")
 	EndIf
 
 	; Action boundary. From here to Kill() there are no outside calls, so the
@@ -194,6 +201,10 @@ Function GrantMercy(Actor akTarget)
 			EndIf
 			i += 1
 		EndWhile
+		; A rabbit is counted a second time under its own name.
+		If taken[1] == 1 && Game.QueryStat("Bunnies Slaughtered") > bunniesBefore && MercyCounting && MercyEpoch == epoch
+			Game.IncrementStat("Bunnies Slaughtered", -1)
+		EndIf
 	EndIf
 	If MercyEpoch == epoch
 		MercyCounting = False
