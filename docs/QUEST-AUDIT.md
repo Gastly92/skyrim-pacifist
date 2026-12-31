@@ -252,3 +252,55 @@ Then, for each finale the mod handles:
 
 The scan scripts and raw output are on the maintainer's PC in
 `Skyrim Pacifist Mod\QuestAudit`. They are not in the repository.
+
+## Speech checks
+
+For the Oath to Bend No Will, 2026-12-31. Dialogue and scripts of Skyrim and its
+three DLCs, **read, not played**. 230 lines can raise Persuasions, Bribes or
+Intimidations. Creation Club content was not read.
+
+**No main or faction questline was found to need one.** That covers the main quest,
+the College, the Thieves Guild, Olaf's verse (`MS05`), Dawnguard on both sides, and
+Dragonborn.
+
+### Quests that reach the player unasked
+
+This is the case that matters: rule 12 in [OATHS.md](OATHS.md).
+
+| Quest | How it arrives | Way through without a speech success |
+| --- | --- | --- |
+| Cicero, "Talk to the strange jester" then "Delayed Burial" (`DB01MiscObjective`, `DB01Misc`) | Overheard once at Whiterun's stables | **Offer Cicero help, then turn on Astrid.** The first entry completes and the second fails. Every other end found is a persuasion |
+| Eltrys's note, The Forsworn Conspiracy (`MS01`), then Cidhna Mine (`MS02`) | He walks up after the attack in Markarth's market | Find the evidence yourself. Margret's room and the way to Thonar are behind locked doors. In the mine, a shiv gets past Borkul |
+| Kidnapped spouse (Hearthfire) | A bandit walks up | Pay the ransom; it is not a bribe |
+| Calcelmo's letter (`WIAddItem07`) | Courier | Accept his price |
+| Museum in Dawnstar (`DA07intro`) | Courier or talk in town | Visiting clears it |
+
+**The game's own fault, not the mod's:** if the player only has "Talk to the strange
+jester" when Astrid dies or they join her, Cicero is removed and no script clears the
+entry. Talk to him before dealing with Astrid. If he was never heard of, the
+stables can no longer add the entry.
+
+Not known: whether taking Weylin's note and Thonar's journal counts as stealing. It
+matters only with the crime oath. See S6 in OATHS.md.
+
+### Quests with no other way found
+
+All of these start only when the player begins a conversation, so they are the
+player's choice.
+
+- The House of Horrors (`DA10`) and The Taste of Death (`DA11Intro`, `DA11`).
+- Erik in Rorikstead; Sanuarach Mine, unless the mercenaries are fought; Captain Aldis,
+  unless outranked in the Legion.
+- Riften: Lynly for Sibbi, Haelga's Marks of Dibella, Wujeeta's supplier (part of
+  becoming Thane).
+- Bralsa Drel in Raven Rock; Nikulas in Skaal Village.
+
+### Lines that count without a label
+
+- "Falk asked me to check it out." (`DA15`): a persuasion.
+- "Are you going to tell me, or am I going to have to beat it out of you?" and "I can
+  break some of your bones..." (`MQ202`): intimidations.
+- "Money's not going to do you much good after I've killed you." (Hearthfire
+  bandit): an intimidation.
+- Asking a friend for a distraction at the Thalmor Embassy, and a few lines on the
+  vampires' side of `DLC1VQ03`.
